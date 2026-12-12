@@ -27,6 +27,158 @@ def _add_contract_error(state: dict[str, Any], path: str, code: str, message: st
         state["errors"].append({"path": path, "code": code, "message": message})
 
 
+def _mark_schema_unsupported(
+    state: dict[str, Any], path: str, code: str, message: str
+) -> None:
+    state["schema_unsupported"] = True
+    _add_contract_error(state, path, code, message)
+
+
+def _validate_schema_definition(
+    schema: Any, path: str, state: dict[str, Any], *, depth: int
+) -> None:
+    """Vérifie tout le schéma, y compris les branches optionnelles et les tableaux vides."""
+    if depth > _MAX_SCHEMA_DEPTH:
+        _mark_schema_unsupported(
+            state, path, "MAX_SCHEMA_DEPTH", "Profondeur maximale du schéma dépassée."
+        )
+        return
+    state["schema_nodes_checked"] += 1
+    if state["schema_nodes_checked"] > _MAX_VALIDATION_NODES:
+        _mark_schema_unsupported(
+            state, path, "MAX_SCHEMA_NODES", "Nombre maximal de nœuds de schéma dépassé."
+        )
+        return
+    if len(state["errors"]) >= _MAX_VALIDATION_ERRORS:
+        state["schema_unsupported"] = True
+        return
+    if not isinstance(schema, dict):
+        _mark_schema_unsupported(
+            state, path, "INVALID_SCHEMA_NODE", "Un nœud du schéma doit être un objet."
+        )
+        return
+
+    expected_type = schema.get("type")
+    if expected_type not in _SUPPORTED_SCHEMA_TYPES:
+        _mark_schema_unsupported(
+            state, path, "UNSUPPORTED_SCHEMA_TYPE",
+            f"Type de schéma non pris en charge : {expected_type!r}.",
+        )
+        return
+
+    annotation_keys = {"description", "title", "default"}
+    allowed_schema_keys = {
+        "object": {"type", "properties", "required", "additionalProperties"},
+        "array": {"type", "items"},
+        "string": {"type"},
+        "integer": {"type", "minimum", "maximum"},
+        "number": {"type", "minimum", "maximum"},
+        "boolean": {"type"},
+        "null": {"type"},
+    }[expected_type] | annotation_keys
+    unsupported_keys = sorted(set(schema) - allowed_schema_keys)
+    if unsupported_keys:
+        _mark_schema_unsupported(
+            state, path, "UNSUPPORTED_SCHEMA_KEYWORD",
+            f"Règles de schéma non prises en charge : {unsupported_keys}.",
+        )
+        return
+
+    if expected_type == "object":
+        properties = schema.get("properties", {})
+        if not isinstance(properties, dict):
+            _mark_schema_unsupported(
+                state, path, "INVALID_SCHEMA_PROPERTIES",
+                "La propriété 'properties' doit être un objet.",
+            )
+            return
+        invalid_names = [
+            name for name in properties
+            if not isinstance(name, str) or not name.strip()
+        ]
+        if invalid_names:
+            _mark_schema_unsupported(
+                state, path, "INVALID_SCHEMA_PROPERTY_NAME",
+                "Les noms des propriétés du schéma doivent être des chaînes non vides.",
+            )
+            return
+
+        required = schema.get("required", [])
+        if (
+            not isinstance(required, list)
+            or any(not isinstance(name, str) or not name.strip() for name in required)
+        ):
+            _mark_schema_unsupported(
+                state, path, "INVALID_SCHEMA_REQUIRED",
+                "La liste 'required' doit contenir des chaînes non vides.",
+            )
+            return
+        if len(set(required)) != len(required):
+            _mark_schema_unsupported(
+                state, path, "DUPLICATE_SCHEMA_REQUIRED",
+                "La liste 'required' contient des doublons.",
+            )
+            return
+        unknown_required = sorted(set(required) - set(properties))
+        if unknown_required:
+            _mark_schema_unsupported(
+                state, path, "UNKNOWN_SCHEMA_REQUIRED",
+                f"La liste 'required' référence des propriétés inconnues : {unknown_required}.",
+            )
+            return
+
+        if (
+            "additionalProperties" in schema
+            and not isinstance(schema["additionalProperties"], bool)
+        ):
+            _mark_schema_unsupported(
+                state, path, "UNSUPPORTED_ADDITIONAL_PROPERTIES",
+                "Seule une valeur booléenne est prise en charge pour 'additionalProperties'.",
+            )
+            return
+
+        for name, child_schema in properties.items():
+            _validate_schema_definition(
+                child_schema, f"{path}.properties.{name}", state, depth=depth + 1
+            )
+            if state["schema_unsupported"] and len(state["errors"]) >= _MAX_VALIDATION_ERRORS:
+                return
+        return
+
+    if expected_type == "array":
+        if "items" in schema:
+            _validate_schema_definition(
+                schema["items"], f"{path}.items", state, depth=depth + 1
+            )
+        return
+
+    if expected_type in {"integer", "number"}:
+        bounds: dict[str, int | float] = {}
+        for bound_name in ("minimum", "maximum"):
+            if bound_name not in schema:
+                continue
+            bound = schema[bound_name]
+            if (
+                isinstance(bound, bool)
+                or not isinstance(bound, (int, float))
+                or (isinstance(bound, float) and not math.isfinite(bound))
+            ):
+                _mark_schema_unsupported(
+                    state, path, "INVALID_SCHEMA_BOUND",
+                    f"La contrainte '{bound_name}' du schéma n'est pas un nombre fini valide.",
+                )
+                return
+            bounds[bound_name] = bound
+        if (
+            "minimum" in bounds and "maximum" in bounds
+            and bounds["minimum"] > bounds["maximum"]
+        ):
+            _mark_schema_unsupported(
+                state, path, "INVALID_SCHEMA_RANGE",
+                "La borne minimum du schéma dépasse sa borne maximum.",
+            )
+
+
 def _validate_value_against_schema(
     value: Any, schema: dict[str, Any], path: str, state: dict[str, Any], *, depth: int
 ) -> None:
@@ -209,7 +361,26 @@ class AAVPAgent:
             }
 
         output_schema = contract["outputs"]
-        state = {"checked_fields": 0, "errors": [], "schema_unsupported": False}
+        state = {
+            "checked_fields": 0,
+            "errors": [],
+            "schema_unsupported": False,
+            "schema_nodes_checked": 0,
+        }
+        _validate_schema_definition(output_schema, "$schema", state, depth=0)
+        if state["schema_unsupported"]:
+            return {
+                "status": "INCONCLUSIVE",
+                "result_code": "SCHEMA_UNSUPPORTED",
+                "capability_id": capability_id,
+                "component_id": contract["component_id"],
+                "contract_found": True,
+                "valid": False,
+                "checked_fields": 0,
+                "errors": state["errors"],
+                "message": "Le contrat contient une définition de schéma invalide ou non prise en charge.",
+            }
+
         _validate_value_against_schema(result, output_schema, "$", state, depth=0)
         errors = state["errors"]
         if state["schema_unsupported"]:
