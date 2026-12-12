@@ -118,6 +118,30 @@ class RequestAnalyzerTests(unittest.TestCase):
         self.assertEqual(result["parameters"]["source_hint"], "python.org")
         self.assertEqual(result["missing_information"], [])
 
+    def test_forward_slash_segment_inside_windows_destination_requires_clarification(self):
+        request = "Install Python 3.12 in C:/Folder from archive/release"
+        analysis = self.analyzer.analyze(request)
+        self.assertIsNone(analysis["intent"])
+        self.assertIsNone(analysis["goal"])
+        ambiguity = analysis["missing_information"][0]
+        self.assertEqual(ambiguity["key"], "destination")
+        self.assertEqual(ambiguity["category"], "AMBIGUOUS")
+        self.assertNotIn("destination", analysis["parameters"])
+        self.assertNotIn("source_hint", analysis["parameters"])
+
+        plan = PlanBuilder(create_capability_index()).build(analysis)
+        self.assertEqual(plan["tasks"], [])
+        self.assertFalse(plan["execution_started"])
+
+    def test_explicit_https_source_after_slash_windows_destination_remains_recognized(self):
+        result = self.analyzer.analyze(
+            "Install Python 3.12 in C:/Tools from https://python.org/downloads"
+        )
+        self.assertEqual(result["intent"], "software.install")
+        self.assertEqual(result["parameters"]["destination"], "C:/Tools")
+        self.assertEqual(result["parameters"]["source_hint"], "https://python.org/downloads")
+        self.assertEqual(result["missing_information"], [])
+
     def test_from_segment_inside_windows_destination_requires_clarification(self):
         request = r"Install Python 3.12 in C:\Folder from archive\release"
         analysis = self.analyzer.analyze(request)

@@ -136,6 +136,19 @@ def _parameter_conflicts(
             extracted[key] = value
 
 
+def _source_value_may_continue_windows_path(value: str) -> bool:
+    """Check for a path-like continuation only in an absolute-Windows-path context."""
+    value = value.strip()
+    # Keep explicit URLs (scheme://...) as source hints, not path continuations.
+    if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", value):
+        return False
+    return "\\" in value or any(
+        char == "/" and index > 0 and index + 1 < len(value)
+        and not value[index - 1].isspace() and not value[index + 1].isspace()
+        for index, char in enumerate(value)
+    )
+
+
 def _find_action_matches(masked: str) -> list[tuple[str, re.Match[str]]]:
     matches: list[tuple[str, re.Match[str]]] = []
     for intent, pattern in (("software.install", _INSTALL_RE), ("files.search", _FILE_SEARCH_RE)):
@@ -257,17 +270,18 @@ class RequestAnalyzer:
             and masked_tail[match.start() - 1].isspace()
         ]
         # A source marker inside an unquoted absolute Windows destination can
-        # also be a path segment (e.g. "C:\\Folder from archive\\release").
-        # When the text after that marker continues with a backslash-separated
-        # segment, neither interpretation is safe: ask instead of truncating
-        # the destination or silently assigning a source hint.
+        # also be a path segment (e.g. "C:\Folder from archive\release" or
+        # "C:/Folder from archive/release"). Ask when the non-URL source value
+        # continues as another path segment; an explicit URI such as
+        # "https://python.org/downloads" remains a valid source hint.
         if destination_match is not None and source_after_destination:
             destination_prefix = _clean_value(tail[destination_match.end():])
             is_windows_absolute_path = re.match(
                 r"^(?:[A-Za-z]:[\\/]|\\\\)", destination_prefix
             ) is not None
             if is_windows_absolute_path and any(
-                "\\" in tail[candidate.end():] for candidate in source_after_destination
+                _source_value_may_continue_windows_path(tail[candidate.end():])
+                for candidate in source_after_destination
             ):
                 return _ambiguous_analysis(
                     text, None, supplied, "destination",
