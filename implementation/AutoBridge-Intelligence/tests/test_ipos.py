@@ -152,7 +152,7 @@ class RequestAnalyzerTests(unittest.TestCase):
         self.assertEqual(result["parameters"]["root"], r"C:\Program Files\Tools")
 
     def test_quoted_destination_preserves_trailing_backslash_with_double_quotes(self):
-        request = 'Install Python 3.12 in "C:\\Tools\\\\"'
+        request = 'Install Python 3.12 in "C:\\Tools\\"'
         result = self.analyzer.analyze(request)
         self.assertEqual(result["parameters"]["destination"], "C:\\Tools\\")
 
