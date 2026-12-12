@@ -41,6 +41,10 @@ _FILE_ALIASES = {
 }
 _INSTALL_KEYS = {"software_name", "software_version", "source_hint", "destination"}
 _FILE_KEYS = {"query", "root"}
+# For multi-objective requests, validate against both supported slot namespaces.
+# Values remain unbound because assigning them to one objective would be guesswork.
+_MULTI_ALIASES = {**_INSTALL_ALIASES, **_FILE_ALIASES}
+_MULTI_KEYS = _INSTALL_KEYS | _FILE_KEYS
 
 
 def _normalise(value: str) -> str:
@@ -61,18 +65,18 @@ def _software_key(name: str) -> str:
 
 
 def _mask_quoted_segments(text: str) -> tuple[str, bool]:
-    """Mask quoted text without changing offsets so markers inside values are ignored."""
+    """Mask quoted text while preserving offsets.
+
+    Backslashes are literal data inside quoted values (including Windows paths).
+    The next matching quote closes the segment; escaped quote characters are
+    not part of this grammar.
+    """
     chars = list(text)
     quote: str | None = None
-    escaped = False
     for index, char in enumerate(chars):
         if quote is not None:
             chars[index] = " "
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif char == quote:
+            if char == quote:
                 quote = None
         elif char == '"' or char == chr(96) or (
             char == "'" and (index == 0 or text[index - 1].isspace() or text[index - 1] in "([={:")
@@ -80,7 +84,6 @@ def _mask_quoted_segments(text: str) -> tuple[str, bool]:
             quote = char
             chars[index] = " "
     return "".join(chars), quote is not None
-
 
 def _validate_parameters(
     supplied: dict[str, Any], aliases: dict[str, str], allowed: set[str]
@@ -193,6 +196,7 @@ class RequestAnalyzer:
 
         matches = _find_action_matches(masked)
         if len(matches) > 1:
+            _validate_parameters(parameters, _MULTI_ALIASES, _MULTI_KEYS)
             return _ambiguous_analysis(
                 text, request_id, parameters, "request_intent",
                 "Plusieurs actions prises en charge ont été détectées dans la même demande ; la décomposition multi-objectif n'est pas encore implémentée.",
@@ -237,11 +241,34 @@ class RequestAnalyzer:
         masked_tail = masked[tail_start:]
         source_matches = list(_SOURCE_RE.finditer(masked_tail))
         destination_matches = list(_DESTINATION_RE.finditer(masked_tail))
-        markers = sorted(
-            [(m.start(), m.end(), "source") for m in source_matches]
-            + [(m.start(), m.end(), "destination") for m in destination_matches],
-            key=lambda item: (item[0], item[1], item[2]),
+
+        # The first destination marker opens the path. Later words such as
+        # "\\in progress" and "\\to archive" belong to that path.
+        destination_match = destination_matches[0] if destination_matches else None
+        source_before_destination = [
+            match for match in source_matches
+            if destination_match is None or match.start() < destination_match.start()
+        ]
+        source_after_destination = [
+            match for match in source_matches
+            if destination_match is not None
+            and match.start() > destination_match.end()
+            and match.start() > 0
+            and masked_tail[match.start() - 1].isspace()
+        ]
+        source_match = (
+            source_before_destination[0] if source_before_destination
+            else source_after_destination[0] if source_after_destination
+            else source_matches[0] if destination_match is None and source_matches
+            else None
         )
+
+        markers = []
+        if source_match is not None:
+            markers.append((source_match.start(), source_match.end(), "source"))
+        if destination_match is not None:
+            markers.append((destination_match.start(), destination_match.end(), "destination"))
+        markers.sort(key=lambda item: (item[0], item[1], item[2]))
         first_clause = markers[0][0] if markers else len(tail)
         software_slice = tail[:first_clause]
         masked_software_slice = masked_tail[:first_clause]
@@ -287,17 +314,15 @@ class RequestAnalyzer:
         conflicts: list[dict[str, Any]] = []
         _parameter_conflicts(extracted, grouped, conflicts)
 
-        if len(source_matches) > 1:
+        relevant_source_matches = (
+            source_before_destination if source_before_destination
+            else source_after_destination
+        )
+        if len(relevant_source_matches) > 1:
             conflicts.append({
                 "key": "source_hint", "category": "AMBIGUOUS",
-                "reason": "Plusieurs clauses de source ont été détectées.",
+                "reason": "Plusieurs clauses de source ont été détectées hors de la valeur du chemin.",
                 "question": "Quelle source faut-il utiliser comme simple indication à vérifier ?",
-            })
-        if len(destination_matches) > 1:
-            conflicts.append({
-                "key": "destination", "category": "AMBIGUOUS",
-                "reason": "Plusieurs clauses de destination ont été détectées.",
-                "question": "Quel dossier de destination faut-il retenir ?",
             })
 
         missing: list[dict[str, Any]] = list(conflicts)

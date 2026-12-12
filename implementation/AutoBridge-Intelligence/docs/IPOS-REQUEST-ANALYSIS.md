@@ -26,7 +26,7 @@ Champs :
 - `destination` : dossier de destination.
 - `source_policy` : `OFFICIAL_SOURCE_ONLY`, contrainte conservée dans la tâche de recherche de la source.
 
-La version et la destination sont requises. IPOS ne choisit pas une version manquante. Pour un produit multi-mots terminé par un entier (par exemple « Visual Studio 2022 »), l'entier reste dans le nom ; pour l'utiliser comme version, il faut l'introduire explicitement par « version ». Les clauses source et destination peuvent être fournies dans l'un ou l'autre ordre lorsqu'elles sont séparables sans ambiguïté. Les valeurs entre guillemets sont traitées comme des segments littéraux afin que les mots-clés qu'elles contiennent ne soient pas pris pour des séparateurs.
+La version et la destination sont requises. IPOS ne choisit pas une version manquante. Pour un produit multi-mots terminé par un entier (par exemple « Visual Studio 2022 »), l'entier reste dans le nom ; pour l'utiliser comme version, il faut l'introduire explicitement par « version ». Les clauses source et destination peuvent être fournies dans l'un ou l'autre ordre lorsqu'elles sont séparables sans ambiguïté. Les valeurs entre guillemets sont traitées comme des segments littéraux afin que les mots-clés qu'elles contiennent ne soient pas pris pour des séparateurs. À l'intérieur d'une valeur citée, l'antislash est toujours un caractère littéral (notamment dans les chemins Windows) et n'échappe pas le guillemet fermant ; le prochain guillemet du même type ferme la valeur. Les guillemets échappés à l'intérieur d'une valeur ne font pas partie de cette grammaire.
 
 Exemples pris en charge :
 - `Install Visual Studio Code 1.90 from python.org in C:\\Tools`
@@ -54,7 +54,7 @@ Les catégories actuelles d'informations manquantes sont :
 
 ## Demandes contenant plusieurs objectifs
 
-Si plusieurs actions prises en charge sont détectées dans une requête (y compris plusieurs actions du même type), IPOS retourne `intent: null`, une clarification `AMBIGUOUS` et un plan sans tâches. Il ne concatène pas les paramètres de plusieurs actions dans un seul objectif.
+Si plusieurs actions prises en charge sont détectées dans une requête (y compris plusieurs actions du même type), IPOS valide d'abord les paramètres explicites contre l'union des champs et alias reconnus par les deux intentions. Les paramètres inconnus, non textuels, nuls ou vides sont rejetés comme pour une intention unique. Si les paramètres sont valides, IPOS retourne `intent: null`, une clarification `AMBIGUOUS` et un plan sans tâches. Les paramètres valides sont conservés tels que fournis mais restent volontairement non associés à un objectif ; l'appelant doit séparer les demandes pour les affecter sans supposition. IPOS ne concatène ni ne fusionne les paramètres de plusieurs actions dans un seul objectif.
 
 La décomposition et la planification de plusieurs objectifs sont hors périmètre du prototype 0.6.
 
@@ -69,6 +69,8 @@ Le plan utilise `AB_IPOS_PLAN_1.0`. Chaque tâche décrit :
 - les contrôles AAVP, y compris les barrières `BLOCKING`.
 
 IPOS résout les noms d'activation exacts dans le Capability Index. Il ne choisit pas un composant uniquement parce que son nom semble proche. Une capacité absente ou non prête reste non résolue.
+
+Pour une installation, le premier marqueur de destination ouvre le chemin : les mots comme « in » ou « to » à l'intérieur de ce chemin ne sont pas réinterprétés comme de nouvelles clauses. Une éventuelle clause de source peut être reconnue avant ou après la destination lorsqu'elle est clairement séparée ; les séparateurs qui ne peuvent pas être distingués sans ambiguïté doivent être clarifiés.
 
 Les plans sont non exécutables : `execution_mode=PLAN_ONLY` et `execution_started=false`. Les capacités non résolues produisent `WAITING_FOR_CAPABILITIES` ; les informations manquantes ou ambiguës produisent `WAITING_FOR_INPUT` ou `NEEDS_CLARIFICATION`.
 

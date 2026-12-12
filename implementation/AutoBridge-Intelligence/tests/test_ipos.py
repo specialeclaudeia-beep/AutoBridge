@@ -151,6 +151,75 @@ class RequestAnalyzerTests(unittest.TestCase):
         self.assertEqual(result["parameters"]["query"], "report in folder.pdf")
         self.assertEqual(result["parameters"]["root"], r"C:\Program Files\Tools")
 
+    def test_quoted_destination_preserves_trailing_backslash_with_double_quotes(self):
+        request = 'Install Python 3.12 in "C:\\Tools\\\\"'
+        result = self.analyzer.analyze(request)
+        self.assertEqual(result["parameters"]["destination"], "C:\\Tools\\")
+
+    def test_quoted_destination_preserves_trailing_backslash_with_single_quotes(self):
+        request = "Install Python 3.12 in 'C:\\Tools\\'"
+        result = self.analyzer.analyze(request)
+        self.assertEqual(result["parameters"]["destination"], "C:\\Tools\\")
+
+    def test_unterminated_quoted_path_remains_ambiguous(self):
+        result = self.analyzer.analyze('Install Python 3.12 in "C:\\Tools\\')
+        self.assertIsNone(result["intent"])
+        self.assertEqual(result["missing_information"][0]["key"], "request_text")
+
+    def test_unquoted_destination_path_keeps_in_segment_as_path_content(self):
+        request = r"Install Python 3.12 in C:\Folder\in progress\release"
+        result = self.analyzer.analyze(request)
+        self.assertEqual(result["parameters"]["destination"], r"C:\Folder\in progress\release")
+        self.assertEqual(result["missing_information"], [])
+
+    def test_unquoted_destination_path_keeps_to_segment_as_path_content(self):
+        request = r"Install Python 3.12 in C:\Folder\to archive\release"
+        result = self.analyzer.analyze(request)
+        self.assertEqual(result["parameters"]["destination"], r"C:\Folder\to archive\release")
+        self.assertEqual(result["missing_information"], [])
+
+    def test_quoted_destination_path_keeps_in_and_to_segments(self):
+        requests = [
+            ('Install Python 3.12 in "C:\\Folder\\in progress\\release"', r"C:\Folder\in progress\release"),
+            ('Install Python 3.12 in "C:\\Folder\\to archive\\release"', r"C:\Folder\to archive\release"),
+        ]
+        for request, expected in requests:
+            with self.subTest(request=request):
+                result = self.analyzer.analyze(request)
+                self.assertEqual(result["parameters"]["destination"], expected)
+                self.assertEqual(result["missing_information"], [])
+
+    def test_multi_objective_request_rejects_invalid_explicit_parameters(self):
+        request = (
+            r"Install Python 3.12 in C:\Tools and "
+            r"find files named report.pdf in C:\Docs"
+        )
+        invalid_parameters = [
+            {"unexpected": "value"},
+            {"version": 3.12},
+            {"version": None},
+            {"version": ""},
+            {"version": "   "},
+        ]
+        for parameters in invalid_parameters:
+            with self.subTest(parameters=parameters):
+                with self.assertRaises(ValueError):
+                    self.analyzer.analyze(request, parameters=parameters)
+
+    def test_multi_objective_request_keeps_valid_parameters_unbound(self):
+        request = (
+            r"Install Python 3.12 in C:\Tools and "
+            r"find files named report.pdf in C:\Docs"
+        )
+        parameters = {"version": "3.13", "directory": r"C:\Other"}
+        analysis = self.analyzer.analyze(request, parameters=parameters)
+        self.assertIsNone(analysis["intent"])
+        self.assertEqual(analysis["parameters"], parameters)
+        self.assertEqual(analysis["missing_information"][0]["category"], "AMBIGUOUS")
+        plan = PlanBuilder(create_capability_index()).build(analysis)
+        self.assertEqual(plan["tasks"], [])
+        self.assertFalse(plan["execution_started"])
+
     def test_unknown_wrong_typed_and_empty_parameters_are_rejected(self):
         invalid_parameters = [
             {"unexpected": "value"},
