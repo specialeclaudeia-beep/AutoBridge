@@ -111,15 +111,15 @@ class RequestAnalyzerTests(unittest.TestCase):
 
     def test_source_after_windows_destination_is_recognized_when_unambiguous(self):
         result = self.analyzer.analyze(
-            r"Install Python 3.12 in C:\\Tools from python.org"
+            r"Install Python 3.12 in C:\Tools from python.org"
         )
         self.assertEqual(result["intent"], "software.install")
-        self.assertEqual(result["parameters"]["destination"], r"C:\\Tools")
+        self.assertEqual(result["parameters"]["destination"], r"C:\Tools")
         self.assertEqual(result["parameters"]["source_hint"], "python.org")
         self.assertEqual(result["missing_information"], [])
 
     def test_from_segment_inside_windows_destination_requires_clarification(self):
-        request = r"Install Python 3.12 in C:\\Folder from archive\\release"
+        request = r"Install Python 3.12 in C:\Folder from archive\release"
         analysis = self.analyzer.analyze(request)
         self.assertIsNone(analysis["intent"])
         self.assertEqual(analysis["goal"], None)
