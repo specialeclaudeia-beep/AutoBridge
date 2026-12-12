@@ -6,6 +6,15 @@ class SystemAgent:
     name = "system"
 
     def handle(self, action: str, data: dict) -> dict:
+        if action not in {"info", "list_agents"}:
+            raise ValueError(f"Action non autorisée pour system : {action}")
+        if not isinstance(data, dict):
+            raise ValueError("Les paramètres de system doivent être un objet.")
+
+        unknown_fields = sorted(set(data))
+        if unknown_fields:
+            raise ValueError(f"Aucun paramètre n'est accepté pour system.{action} : {unknown_fields}.")
+
         if action == "info":
             return {
                 "platform": platform.platform(),
@@ -13,6 +22,4 @@ class SystemAgent:
                 "python": sys.version.split()[0],
                 "architecture": platform.machine(),
             }
-        if action == "list_agents":
-            return {"available_actions": ["info", "list_agents"]}
-        raise ValueError(f"Action non autorisée pour system : {action}")
+        return {"available_actions": ["info", "list_agents"]}
