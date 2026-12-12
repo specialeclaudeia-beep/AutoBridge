@@ -1,115 +1,93 @@
-# IPOS — analyse déterministe et plans (prototype 0.5)
+# IPOS — analyse déterministe et plans (prototype 0.6)
 
 ## Objectif
 
-Le IPOS transforme une requête en langage naturel reconnue par ses règles en une intention structurée, relève les informations manquantes, puis construit un plan de tâches à partir des capacités connues du Capability Index.
+IPOS transforme une requête reconnue par ses règles en une intention structurée, relève les informations absentes ou contradictoires, puis construit un plan non exécutable à partir des capacités connues du Capability Index.
 
-Le IPOS ne dépend d'aucun modèle d'IA. Il utilise des règles et des gabarits explicitement pris en charge. Une formulation inconnue retourne une demande de clarification au lieu d'inventer une intention.
+L'analyse est déterministe et n'appelle aucun modèle d'IA. Elle ne prétend pas comprendre toute phrase libre : une formulation non reconnue, ambiguë ou multi-objectifs doit être clarifiée plutôt que transformée en plan inventé.
 
 ## Interface
 
 Agent : `ipos`
 
 Actions :
-
 - `supported_intents` : décrit les modèles actuellement reconnus.
-- `analyze_request` : analyse une phrase et retourne l'analyse et un plan non exécutable.
+- `analyze_request` : retourne l'analyse et un plan `PLAN_ONLY`.
+- `create_working` : crée un Working persistant à partir de la requête, de l'analyse et du plan.
 
-Exemple d'appel JSON sur stdin :
-
-```json
-{
-  "agent": "ipos",
-  "action": "analyze_request",
-  "input": {
-    "request_id": "REQ-001",
-    "text": "Install Python 3.2 from python.com in C:\\Users\\Example\\Documents\\AutoBridge-Intelligence"
-  }
-}
-```
-
-Les paramètres explicites facultatifs peuvent compléter les éléments absents du texte :
-
-```json
-{
-  "agent": "ipos",
-  "action": "analyze_request",
-  "input": {
-    "text": "Install Python",
-    "parameters": {
-      "version": "3.12",
-      "destination": "C:\\Tools"
-    }
-  }
-}
-```
-
-Si deux sources fournissent des valeurs contradictoires, le IPOS signale `AMBIGUOUS` au lieu de choisir silencieusement.
-
-## Intentions reconnues en 0.5
+## Intentions reconnues
 
 ### `software.install`
 
-Champs extraits :
+Champs :
+- `software_name` : nom du logiciel ; les noms multi-mots sont conservés.
+- `software_version` : version fournie explicitement ou via un paramètre.
+- `source_hint` : indication de source fournie par l'utilisateur, jamais approuvée automatiquement.
+- `destination` : dossier de destination.
+- `source_policy` : `OFFICIAL_SOURCE_ONLY`, contrainte conservée dans la tâche de recherche de la source.
 
-- `software_name`
-- `software_version`
-- `source_hint` (simple indication, jamais une source approuvée)
-- `destination`
-- `source_policy` (`OFFICIAL_SOURCE_ONLY`)
+La version et la destination sont requises. IPOS ne choisit pas une version manquante. Pour un produit multi-mots terminé par un entier (par exemple « Visual Studio 2022 »), l'entier reste dans le nom ; pour l'utiliser comme version, il faut l'introduire explicitement par « version ». Les clauses source et destination peuvent être fournies dans l'un ou l'autre ordre lorsqu'elles sont séparables sans ambiguïté. Après une destination Windows absolue non citée, un candidat de clause source dont la valeur continue avec un autre segment séparé par un antislash ou une barre oblique (par exemple « C:\\Folder from archive\\release » ou « C:/Folder from archive/release ») est considéré comme ambigu : IPOS demande une clarification au lieu de tronquer le chemin ou d'affecter silencieusement une source. Cette vérification est limitée à ce contexte et ne traite pas toutes les barres obliques comme des séparateurs de chemin ; une valeur commençant par une URI explicite avec schéma, telle que « https://python.org/downloads », reste une source reconnue. La syntaxe séparable « in C:\\Tools from python.org » reste reconnue. Les valeurs entre guillemets sont traitées comme des segments littéraux afin que les mots-clés qu'elles contiennent ne soient pas pris pour des séparateurs. À l'intérieur d'une valeur citée, l'antislash est toujours un caractère littéral (notamment dans les chemins Windows) et n'échappe pas le guillemet fermant ; le prochain guillemet du même type ferme la valeur. Les guillemets échappés à l'intérieur d'une valeur ne font pas partie de cette grammaire.
 
-La version et la destination sont requises. Une version absente produit une information manquante dont la clé est spécifique au logiciel, par exemple `python_version`.
-
-Le IPOS ne choisit pas lui-même un site tiers. Une source fournie par le demandeur reste une indication à vérifier.
+Exemples pris en charge :
+- `Install Visual Studio Code 1.90 from python.org in C:\\Tools`
+- `Installe "Visual Studio Code" 1.90 dans "C:\\Program Files\\Tools"`
+- `Installe Python 3.12 dans C:\\Tools depuis python.org`
 
 ### `files.search`
 
-Champs extraits :
+Champs :
+- `query` : nom ou fragment recherché.
+- `root` : répertoire racine de la recherche.
 
-- `query`
-- `root`
+Le nom recherché et le répertoire sont requis. Une valeur entre guillemets reste littérale, y compris si elle contient des mots comme `in`, `install` ou `find`.
 
-Le nom recherché et le répertoire sont requis.
+## Paramètres explicites et ambiguïté
 
-## Catégories d'informations manquantes
+Les paramètres explicites peuvent compléter les champs absents à l'aide des clés canoniques et des alias documentés par l'analyseur. Pour chaque intention, les paramètres doivent être des chaînes non vides. Les clés inconnues, les types incorrects, les valeurs nulles et les chaînes vides sont rejetés par une erreur d'entrée explicite.
 
-- `DISCOVERABLE` : information que le système peut rechercher avec une capacité existante.
-- `REQUIRED` : information qui doit être fournie par l'émetteur.
-- `AMBIGUOUS` : plusieurs valeurs ou interprétations contradictoires.
+Si deux alias alimentent le même champ avec des valeurs différentes, ou si le texte contredit le paramètre explicite, l'analyse retourne une entrée `AMBIGUOUS` avec les candidats. Une valeur extraite du texte n'est pas silencieusement écrasée par une valeur contradictoire.
 
-La première implémentation émet actuellement `REQUIRED` et `AMBIGUOUS`. Les recherches automatiques `DISCOVERABLE` seront développées lorsque les capacités de navigation et de diagnostic correspondantes seront présentes.
+Les catégories actuelles d'informations manquantes sont :
+- `REQUIRED` : information nécessaire non fournie.
+- `AMBIGUOUS` : contradiction ou découpage qui nécessite un choix.
+- `DISCOVERABLE` reste une catégorie conceptuelle documentée ; la découverte automatique d'informations n'est pas encore fournie par ces deux parseurs.
+
+## Demandes contenant plusieurs objectifs
+
+Si plusieurs actions prises en charge sont détectées dans une requête (y compris plusieurs actions du même type), IPOS valide d'abord les paramètres explicites contre l'union des champs et alias reconnus par les deux intentions. Les paramètres inconnus, non textuels, nuls ou vides sont rejetés comme pour une intention unique. Si les paramètres sont valides, IPOS retourne `intent: null`, une clarification `AMBIGUOUS` et un plan sans tâches. Les paramètres valides sont conservés tels que fournis mais restent volontairement non associés à un objectif ; l'appelant doit séparer les demandes pour les affecter sans supposition. IPOS ne concatène ni ne fusionne les paramètres de plusieurs actions dans un seul objectif.
+
+La décomposition et la planification de plusieurs objectifs sont hors périmètre du prototype 0.6.
 
 ## Construction du plan
 
 Le plan utilise `AB_IPOS_PLAN_1.0`. Chaque tâche décrit :
+- son identifiant et son type (`EXECUTION` ou `VERIFICATION`) ;
+- l'activation exacte requise ;
+- le composant associé lorsqu'il est présent et `READY` ;
+- ses dépendances et sa priorité ;
+- ses entrées ou références vers les résultats de tâches précédentes ;
+- les contrôles AAVP, y compris les barrières `BLOCKING`.
 
-- son identifiant ;
-- son type (`EXECUTION` ou `VERIFICATION`) ;
-- son activation requise ;
-- le composant associé, s'il existe et est `READY` ;
-- les dépendances ;
-- la priorité (1 est la plus haute) ;
-- les paramètres ou références de résultats ;
-- le caractère bloquant d'une vérification (`gate: BLOCKING`).
+IPOS résout les noms d'activation exacts dans le Capability Index. Il ne choisit pas un composant uniquement parce que son nom semble proche. Une capacité absente ou non prête reste non résolue.
 
-Le IPOS résout les noms d'activation exacts dans le Capability Index. Il n'attribue pas un composant uniquement parce que son nom semble proche.
+Pour une installation, le premier marqueur de destination ouvre le chemin : les mots comme « in » ou « to » à l'intérieur de ce chemin ne sont pas réinterprétés comme de nouvelles clauses. Une éventuelle clause de source peut être reconnue avant ou après la destination lorsqu'elle est clairement séparée ; les séparateurs qui ne peuvent pas être distingués sans ambiguïté doivent être clarifiés.
 
-## États du plan
+Les plans sont non exécutables : `execution_mode=PLAN_ONLY` et `execution_started=false`. Les capacités non résolues produisent `WAITING_FOR_CAPABILITIES` ; les informations manquantes ou ambiguës produisent `WAITING_FOR_INPUT` ou `NEEDS_CLARIFICATION`.
 
-- `WAITING_FOR_INPUT` : l'émetteur doit compléter ou clarifier la requête.
-- `WAITING_FOR_CAPABILITIES` : une ou plusieurs capacités requises n'existent pas ou ne sont pas prêtes.
-- `READY_FOR_REVIEW` : toutes les tâches sont résolues ; le plan reste à examiner avant toute future exécution.
-- `NEEDS_CLARIFICATION` : aucune intention connue n'a été reconnue.
+## Working
 
-## Limites volontaires de 0.5
+L'action `create_working` appelle le Working Manager, qui valide et persiste le plan, son contexte, ses tâches et ses dépendances. Les Workings peuvent être consultés et leur ordonnancement actualisé ; la création d'un Working ne lance aucune tâche.
 
-- Le IPOS ne fait qu'analyser et planifier ; il n'exécute aucune tâche.
-- Aucun Working persistant n'est encore créé.
-- Aucune opération réseau, navigation, téléchargement ou installation n'est effectuée.
-- Il ne sollicite pas directement une IA : l'interface retournera les champs à clarifier afin que le transport externe puisse les transmettre à l'IA émettrice.
-- La recherche de capacités absentes se fait par identifiant d'activation exact, pas par supposition.
-- Les gabarits pris en charge sont limités à `software.install` et `files.search`.
+L'évolution ou la replanification d'un Working existant après une réponse de clarification n'est pas encore implémentée.
 
-## Exemple attendu : version manquante
+## Limites volontaires du prototype 0.6
 
-Pour `Installe Python dans C:\\Outils`, le IPOS relève `python_version` et produit `WAITING_FOR_INPUT`. Il ne choisit pas une version à la place du demandeur.
+- Deux intentions seulement : `software.install` et `files.search`.
+- Pas de décomposition de plusieurs objectifs.
+- Pas de classement général de capacités candidates : les deux gabarits de plan utilisent des activations connues et explicites.
+- Pas de validation générique des flux de données entre les schémas d'entrée et de sortie du DAG.
+- Pas de recherche automatique d'information `DISCOVERABLE`.
+- Pas de replanification d'un Working existant.
+- Aucun appel réseau, téléchargement, installation ou dispatch de tâche n'est effectué.
+- Aucune permission n'est accordée par IPOS ; les permissions déclarées dans les manifestes restent des métadonnées.
+

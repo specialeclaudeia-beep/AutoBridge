@@ -36,7 +36,7 @@ class PlanBuilder:
             tasks = [
                 self._task(
                     "T01", "EXECUTION", "browser.find_official_source", "Trouver et vérifier la source officielle.",
-                    [], 1, {"software_name": params.get("software_name"), "source_hint": params.get("source_hint")},
+                    [], 1, {"software_name": params.get("software_name"), "source_hint": params.get("source_hint"), "source_policy": params.get("source_policy", "OFFICIAL_SOURCE_ONLY")},
                 ),
                 self._task(
                     "T02", "EXECUTION", "browser.find_installer", "Identifier l'installateur correspondant à la version et au système.",
