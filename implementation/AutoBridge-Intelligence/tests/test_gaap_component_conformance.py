@@ -153,6 +153,164 @@ class GAAPBuiltinOutputConformanceTests(unittest.TestCase):
                 )
                 self.assertEqual(checked["result_code"], "CONTRACT_VALID")
 
+    def _register_output_schema(self, component_id, outputs):
+        capability_id = component_id + ".validate"
+        manifest = {
+            "manifest_version": "1.0",
+            "component_id": component_id,
+            "name": "Nested Schema Validation Test",
+            "category": "PASA",
+            "version": "1.0.0",
+            "description": "Manifeste de test pour la validation récursive des schémas.",
+            "capabilities": [{
+                "capability_id": capability_id,
+                "activation_names": [capability_id],
+                "description": "Capacité utilisée uniquement pour tester AAVP.",
+                "inputs": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": False,
+                },
+                "outputs": outputs,
+                "required_permissions": [],
+            }],
+            "dependencies": [],
+            "limitations": ["Composant de test uniquement."],
+            "tags": ["test"],
+        }
+        self.index.register_manifest(manifest)
+        return capability_id
+
+    def test_invalid_array_item_schema_is_inconclusive_even_for_empty_array(self):
+        capability_id = self._register_output_schema(
+            "pasa.empty_array_bad_item_schema",
+            {
+                "type": "object",
+                "properties": {
+                    "entries": {
+                        "type": "array",
+                        "items": {"type": "made_up_type"},
+                    },
+                },
+                "required": ["entries"],
+                "additionalProperties": False,
+            },
+        )
+
+        checked = self.aavp.validate_contract({
+            "capability_id": capability_id,
+            "result": {"entries": []},
+        })
+
+        self.assertEqual(checked["status"], "INCONCLUSIVE")
+        self.assertEqual(checked["result_code"], "SCHEMA_UNSUPPORTED")
+        self.assertFalse(checked["valid"])
+        self.assertTrue(any(
+            error["code"] == "UNSUPPORTED_SCHEMA_TYPE"
+            for error in checked["errors"]
+        ))
+
+    def test_invalid_optional_nested_schema_is_inconclusive_when_field_is_absent(self):
+        capability_id = self._register_output_schema(
+            "pasa.absent_optional_bad_schema",
+            {
+                "type": "object",
+                "properties": {
+                    "metadata": {
+                        "type": "object",
+                        "properties": {
+                            "revision": {"type": "integer", "minimum": "not-a-number"},
+                        },
+                        "additionalProperties": False,
+                    },
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+        )
+
+        checked = self.aavp.validate_contract({
+            "capability_id": capability_id,
+            "result": {},
+        })
+
+        self.assertEqual(checked["status"], "INCONCLUSIVE")
+        self.assertEqual(checked["result_code"], "SCHEMA_UNSUPPORTED")
+        self.assertFalse(checked["valid"])
+        self.assertTrue(any(
+            error["code"] == "INVALID_SCHEMA_BOUND"
+            for error in checked["errors"]
+        ))
+
+    def test_nested_required_reference_is_checked_even_when_array_is_empty(self):
+        capability_id = self._register_output_schema(
+            "pasa.empty_array_bad_required",
+            {
+                "type": "object",
+                "properties": {
+                    "entries": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {"name": {"type": "string"}},
+                            "required": ["missing_name"],
+                            "additionalProperties": False,
+                        },
+                    },
+                },
+                "required": ["entries"],
+                "additionalProperties": False,
+            },
+        )
+
+        checked = self.aavp.validate_contract({
+            "capability_id": capability_id,
+            "result": {"entries": []},
+        })
+
+        self.assertEqual(checked["status"], "INCONCLUSIVE")
+        self.assertEqual(checked["result_code"], "SCHEMA_UNSUPPORTED")
+        self.assertFalse(checked["valid"])
+        self.assertTrue(any(
+            error["code"] == "UNKNOWN_SCHEMA_REQUIRED"
+            for error in checked["errors"]
+        ))
+
+    def test_valid_nested_array_schema_checks_each_item(self):
+        capability_id = self._register_output_schema(
+            "pasa.valid_nested_array_schema",
+            {
+                "type": "object",
+                "properties": {
+                    "entries": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {"name": {"type": "string"}},
+                            "required": ["name"],
+                            "additionalProperties": False,
+                        },
+                    },
+                },
+                "required": ["entries"],
+                "additionalProperties": False,
+            },
+        )
+
+        valid = self.aavp.validate_contract({
+            "capability_id": capability_id,
+            "result": {"entries": [{"name": "entry"}]},
+        })
+        invalid = self.aavp.validate_contract({
+            "capability_id": capability_id,
+            "result": {"entries": [{"name": 42}]},
+        })
+
+        self.assertEqual(valid["status"], "PASSED")
+        self.assertEqual(valid["result_code"], "CONTRACT_VALID")
+        self.assertEqual(invalid["status"], "FAILED")
+        self.assertEqual(invalid["result_code"], "CONTRACT_INVALID")
+
 
 if __name__ == "__main__":
     unittest.main()
