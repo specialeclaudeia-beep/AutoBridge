@@ -112,9 +112,40 @@ def _validate_value_against_schema(
         return
 
     if expected_type in {"integer", "number"}:
-        if "minimum" in schema and value < schema["minimum"]:
+        # A manifest is metadata, not trusted code. Malformed bounds must make
+        # verification inconclusive rather than raising or silently passing.
+        bounds: dict[str, int | float] = {}
+        for bound_name in ("minimum", "maximum"):
+            if bound_name not in schema:
+                continue
+            bound = schema[bound_name]
+            if (
+                isinstance(bound, bool)
+                or not isinstance(bound, (int, float))
+                or (isinstance(bound, float) and not math.isfinite(bound))
+            ):
+                state["schema_unsupported"] = True
+                _add_contract_error(
+                    state, path, "INVALID_SCHEMA_BOUND",
+                    f"La contrainte '{bound_name}' du schéma n'est pas un nombre fini valide.",
+                )
+                return
+            bounds[bound_name] = bound
+
+        if (
+            "minimum" in bounds and "maximum" in bounds
+            and bounds["minimum"] > bounds["maximum"]
+        ):
+            state["schema_unsupported"] = True
+            _add_contract_error(
+                state, path, "INVALID_SCHEMA_RANGE",
+                "La borne minimum du schéma dépasse sa borne maximum.",
+            )
+            return
+
+        if "minimum" in bounds and value < bounds["minimum"]:
             _add_contract_error(state, path, "BELOW_MINIMUM", "La valeur est inférieure au minimum autorisé.")
-        if "maximum" in schema and value > schema["maximum"]:
+        if "maximum" in bounds and value > bounds["maximum"]:
             _add_contract_error(state, path, "ABOVE_MAXIMUM", "La valeur dépasse le maximum autorisé.")
 
 
