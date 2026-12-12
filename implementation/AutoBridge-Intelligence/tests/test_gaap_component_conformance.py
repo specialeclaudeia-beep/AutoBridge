@@ -18,6 +18,7 @@ class GAAPBuiltinInputConformanceTests(unittest.TestCase):
             inbox_directory=self.root / "inbox",
         )
         self.index.sync_builtin_manifests()
+        self.aavp = AAVPAgent(self.index)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -45,6 +46,18 @@ class GAAPBuiltinInputConformanceTests(unittest.TestCase):
     def test_system_rejects_non_object_input(self):
         with self.assertRaisesRegex(ValueError, "doivent être un objet"):
             SystemAgent().handle("info", None)
+
+    def test_aavp_validate_contract_rejects_non_object_input(self):
+        for invalid in (None, [], "invalid"):
+            with self.subTest(value=invalid):
+                with self.assertRaisesRegex(ValueError, "doivent être un objet"):
+                    self.aavp.handle("validate_contract", invalid)
+
+    def test_aavp_verify_file_rejects_non_object_input(self):
+        for invalid in (None, [], "invalid"):
+            with self.subTest(value=invalid):
+                with self.assertRaisesRegex(ValueError, "doivent être un objet"):
+                    self.aavp.handle("verify_file", invalid)
 
 
 class GAAPBuiltinOutputConformanceTests(unittest.TestCase):
