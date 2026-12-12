@@ -253,7 +253,7 @@ class RequestAnalyzer:
         if version_match:
             version_value = version_match.group("value")
             product_prefix = _clean_value(software_segment[:version_match.start()])
-            explicit_version_marker = re.search(r"\\bversion\\s*$", masked_software[:version_match.start()], re.IGNORECASE)
+            explicit_version_marker = re.search(r"\bversion\s*$", masked_software[:version_match.start()], re.IGNORECASE)
             # A bare integer after a multi-word product name is ambiguous (e.g. Visual Studio 2022).
             # Keep it in the product name unless the request explicitly labels it as a version.
             if (
