@@ -267,10 +267,10 @@ La validation des valeurs réelles continue ensuite avec les règles précédent
 ### Tests ajoutés
 
 Dans `tests/test_gaap_component_conformance.py` :
-- type de schéma imbriqué non pris en charge dans `items`, avec tableau vide : `INCONCLUSIVE) ;
-- borne numérique invalide sous une propriété facultative absente : `INCONCLUSIVE) ;
-- référence `required` inconnue dans `items), avec tableau vide : `INCONCLUSIVE) ;
-- schéma imbriqué valide : élément conforme `PASSED), élément de mauvais type `FAILED).
+- type de schéma imbriqué non pris en charge dans `items`, même avec un tableau vide : le résultat doit être `INCONCLUSIVE` ;
+- borne numérique invalide sous une propriété facultative absente : le résultat doit être `INCONCLUSIVE` ;
+- référence `required` inconnue dans `items`, même avec un tableau vide : le résultat doit être `INCONCLUSIVE` ;
+- schéma imbriqué valide : élément conforme `PASSED`, élément de mauvais type `FAILED`.
 
 Les tests existants sur les bornes numériques mal formées et les cinq sorties intégrées restent présents.
 
