@@ -1,0 +1,152 @@
+# GAAP — Development Plan and Architecture Boundaries
+
+Status: working design document, based on repository HEAD `3ccd9201c7ccb1006a4513ce240972616f93e69e`.
+Branch: `DARA-GAAP`.
+This document records the current inventory and a proposed development sequence. It does not declare future components implemented or decisions approved.
+
+## 1. Purpose and terminology
+
+GAAP is the family of programs that DARA may select and later execute through controlled infrastructure. The categories are distinct:
+
+- **AAAP** — deterministic automated program; no integrated AI reasoning.
+- **PASA** — a program that uses a bounded specialist AI capability as part of a defined workflow.
+- **AAVP** — a verifier that evaluates a result or artifact against an explicit verification contract.
+- **AI_AGENT** — a reasoning agent that receives a goal, can plan or delegate within an explicit tool and permission boundary, and returns a structured outcome.
+
+These categories describe different responsibilities, not four execution permissions. A category label or manifest never authorizes execution.
+
+## 2. Baseline inventory at the reference commit
+
+| Area | Present | Verified limitation |
+| --- | --- | --- |
+| AAAP | `aaap.files` and `aaap.system`; Python implementations `FilesAgent` and `SystemAgent` | Small, local, read-oriented actions; not a broad program library |
+| AAVP | `aavp.file_integrity` and `aavp.contract`; one `AAVPAgent` | Two specific verifiers; no general semantic verifier framework |
+| PASA | Category accepted by manifest validation | No PASA manifest or implementation in the source tree |
+| AI_AGENT | Category accepted by manifest validation | No AI-agent runtime or implementation in the source tree |
+| Manifest contract | Manifest 1.0; component/category/capability metadata and input/output schemas | Declaration only; it is not a loader, sandbox, permission grant, or executor |
+| Capability Index | Persistent index, discovery, validation, uniqueness checks and public catalogue | Resolves declared capabilities and trusted bindings; does not execute a Working DAG |
+| Runtime bindings | Built-in mapping in `CapabilityIndex.sync_builtin_manifests()` | Explicit mappings for trusted built-ins only; no dynamic code loading from manifests |
+| Coordinator | `AgentRegistry` and direct action dispatch | Routes to an already registered agent/action; not a general GAAP execution manager |
+| Working Manager | Persistent Working records, DAG validation and scheduling views | `PLAN_ONLY`; does not launch AAAP/PASA/AAVP/AI_AGENT |
+
+The source tree contains four built-in manifests: two AAAP and two AAVP. No built-in PASA or AI_AGENT implementation is present.
+
+## 3. Boundary model — preserve separation of concerns
+
+The following responsibilities must remain separate:
+
+### 3.1 Manifest and Capability Index
+
+Describe what a component claims to provide: stable identity, category, version, capabilities, input/output contracts, dependencies, limitations and required permissions. The index validates and exposes metadata, and may report whether a trusted local binding exists.
+
+A manifest is untrusted data. It must not specify a module import, executable path, shell command, or arbitrary loading instruction. An external manifest may become `VALIDATED`; that does not make it executable.
+
+### 3.2 GAAP implementation
+
+The actual program must implement the capability contract it advertises. Its behavior, input validation, output shape, failure modes, resource limits and read/write effects must be documented and tested. A program must not grant itself permissions or widen its own scope by changing its manifest.
+
+### 3.3 DPG — permission decision
+
+The future DARA Permission Gate must decide whether a specific operation is permitted in a particular context. The manifest's `required_permissions` field states a requirement; it is not evidence that permission has been granted. The DPG is not implemented by this workstream.
+
+### 3.4 DEM — execution and lifecycle
+
+The future DARA Execution Manager should be responsible for dispatching an authorized capability to its trusted implementation and managing execution lifecycle: input binding, start, timeout, cancellation, result/error capture, retry policy and recovery. The present Coordinator is not a substitute for this future service.
+
+### 3.5 IPOS and Working
+
+IPOS selects capabilities and builds a proposed DAG. It must not import or call program implementations directly. Working persists and validates the plan; it remains non-executing until a separately designed and authorized DEM exists.
+
+### 3.6 AAVP verification
+
+AAVP checks a declared target and result. `PASSED`, `FAILED` and `INCONCLUSIVE` remain distinct. An inconclusive result must never be treated as a successful gate. Structural schema validation does not establish semantic truth.
+
+## 4. Lifecycle to design (not implemented)
+
+A future execution path should conceptually distinguish these stages:
+
+1. Discover a component manifest.
+2. Validate its identity and declared capability contracts.
+3. Establish whether a trusted local implementation is installed and bound.
+4. Ask the DPG for an operation-specific permission decision.
+5. Have the DEM dispatch the request to that trusted implementation.
+6. Capture a structured result or structured failure, including correlation to request, Working and task identifiers.
+7. Invoke the relevant AAVP checks and apply the declared verification gate.
+8. Persist the outcome and relevant events through the agreed Working/DES mechanisms.
+
+This is a responsibility map, not an instruction to implement the DEM or DPG in this GAAP branch.
+
+## 5. Development sequence proposed
+
+### GAAP-0 — Baseline inventory (completed as an audit)
+
+Record the concrete components and their real limitations. This is the current document and the corresponding Notion contribution.
+
+### GAAP-1 — Contract conformance review (next design step)
+
+Review the current Manifest 1.0 and capability schemas against the actual needs of AAAP and AAVP. Identify gaps using concrete examples. Do not add speculative fields. Any proposed contract change must include:
+- why the existing contract is insufficient;
+- exact schema and compatibility impact;
+- migration behavior for existing manifests and stored index data;
+- tests for valid, invalid and backward-compatible manifests;
+- impact on IPOS capability resolution.
+
+No shared contract is changed until the IPOS audit and a joint review have taken place.
+
+### GAAP-2 — One useful AAAP vertical slice
+
+Select the first additional AAAP only after comparing real IPOS use cases with the current capability catalogue. Prefer a deterministic, bounded, local and non-destructive capability. Deliver its manifest, implementation, trusted binding, documentation and tests as one coherent slice. Avoid implementing a second scheduler or execution engine.
+
+### GAAP-3 — AAVP capability and result quality
+
+Strengthen verification where a real use case requires it. Each verifier must identify its subject, evidence, reference source, checks, result code and limitations. Tests must cover all three statuses and ensure that an inconclusive result cannot pass a blocking verification gate.
+
+### GAAP-4 — PASA foundation
+
+Define one bounded specialist-program interface before building external AI connectivity. It must specify the AI role, input and output contracts, model/provider identity where relevant, context/data transmitted, tool restrictions, timeout, cost or resource bounds, failure behavior and required permissions. A first design/test double must not embed secrets or make external calls.
+
+### GAAP-5 — AI_AGENT foundation
+
+Define how a reasoning agent differs from a PASA: goal-oriented reasoning, explicit available tools, delegation boundaries, structured handoff/results, traceability and permission constraints. Do not create an unrestricted agent runtime as a shortcut.
+
+### GAAP-6 — DEM/DPG integration preparation
+
+Only after their own designs are accepted, adapt GAAP implementations to the stable dispatch and permission contracts. This phase is a separate integration task and is not included in GAAP-1 through GAAP-5.
+
+## 6. Required quality checklist for every GAAP component
+
+- Manifest category, ID, version and capability IDs are stable and globally unique.
+- Every advertised capability has precise input/output schemas and required permissions.
+- Implementation rejects malformed and unknown inputs rather than guessing.
+- The implementation does not exceed documented file, network, process or data boundaries.
+- The trusted binding is explicit and maintained outside the manifest.
+- Runtime availability is distinct from permission to perform an operation.
+- Result and failure shapes are documented and testable.
+- AAVP outcome semantics are preserved; `INCONCLUSIVE` is never silently upgraded.
+- Tests cover normal, invalid, boundary, failure and permission-sensitive behavior.
+- Documentation states what is not supported as clearly as what is supported.
+
+## 7. Files and collaboration boundaries
+
+This workstream owns GAAP-specific implementations, manifests, tests and GAAP documentation on branch `DARA-GAAP`.
+
+Do not independently change the shared contracts or these areas during the initial parallel phase:
+- `src/ab_intelligence/ipos/**` and `tests/test_ipos.py`;
+- `src/ab_intelligence/core/working_manager.py`;
+- `src/ab_intelligence/core/event_system.py` and DES lifecycle integration;
+- `src/ab_intelligence/bootstrap.py`, coordinator-wide dispatch semantics or Agent contracts;
+- shared manifest schema, Capability Index and catalogue protocol.
+
+If a GAAP change requires one of these interfaces, record a proposal in Notion first with a minimal diff concept, compatibility analysis and acceptance tests. Coordinate it with the IPOS owner before implementation.
+
+No changes are permitted on the `AutoBridge` branch. No merge to `AutoBridge-DARA` is performed automatically.
+
+## 8. Next synchronization gate
+
+The first joint review occurs after the IPOS audit is available. Compare:
+- IPOS use cases against capabilities that actually exist;
+- the information IPOS expects from manifests against current Manifest 1.0;
+- program outputs against AAVP verification needs;
+- the minimum useful AAAP slice against the risks and dependencies it introduces.
+
+At that point choose one implementation increment for each domain. This avoids inventing broad abstractions before there is a real use case and a stable interface.
