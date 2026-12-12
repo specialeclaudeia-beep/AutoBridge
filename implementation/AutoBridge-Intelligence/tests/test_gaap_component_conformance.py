@@ -189,7 +189,7 @@ class GAAPBuiltinOutputConformanceTests(unittest.TestCase):
                 "properties": {
                     "entries": {
                         "type": "array",
-                        "items": {"type": "made_up_type"},
+                        "items": {"type": ["made_up_type"]},
                     },
                 },
                 "required": ["entries"],
