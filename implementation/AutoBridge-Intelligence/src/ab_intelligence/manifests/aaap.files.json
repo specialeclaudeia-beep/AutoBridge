@@ -3,35 +3,90 @@
   "component_id": "aaap.files",
   "name": "File Search",
   "category": "AAAP",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Recherche des noms de fichiers et de dossiers dans un répertoire explicitement fourni.",
   "capabilities": [
     {
       "capability_id": "files.search",
-      "activation_names": ["files.search", "search_files"],
+      "activation_names": [
+        "files.search",
+        "search_files"
+      ],
       "description": "Recherche des fichiers ou dossiers dont le nom contient le texte demandé.",
       "inputs": {
         "type": "object",
         "properties": {
-          "root": {"type": "string", "description": "Répertoire autorisé dans lequel effectuer la recherche."},
-          "query": {"type": "string", "description": "Texte recherché dans les noms."},
-          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}
+          "root": {
+            "type": "string",
+            "description": "Répertoire autorisé dans lequel effectuer la recherche."
+          },
+          "query": {
+            "type": "string",
+            "description": "Texte recherché dans les noms."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
         },
-        "required": ["root", "query"],
+        "required": [
+          "root",
+          "query"
+        ],
         "additionalProperties": false
       },
       "outputs": {
         "type": "object",
         "properties": {
-          "root": {"type": "string"},
-          "query": {"type": "string"},
-          "matches": {"type": "array"},
-          "count": {"type": "integer"}
+          "root": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Nom du fichier ou du dossier."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Chemin du résultat."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Type de résultat produit : file ou directory."
+                }
+              },
+              "required": [
+                "name",
+                "path",
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "count": {
+            "type": "integer"
+          }
         },
-        "required": ["root", "query", "matches", "count"],
+        "required": [
+          "root",
+          "query",
+          "matches",
+          "count"
+        ],
         "additionalProperties": false
       },
-      "required_permissions": ["filesystem.read"]
+      "required_permissions": [
+        "filesystem.read"
+      ]
     }
   ],
   "dependencies": [],
@@ -41,5 +96,9 @@
     "Ne crée, ne déplace et ne supprime aucun fichier.",
     "Ignore les liens symboliques."
   ],
-  "tags": ["files", "search", "read-only"]
+  "tags": [
+    "files",
+    "search",
+    "read-only"
+  ]
 }
