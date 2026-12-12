@@ -328,6 +328,9 @@ class AAVPAgent:
         Capability Index déjà validé. Cette vérification porte sur la structure
         et les types, pas sur la vérité sémantique du résultat.
         """
+        if not isinstance(data, dict):
+            raise ValueError("Les paramètres de validation de contrat doivent être un objet.")
+
         allowed_fields = {"capability_id", "result"}
         unknown = sorted(set(data) - allowed_fields)
         if unknown:
@@ -409,6 +412,9 @@ class AAVPAgent:
         }
 
     def verify_file(self, data: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(data, dict):
+            raise ValueError("Les paramètres de vérification de fichier doivent être un objet.")
+
         allowed_fields = {
             "root", "file_path", "expected_sha256", "expected_size_bytes",
             "max_file_size_bytes",
