@@ -283,13 +283,13 @@ Les tests existants sur les bornes numériques mal formées et les cinq sorties 
 
 ### Commits et validation
 
-Commits publiés uniquement sur `DARA-GAAP` :
+Commits d'implémentation (code et tests), publiés uniquement sur `DARA-GAAP` :
 - `8d07077d20181dda5ee2893d2d525244580ba686` — validation récursive préalable ;
 - `b7f121c5c290e20609f7dde68db737172614cc67` — tests de schémas imbriqués ;
 - `8585eacd3d81c4aab0cb6aa120698fdfb1031e5c` — rejet robuste des types de schéma non textuels ;
 - `6b04c9f5073b3612fed9925104854e6bc059b4f4` — cas de test de type non textuel.
-- `e1e587439f4b408c7c38b127709d08cc6f3df2f9` — première mise à jour documentaire ;
-- `4eda4948b7f737f409f42ca3c12002db8f9e2979` — correction de la présentation des cas de test.
+
+Le présent compte rendu est intégré à ce plan de développement GAAP.
 
 **Validation réellement effectuée dans cette mission :** revue statique des diff et des chemins de code. Les tests ajoutés n'ont pas encore été exécutés dans un environnement Python local ou Windows ; aucun résultat vert n'est revendiqué à ce stade. Une validation ciblée de `test_gaap_component_conformance.py`, puis la suite complète, est nécessaire sur Windows / Python 3.15.2.
 
