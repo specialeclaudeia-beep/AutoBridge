@@ -294,3 +294,48 @@ Le présent compte rendu est intégré à ce plan de développement GAAP.
 **Validation réellement effectuée dans cette mission :** revue statique des diff et des chemins de code. Les tests ajoutés n'ont pas encore été exécutés dans un environnement Python local ou Windows ; aucun résultat vert n'est revendiqué à ce stade. Une validation ciblée de `test_gaap_component_conformance.py`, puis la suite complète, est nécessaire sur Windows / Python 3.15.2.
 
 **STATUT :** code et tests publiés ; en attente d'exécution locale et de revue indépendante finale. Aucun merge.
+
+
+## 12. GAAP-2D — Validation explicite des entrées AAVP
+
+**Statut :** correctif et tests publiés sur `DARA-GAAP` ; exécution locale et Windows encore requise.
+
+### Défaut constaté
+
+Les agents `FilesAgent` et `SystemAgent` rejettent explicitement les entrées qui ne sont pas des objets. Les deux points d'entrée AAVP (`validate_contract` et `verify_file`) ne faisaient pas encore ce contrôle avant d'utiliser `set(data)` et `data.get(...)`.
+
+Une entrée `None` ou une liste pouvait donc provoquer une exception Python brute (`TypeError`) au lieu d'une erreur d'entrée contrôlée. Cela rendait le comportement de validation incohérent entre les agents intégrés.
+
+### Correction
+
+Dans `src/ab_intelligence/agents/aavp_agent.py` :
+- `validate_contract()` vérifie maintenant que son argument est un dictionnaire avant d'inspecter ses clés ;
+- `verify_file()` applique la même règle ;
+- une entrée qui n'est pas un objet provoque un `ValueError` avec un message explicite en français ;
+- aucune règle de validation de fichier, aucun schéma de sortie et aucun statut AAVP (`PASSED`, `FAILED`, `INCONCLUSIVE`) n'a été changé.
+
+### Tests ajoutés
+
+Dans `tests/test_gaap_component_conformance.py` :
+- `validate_contract` rejette `None`, une liste et une chaîne ;
+- `verify_file` rejette `None`, une liste et une chaîne ;
+- les vérifications passent par les actions publiques de `AAVPAgent.handle()`.
+
+Le nombre de méthodes de test du fichier augmente de 11 à 13.
+
+### Commits et périmètre
+
+- `c71b376df30f438944b5eac6ac70fa992e3305aa` — `fix(gaap): reject non-object AAVP inputs`.
+- `9dbcdaf222bb7bc36f102c9551b370923623605e` — `test(gaap): cover invalid AAVP input shapes`.
+- La modification fonctionnelle porte sur `aavp_agent.py` ; le second commit ajoute les tests.
+- Cette section de documentation constitue un commit documentaire supplémentaire.
+- Aucun changement de IPOS, des contrats communs, des manifestes, du Capability Index, de Working, du DES ou du bootstrap.
+
+### Validation réellement effectuée et limite
+
+- Le diff des deux commits a été produit par les fonctions GitHub et relu statiquement.
+- Une tentative de récupération Git pour exécuter les tests a échoué avec `Could not resolve host: github.com`.
+- Les 13 méthodes de `test_gaap_component_conformance.py` et la suite complète n'ont donc pas été exécutées dans cet environnement.
+- Aucun statut CI n'est revendiqué ; la validation Windows / Python 3.15.2 reste à effectuer.
+
+**STATUT :** correction ciblée publiée ; validation d'exécution en attente. Aucun merge ou cherry-pick.
