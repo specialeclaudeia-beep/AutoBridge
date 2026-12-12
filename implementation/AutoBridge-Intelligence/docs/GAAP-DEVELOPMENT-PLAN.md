@@ -150,3 +150,53 @@ The first joint review occurs after the IPOS audit is available. Compare:
 - the minimum useful AAAP slice against the risks and dependencies it introduces.
 
 At that point choose one implementation increment for each domain. This avoids inventing broad abstractions before there is a real use case and a stable interface.
+
+
+## 9. GAAP-2A — Conformance hardening of the two existing AAAPs
+
+**Status:** implementation committed to `DARA-GAAP`; full package and Windows validation still pending.
+
+### Problem identified
+
+The current manifests for `aaap.files` and `aaap.system` declare `additionalProperties: false` for their input objects. Their Python implementations previously accepted undeclared keys:
+- `FilesAgent.handle()` ignored unrelated input keys;
+- `SystemAgent.handle()` ignored all input keys, despite both capabilities declaring an empty input object.
+
+This allowed a caller to send parameters that the advertised capability contract did not permit. It was a contract-conformance defect, not a request to expand either component's authority.
+
+### Change made
+
+- `FilesAgent` now requires an object and rejects keys other than `root`, `query` and `limit`.
+- `SystemAgent` now requires an object and rejects every supplied key for both `info` and `list_agents`, matching the empty input schemas.
+- Existing actions and successful output shapes are unchanged.
+- No manifest, shared schema, Capability Index, IPOS, Working Manager, DES, DPG or DEM code was changed.
+
+### Added tests
+
+New file: `tests/test_gaap_component_conformance.py`.
+
+It adds:
+- rejection of undeclared `files.search` input keys;
+- rejection of non-object input for FilesAgent and SystemAgent;
+- rejection of undeclared parameters for both SystemAgent actions;
+- an end-to-end contract-conformance test that obtains real outputs from all five built-in capabilities (`files.search`, `system.info`, `system.list_actions`, `aavp.file_integrity`, `aavp.contract.validate`) and validates each output against its registered manifest output schema through AAVP.
+
+### Validation actually performed
+
+- Python syntax compilation of the modified agent sources and test imports: passed in an isolated Python environment.
+- Focused behavioral checks for the new unknown-key rejection: 3 checks passed in an isolated Python environment.
+- Full `unittest` execution of the package: not yet performed.
+- Windows / Python 3.15.2 execution: not yet performed. These results must not be inferred from the focused checks above.
+
+### Git publication
+
+- Baseline: `3ccd9201c7ccb1006a4513ce240972616f93e69e`.
+- Feature commits on `DARA-GAAP`: `c50fb0a`, `5737c19`, `fdcd194` (plus the initial plan document commit `738b792`).
+- The branch diff contains only the GAAP development plan, the two AAAP input-validation changes, and the new GAAP conformance test file.
+- No merge, no push to `AutoBridge-DARA`, and no changes to `AutoBridge`.
+
+### Known schema gap held for joint review
+
+The `files.search` output manifest currently declares `matches` only as an array, without an `items` schema. The current implementation returns objects containing `name`, `path` and `type`, but the manifest does not yet guarantee that shape to IPOS or other consumers.
+
+This is intentionally recorded as a contract-improvement proposal rather than changed unilaterally. After the IPOS audit, the two owners should decide whether to tighten the schema and how that affects consumers and stored plans.
