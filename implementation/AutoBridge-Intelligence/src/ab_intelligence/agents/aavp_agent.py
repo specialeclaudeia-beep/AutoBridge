@@ -59,7 +59,7 @@ def _validate_schema_definition(
         return
 
     expected_type = schema.get("type")
-    if expected_type not in _SUPPORTED_SCHEMA_TYPES:
+    if not isinstance(expected_type, str) or expected_type not in _SUPPORTED_SCHEMA_TYPES:
         _mark_schema_unsupported(
             state, path, "UNSUPPORTED_SCHEMA_TYPE",
             f"Type de schéma non pris en charge : {expected_type!r}.",
