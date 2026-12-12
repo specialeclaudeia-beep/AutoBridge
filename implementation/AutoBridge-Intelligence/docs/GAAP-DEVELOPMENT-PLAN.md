@@ -236,3 +236,59 @@ The GAAP conformance suite now includes three malformed schema cases: a string b
 - AAVP hardening commit: `7bb8ad3758fbc6435d307f95ed53c17398273161`.
 - Regression test commit: `5545321b4a7e073320f3e55632c7b5061dd1d10d`.
 - No shared schema, manifest, IPOS, Working Manager, DES, DPG or DEM files were changed.
+
+
+## 11. GAAP-2C — Validation récursive préalable des schémas AAVP
+
+**Statut :** implémentation publiée sur `DARA-GAAP`; validation locale complète et validation Windows encore à effectuer.
+
+### Défaut constaté
+
+Le validateur AAVP parcourait les définitions de schéma au moment où il rencontrait une valeur correspondante. Cela laissait deux angles morts :
+- un schéma d'élément de tableau invalide pouvait ne jamais être inspecté si le résultat contenait un tableau vide ;
+- un schéma invalide placé sous une propriété facultative pouvait ne jamais être inspecté si cette propriété était absente du résultat.
+
+Des références `required` inconnues dans un schéma imbriqué pouvaient également échapper au contrôle si aucun élément de tableau n'était présent. Le validateur pouvait donc renvoyer `PASSED` sans avoir examiné toute la définition de schéma.
+
+### Changement réalisé
+
+Dans `agents/aavp_agent.py` :
+- ajout d'une passe préalable récursive qui contrôle l'ensemble de la définition de sortie, avant toute comparaison avec le résultat ;
+- inspection de toutes les propriétés d'objet, y compris les propriétés facultatives absentes du résultat ;
+- inspection du schéma `items` même lorsque le tableau correspondant est vide ;
+- contrôle de la cohérence des listes `required`, des propriétés référencées et de `additionalProperties` ;
+- contrôle des bornes numériques imbriquées, de leur type, de leur finitude et de leur ordre ;
+- limites explicites de profondeur et de nombre de nœuds de schéma ;
+- schéma invalide ou non pris en charge : résultat `INCONCLUSIVE / SCHEMA_UNSUPPORTED`, sans valider le résultat métier ;
+- rejet sûr d'un champ `type` qui n'est pas une chaîne, y compris lorsqu'il est non hachable, sans exception Python.
+
+La validation des valeurs réelles continue ensuite avec les règles précédentes. Les résultats valides restent `PASSED`, les résultats qui violent un schéma valide restent `FAILED`, et les définitions de schéma invalides restent `INCONCLUSIVE`.
+
+### Tests ajoutés
+
+Dans `tests/test_gaap_component_conformance.py` :
+- type de schéma imbriqué non pris en charge dans `items`, avec tableau vide : `INCONCLUSIVE) ;
+- borne numérique invalide sous une propriété facultative absente : `INCONCLUSIVE) ;
+- référence `required` inconnue dans `items), avec tableau vide : `INCONCLUSIVE) ;
+- schéma imbriqué valide : élément conforme `PASSED), élément de mauvais type `FAILED).
+
+Les tests existants sur les bornes numériques mal formées et les cinq sorties intégrées restent présents.
+
+### Limites explicitement conservées
+
+- Ce changement améliore l'examen du schéma lorsqu'un schéma imbriqué est déclaré ; il ne rend pas obligatoire la déclaration de `items` pour chaque tableau.
+- Le manifeste `aaap.files` déclare toujours `matches` sans schéma d'éléments. Le contrat explicite de `name`, `path` et `type` pour chaque résultat reste donc un changement de manifeste à examiner séparément.
+- La validation structurelle ne prouve pas la vérité sémantique du résultat.
+- Aucun changement de Manifest 1.0, du Capability Index, du catalogue, des agents IPOS, de Working ou de DES.
+
+### Commits et validation
+
+Commits publiés uniquement sur `DARA-GAAP` :
+- `8d07077d20181dda5ee2893d2d525244580ba686` — validation récursive préalable ;
+- `b7f121c5c290e20609f7dde68db737172614cc67` — tests de schémas imbriqués ;
+- `8585eacd3d81c4aab0cb6aa120698fdfb1031e5c` — rejet robuste des types de schéma non textuels ;
+- `6b04c9f5073b3612fed9925104854e6bc059b4f4` — cas de test de type non textuel.
+
+**Validation réellement effectuée dans cette mission :** revue statique des diff et des chemins de code. Les tests ajoutés n'ont pas encore été exécutés dans un environnement Python local ou Windows ; aucun résultat vert n'est revendiqué à ce stade. Une validation ciblée de `test_gaap_component_conformance.py`, puis la suite complète, est nécessaire sur Windows / Python 3.15.2.
+
+**STATUT :** code et tests publiés ; en attente d'exécution locale et de revue indépendante finale. Aucun merge.
