@@ -9,6 +9,14 @@ class FilesAgent:
     def handle(self, action: str, data: dict) -> dict:
         if action != "search":
             raise ValueError("Seule l'action 'search' est disponible.")
+        if not isinstance(data, dict):
+            raise ValueError("Les paramètres de recherche doivent être un objet.")
+
+        allowed_fields = {"root", "query", "limit"}
+        unknown_fields = sorted(set(data) - allowed_fields)
+        if unknown_fields:
+            raise ValueError(f"Paramètres inconnus pour files.search : {unknown_fields}.")
+
         root_value = data.get("root")
         query = data.get("query")
         limit = data.get("limit", 20)
