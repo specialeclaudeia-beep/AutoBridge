@@ -256,6 +256,25 @@ class RequestAnalyzer:
             and match.start() > 0
             and masked_tail[match.start() - 1].isspace()
         ]
+        # A source marker inside an unquoted absolute Windows destination can
+        # also be a path segment (e.g. "C:\\Folder from archive\\release").
+        # When the text after that marker continues with a backslash-separated
+        # segment, neither interpretation is safe: ask instead of truncating
+        # the destination or silently assigning a source hint.
+        if destination_match is not None and source_after_destination:
+            destination_prefix = _clean_value(tail[destination_match.end():])
+            is_windows_absolute_path = re.match(
+                r"^(?:[A-Za-z]:[\\/]|\\\\)", destination_prefix
+            ) is not None
+            if is_windows_absolute_path and any(
+                "\\" in tail[candidate.end():] for candidate in source_after_destination
+            ):
+                return _ambiguous_analysis(
+                    text, None, supplied, "destination",
+                    "Le marqueur de source peut appartenir à un segment du chemin Windows ou introduire une source.",
+                    "Le texte après « from » fait-il partie du chemin de destination ou indique-t-il une source ?",
+                )
+
         source_match = (
             source_before_destination[0] if source_before_destination
             else source_after_destination[0] if source_after_destination

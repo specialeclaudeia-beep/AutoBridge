@@ -109,6 +109,31 @@ class RequestAnalyzerTests(unittest.TestCase):
                 self.assertEqual(result["parameters"]["destination"], expected_destination)
                 self.assertEqual(result["missing_information"], [])
 
+    def test_source_after_windows_destination_is_recognized_when_unambiguous(self):
+        result = self.analyzer.analyze(
+            r"Install Python 3.12 in C:\\Tools from python.org"
+        )
+        self.assertEqual(result["intent"], "software.install")
+        self.assertEqual(result["parameters"]["destination"], r"C:\\Tools")
+        self.assertEqual(result["parameters"]["source_hint"], "python.org")
+        self.assertEqual(result["missing_information"], [])
+
+    def test_from_segment_inside_windows_destination_requires_clarification(self):
+        request = r"Install Python 3.12 in C:\\Folder from archive\\release"
+        analysis = self.analyzer.analyze(request)
+        self.assertIsNone(analysis["intent"])
+        self.assertEqual(analysis["goal"], None)
+        ambiguity = analysis["missing_information"][0]
+        self.assertEqual(ambiguity["key"], "destination")
+        self.assertEqual(ambiguity["category"], "AMBIGUOUS")
+        self.assertIn("chemin Windows", ambiguity["reason"])
+        self.assertNotIn("destination", analysis["parameters"])
+        self.assertNotIn("source_hint", analysis["parameters"])
+
+        plan = PlanBuilder(create_capability_index()).build(analysis)
+        self.assertEqual(plan["tasks"], [])
+        self.assertFalse(plan["execution_started"])
+
     def test_file_search_preserves_quoted_markers_inside_query_and_root(self):
         result = self.analyzer.analyze(
             'Find files named "report in folder.pdf" in "C:\\Program Files\\Tools"'
