@@ -1,50 +1,48 @@
-# Project status — AutoBridge Intelligence 0.8.0
+# Project status — AutoBridge Intelligence 0.8.0 + DES 0.1.0
 
-## Latest confirmed version
+## Latest base version
 
-**Version:** 0.8.0  
-**Windows test result reported by the project owner:** 90 tests passed.  
-**Manual verification:** file-integrity AAVP invocation on Windows returned `PASSED` / `SHA256_MATCH` when compared with a reference hash calculated from the same local file. This verifies hash calculation and comparison, not provenance or authenticity of an external download.
+**Package version:** 0.8.0  
+**Windows result reported by the project owner for the 0.8.0 baseline:** 90 tests passed.  
+**Preparation-environment result after adding DES:** 98 tests passed with Python 3.13. The eight DES tests have not yet been run on Windows.
 
-## Implemented components
-
-### AAAP
-
-- `aaap.files` — read-only filename/folder-name search under an explicitly supplied root.
-- `aaap.system` — basic system information and listing of explicitly exposed system actions.
-
-### AAVP
-
-- `aavp.file_integrity` — read-only checks for file existence, regular-file status, readability, size, and SHA-256. Paths outside the designated root and symbolic links are rejected. Without an independently trusted reference hash, the verification result is inconclusive.
-- `aavp.contract` — validates output structure and types against the producer capability's registered output schema. It validates contract conformance, not semantic truth.
-
-### Infrastructure
+## Implemented foundation
 
 - Component manifest format and validator.
 - Persistent GAAP Registry / Capability Index and public catalogue projection.
 - Local JSON Lines catalogue interface (`AB_CATALOG_STDIO_1.0`).
 - Deterministic IPOS analyzer and plan builder.
 - Initial Working Manager with persisted Working records, dependency waves, and schedule inspection.
+- `aavp.file_integrity`: read-only file checks and SHA-256 comparison.
+- `aavp.contract`: output structure/type verification against registered contracts.
+- `DES 0.1.0`: append-only JSONL event journal per Working, monotonic sequence numbers, bounded JSON payloads, local subscriptions, and callback error reporting.
 
-## Known limitations
+## DES current limits
 
-- Working organizes and tracks plans but does not generally execute GAAP tasks yet.
-- The event system that advances Working state from component events is not implemented.
-- Central permission gate and general dispatch/execution engine are not implemented.
-- The catalogue demo client is local; it is not yet connected to an external AI through AutoBridge.
-- PASA and AI Agent implementations have not yet been added as ready components.
+- DES is not yet connected to Working Manager lifecycle changes.
+- DES notifications are in-process and subscriptions are not persisted.
+- Event persistence is synchronized between threads in one process; multi-process coordination is not implemented.
+- There is no transactional outbox yet, so DES is not the authoritative state-transition mechanism.
+- DES does not authorize or execute tasks.
 
-## Version history (reported milestones)
+## Not implemented
 
-| Version | Milestone | Test result reported at the time |
-|---|---|---:|
-| 0.1.0 | Initial Python foundation and basic AAAP system/files | Linux unit tests passed; first Windows launch later confirmed |
-| 0.2.0 | Universal component manifests and validation | 12 tests |
-| 0.3.0 | Persistent capability index | Index status and search checked on Windows |
-| 0.4.0 | JSON Lines catalogue transport and demo client | 33 tests |
-| 0.5.0 | Deterministic IPOS analyzer and plan builder | 48 tests |
-| 0.6.0 | File-integrity AAVP | 62 tests; manual SHA-256 test on Windows |
-| 0.7.0 | Initial Working Manager | Working creation and schedule checked on Windows |
-| 0.8.0 | Result-contract AAVP and catalogue resolution | 90 tests |
+- General-purpose GAAP execution engine.
+- Central permission gate (DPG).
+- Execution Manager (DEM).
+- Full event-driven Working state machine.
+- PASA / AI Agent runtime implementations as ready components.
+- AutoBridge adapter or integration.
 
-The test totals are historical reports for those versions, not cumulative test counts. Re-run the current suite after changing code. Do not describe planned features as operational.
+## Test history
+
+| Milestone | Result |
+|---|---:|
+| 0.2.0 manifests | 12 tests |
+| 0.4.0 catalogue transport | 33 tests |
+| 0.5.0 IPOS | 48 tests |
+| 0.6.0 file-integrity AAVP | 62 tests |
+| 0.8.0 baseline | 90 tests reported on Windows |
+| 0.8.0 + DES 0.1.0 | 98 tests passed in preparation environment |
+
+Historical counts refer to the suite at each milestone, not cumulative totals. Always rerun the current suite after changes.

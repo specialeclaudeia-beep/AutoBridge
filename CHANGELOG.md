@@ -1,40 +1,45 @@
 # Changelog
 
-Notable changes for each AutoBridge Intelligence version.
+## DES 0.1.0 — initial foundation (work in progress)
 
-## 0.8.0
+- Added `DAREventSystem`, a per-Working append-only JSONL event journal.
+- Added versioned envelopes, unique event IDs, monotonic sequence numbers, and bounded JSON payloads.
+- Added local subscriptions with event-type filtering and callback error reporting.
+- Added tests for persistence, sequencing, cursors, duplicates, validation, subscriptions, and thread concurrency.
+- No Working lifecycle integration, permissions, or task execution.
 
-- Added `aavp.contract`, a result-contract verifier that validates returned data against a capability's declared output schema.
-- Integrated the contract verifier into the GAAP Registry and IPOS plan resolution.
-- User-reported Windows verification: 90 unit tests passed.
+## 0.8.0 — AAVP Result Contract Verifier
 
-## 0.7.0
+- Added `aavp.contract.validate`, validating results against output schemas registered in the Capability Index.
+- Integrated the contract verifier into the registry and IPOS plan resolution.
+- The project owner reported 90 Windows tests passed for this baseline.
 
-- Added the initial persistent Working Manager.
-- Added dependency waves and Working schedule inspection.
+## 0.7.0 — Working Manager
+
+- Added persistent Working spaces, dependency waves, and schedule inspection.
 - Working remains plan-only; no general GAAP execution engine is included.
 
-## 0.6.0
+## 0.6.0 — File Integrity AAVP
 
-- Added `aavp.file_integrity` for read-only file checks and SHA-256 comparison.
-- The verifier reports inconclusive when no trusted reference hash is supplied.
+- Added read-only file checks and SHA-256 comparison.
+- Reports inconclusive when no trusted reference hash is supplied.
 
-## 0.5.0
+## 0.5.0 — IPOS
 
-- Added deterministic IPOS request analysis and plan construction.
+- Added deterministic request analysis and plan construction.
 
-## 0.4.0
+## 0.4.0 — Catalogue transport
 
-- Added JSON Lines catalogue transport and an external-client demo.
+- Added JSON Lines catalogue transport and a demo client.
 
-## 0.3.0
+## 0.3.0 — Capability Index
 
-- Added the persistent Capability Index and public catalogue operations.
+- Added persistent component discovery and catalogue operations.
 
-## 0.2.0
+## 0.2.0 — Component manifests
 
-- Added universal component manifests and manifest validation.
+- Added universal component manifests and validation.
 
-## 0.1.0
+## 0.1.0 — Initial foundation
 
 - Added the initial Python foundation and basic system/files AAAP components.

@@ -1,15 +1,17 @@
 # DARA — Delegation, Automation and Routing Architecture
 
-DARA is an independent architecture for understanding requests from external AI systems, planning work, selecting GAAP components, tracking execution through Working spaces, and verifying results.
+DARA is an independent architecture for understanding requests from external AI systems, planning work, selecting GAAP components, tracking work through Working spaces, and verifying results.
 
 **DARA is developed independently of AutoBridge.** It must be testable without starting or modifying the AutoBridge engine. Any later integration requires explicit approval.
 
 ## Current status
 
-- Latest documented implementation: **AutoBridge Intelligence 0.8.0**
-- Windows test result reported by the project owner: **90 tests passed**
-- Implemented foundation: GAAP Registry / Capability Index, deterministic IPOS request analysis and plan creation, Working Manager (initial planning and persistence), and two AAVP components.
-- General-purpose execution engine, central permission gate, event system, and AutoBridge integration are **not implemented yet**.
+- Base implementation: **AutoBridge Intelligence 0.8.0**.
+- The project owner reported **90 tests passed on Windows** for the 0.8.0 baseline.
+- The published source bundle adds an initial **DES 0.1.0** event-journal foundation.
+- The combined source and DES suite currently passes **98 tests in the preparation environment (Python 3.13)**. The DES tests still need a Windows run.
+- DES currently persists and notifies about events; it is not yet connected to Working state transitions.
+- General execution engine, central permission gate, and AutoBridge integration are **not implemented**.
 
 ## Repository and branch policy
 
@@ -28,10 +30,11 @@ This repository is public. Do not commit credentials, API keys, personal data, p
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture decisions](docs/DECISIONS.md)
 - [Changelog](CHANGELOG.md)
+- [Implementation source and technical documentation](implementation/README.md)
 
 ## Local development
 
-Use Python 3.10 or newer (the project has been tested by its owner on Windows with Python 3.15):
+Open PowerShell in `implementation\AutoBridge-Intelligence`:
 
 ```powershell
 python -m venv .venv
@@ -40,7 +43,7 @@ python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-The source snapshot for version 0.8.0 is maintained in the local development package at present; this initial GitHub commit publishes the project documentation. The code snapshot will be added separately after the source tree is reviewed for public-repository hygiene.
+The package declares Python 3.10 or newer and uses the Python standard library only.
 
 ## Core principle
 

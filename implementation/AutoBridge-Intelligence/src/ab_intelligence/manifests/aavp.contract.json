@@ -1,0 +1,50 @@
+{
+  "manifest_version": "1.0",
+  "component_id": "aavp.contract",
+  "name": "Result Contract Verifier",
+  "category": "AAVP",
+  "version": "1.0.0",
+  "description": "Vérifie la structure et les types d'un résultat selon le contrat de sortie enregistré dans le Capability Index.",
+  "capabilities": [
+    {
+      "capability_id": "aavp.contract.validate",
+      "activation_names": ["aavp.contract.validate", "validate_result_contract"],
+      "description": "Compare un objet résultat au schéma de sortie de la capacité déclarée, sans modifier le résultat.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "capability_id": {"type": "string", "description": "Identifiant de la capacité dont le résultat doit être contrôlé."},
+          "result": {"type": "object", "description": "Objet JSON retourné par la capacité cible."}
+        },
+        "required": ["capability_id", "result"],
+        "additionalProperties": false
+      },
+      "outputs": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string"},
+          "result_code": {"type": "string"},
+          "capability_id": {"type": "string"},
+          "component_id": {"type": "string"},
+          "contract_found": {"type": "boolean"},
+          "valid": {"type": "boolean"},
+          "checked_fields": {"type": "integer", "minimum": 0},
+          "errors": {"type": "array", "items": {"type": "object", "properties": {"path": {"type": "string"}, "code": {"type": "string"}, "message": {"type": "string"}}, "required": ["path", "code", "message"], "additionalProperties": false}},
+          "message": {"type": "string"}
+        },
+        "required": ["status", "result_code", "capability_id", "component_id", "contract_found", "valid", "checked_fields", "errors", "message"],
+        "additionalProperties": false
+      },
+      "required_permissions": ["capability.read"]
+    }
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Vérifie uniquement la structure, les champs et les types déclarés ; ne prouve pas la vérité sémantique du résultat.",
+    "Le schéma est lu depuis le Capability Index ; l'appelant ne peut pas fournir son propre schéma.",
+    "Ne modifie jamais le résultat contrôlé.",
+    "Une capacité inconnue ou un schéma non pris en charge produit INCONCLUSIVE.",
+    "La validation est limitée à une profondeur de 32 niveaux et à 100 erreurs rapportées."
+  ],
+  "tags": ["aavp", "contract-validation", "result-validation", "read-only"]
+}

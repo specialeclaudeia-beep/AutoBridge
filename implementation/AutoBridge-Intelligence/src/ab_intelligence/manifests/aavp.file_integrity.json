@@ -1,0 +1,63 @@
+{
+  "manifest_version": "1.0",
+  "component_id": "aavp.file_integrity",
+  "name": "File Integrity Verifier",
+  "category": "AAVP",
+  "version": "1.0.0",
+  "description": "Vérifie en lecture seule un fichier dans un répertoire explicitement autorisé.",
+  "capabilities": [
+    {
+      "capability_id": "aavp.file_integrity",
+      "activation_names": ["aavp.file_integrity", "verify_file_integrity"],
+      "description": "Contrôle l'existence, le type, la lisibilité, la taille et l'empreinte SHA-256 d'un fichier.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "root": {"type": "string", "description": "Répertoire autorisé qui contient le fichier à vérifier."},
+          "file_path": {"type": "string", "description": "Chemin absolu ou relatif du fichier, obligatoirement dans root."},
+          "expected_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$", "description": "Empreinte SHA-256 de référence, obtenue indépendamment et depuis une source fiable."},
+          "expected_size_bytes": {"type": "integer", "minimum": 0, "description": "Taille de référence facultative en octets."},
+          "max_file_size_bytes": {"type": "integer", "minimum": 1, "maximum": 1073741824, "default": 536870912}
+        },
+        "required": ["root", "file_path"],
+        "additionalProperties": false
+      },
+      "outputs": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string"},
+          "result_code": {"type": "string"},
+          "verification_level": {"type": "string"},
+          "root": {"type": "string"},
+          "file_path": {"type": "string"},
+          "file_exists": {"type": "boolean"},
+          "is_regular_file": {"type": "boolean"},
+          "readable": {"type": "boolean"},
+          "file_size_bytes": {"type": "integer"},
+          "bytes_read": {"type": "integer"},
+          "computed_sha256": {"type": "string"},
+          "expected_sha256_provided": {"type": "boolean"},
+          "expected_sha256_match": {"type": "boolean"},
+          "expected_size_provided": {"type": "boolean"},
+          "expected_size_match": {"type": "boolean"},
+          "checks": {"type": "array"},
+          "warnings": {"type": "array"},
+          "message": {"type": "string"}
+        },
+        "required": ["status", "result_code", "verification_level", "root", "file_path", "file_exists", "is_regular_file", "readable", "file_size_bytes", "bytes_read", "computed_sha256", "expected_sha256_provided", "expected_sha256_match", "expected_size_provided", "expected_size_match", "checks", "warnings", "message"],
+        "additionalProperties": false
+      },
+      "required_permissions": ["filesystem.read"]
+    }
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Ne modifie, ne déplace et ne supprime jamais le fichier.",
+    "Ne vérifie qu'un fichier explicitement désigné dans le répertoire root fourni.",
+    "Refuse les chemins situés hors de root et les liens symboliques.",
+    "Limite la lecture à 512 Mio par défaut et à 1 Gio au maximum.",
+    "Sans empreinte SHA-256 de référence, retourne INCONCLUSIVE : une empreinte calculée seule ne prouve pas l'intégrité.",
+    "Une empreinte de référence doit être obtenue indépendamment depuis une source fiable."
+  ],
+  "tags": ["aavp", "file-integrity", "sha256", "read-only", "verification"]
+}

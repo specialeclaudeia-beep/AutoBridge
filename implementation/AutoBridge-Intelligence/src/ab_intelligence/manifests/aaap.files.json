@@ -1,0 +1,45 @@
+{
+  "manifest_version": "1.0",
+  "component_id": "aaap.files",
+  "name": "File Search",
+  "category": "AAAP",
+  "version": "1.0.0",
+  "description": "Recherche des noms de fichiers et de dossiers dans un répertoire explicitement fourni.",
+  "capabilities": [
+    {
+      "capability_id": "files.search",
+      "activation_names": ["files.search", "search_files"],
+      "description": "Recherche des fichiers ou dossiers dont le nom contient le texte demandé.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "root": {"type": "string", "description": "Répertoire autorisé dans lequel effectuer la recherche."},
+          "query": {"type": "string", "description": "Texte recherché dans les noms."},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}
+        },
+        "required": ["root", "query"],
+        "additionalProperties": false
+      },
+      "outputs": {
+        "type": "object",
+        "properties": {
+          "root": {"type": "string"},
+          "query": {"type": "string"},
+          "matches": {"type": "array"},
+          "count": {"type": "integer"}
+        },
+        "required": ["root", "query", "matches", "count"],
+        "additionalProperties": false
+      },
+      "required_permissions": ["filesystem.read"]
+    }
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Ne recherche que dans le répertoire explicitement fourni et accessible.",
+    "Ne lit pas le contenu des fichiers.",
+    "Ne crée, ne déplace et ne supprime aucun fichier.",
+    "Ignore les liens symboliques."
+  ],
+  "tags": ["files", "search", "read-only"]
+}

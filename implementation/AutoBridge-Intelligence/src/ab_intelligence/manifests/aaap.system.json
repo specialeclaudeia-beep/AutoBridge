@@ -1,0 +1,47 @@
+{
+  "manifest_version": "1.0",
+  "component_id": "aaap.system",
+  "name": "System Information",
+  "category": "AAAP",
+  "version": "1.0.0",
+  "description": "Fournit des informations de base sur le système et les actions exposées par ce composant.",
+  "capabilities": [
+    {
+      "capability_id": "system.info",
+      "activation_names": ["system.info", "get_system_info"],
+      "description": "Retourne la plateforme, le système, la version de Python et l'architecture.",
+      "inputs": {"type": "object", "properties": {}, "additionalProperties": false},
+      "outputs": {
+        "type": "object",
+        "properties": {
+          "platform": {"type": "string"},
+          "system": {"type": "string"},
+          "python": {"type": "string"},
+          "architecture": {"type": "string"}
+        },
+        "required": ["platform", "system", "python", "architecture"],
+        "additionalProperties": false
+      },
+      "required_permissions": ["system.read"]
+    },
+    {
+      "capability_id": "system.list_actions",
+      "activation_names": ["system.list_actions", "list_system_actions"],
+      "description": "Liste les actions explicitement exposées par le composant système.",
+      "inputs": {"type": "object", "properties": {}, "additionalProperties": false},
+      "outputs": {
+        "type": "object",
+        "properties": {"available_actions": {"type": "array", "items": {"type": "string"}}},
+        "required": ["available_actions"],
+        "additionalProperties": false
+      },
+      "required_permissions": ["system.read"]
+    }
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Ne lance pas de commandes système arbitraires.",
+    "Ne modifie aucun paramètre système."
+  ],
+  "tags": ["system", "diagnostics", "read-only"]
+}
