@@ -200,3 +200,39 @@ It adds:
 The `files.search` output manifest currently declares `matches` only as an array, without an `items` schema. The current implementation returns objects containing `name`, `path` and `type`, but the manifest does not yet guarantee that shape to IPOS or other consumers.
 
 This is intentionally recorded as a contract-improvement proposal rather than changed unilaterally. After the IPOS audit, the two owners should decide whether to tighten the schema and how that affects consumers and stored plans.
+
+
+## 10. GAAP-2B — AAVP resilience against malformed numeric constraints
+
+**Status:** implementation and regression tests committed on `DARA-GAAP`; package test suite and Windows validation pending.
+
+### Defect
+
+The manifest validator checks the general shape of nested schemas but does not fully validate numeric constraint values such as `minimum` and `maximum`. The AAVP result-contract validator previously compared a result value directly with those constraints. A malformed manifest could therefore cause a Python `TypeError` instead of a structured verification result. A boolean bound could also behave like the integer 0 or 1 in Python.
+
+### Change
+
+The AAVP now checks numeric schema bounds before comparing values:
+- bounds must be finite numbers and cannot be booleans;
+- a minimum greater than the maximum is treated as an invalid/unsupported schema;
+- malformed constraints set the schema to unsupported, producing `INCONCLUSIVE / SCHEMA_UNSUPPORTED` instead of raising or silently accepting the result;
+- valid bounds continue to produce the existing `PASSED` or `FAILED` outcomes.
+
+This change is contained in the AAVP implementation and does not change Manifest 1.0 or Capability Index behavior.
+
+### Regression coverage
+
+The GAAP conformance suite now includes three malformed schema cases: a string bound, a boolean bound and an inverted numeric range. Each must return `INCONCLUSIVE`, `SCHEMA_UNSUPPORTED` and `valid=false`.
+
+### Validation actually performed
+
+- The patched numeric-bound decision logic was exercised in a focused helper-level test: 6 cases passed, including malformed bounds, inverted ranges, valid bounds and below/above-bound values.
+- The full package `unittest` suite has not been run in this environment.
+- The new end-to-end conformance tests have been authored but remain to be executed against the complete package.
+- Windows / Python 3.15.2 validation remains pending.
+
+### Git publication
+
+- AAVP hardening commit: `7bb8ad3758fbc6435d307f95ed53c17398273161`.
+- Regression test commit: `5545321b4a7e073320f3e55632c7b5061dd1d10d`.
+- No shared schema, manifest, IPOS, Working Manager, DES, DPG or DEM files were changed.
