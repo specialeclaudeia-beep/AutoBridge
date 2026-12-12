@@ -250,6 +250,19 @@ class RequestAnalyzer:
         masked_software = masked_software_slice[leading:]
 
         version_match = _VERSION_SUFFIX_RE.search(masked_software)
+        if version_match:
+            version_value = version_match.group("value")
+            product_prefix = _clean_value(software_segment[:version_match.start()])
+            explicit_version_marker = re.search(r"\\bversion\\s*$", masked_software[:version_match.start()], re.IGNORECASE)
+            # A bare integer after a multi-word product name is ambiguous (e.g. Visual Studio 2022).
+            # Keep it in the product name unless the request explicitly labels it as a version.
+            if (
+                version_value is not None
+                and "." not in version_value
+                and not explicit_version_marker
+                and len(product_prefix.split()) > 1
+            ):
+                version_match = None
         version = version_match.group("value") if version_match else None
         software_end = version_match.start() if version_match else len(software_segment)
         software = _clean_value(software_segment[:software_end]) or None

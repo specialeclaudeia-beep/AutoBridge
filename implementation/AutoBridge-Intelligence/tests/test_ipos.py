@@ -79,6 +79,17 @@ class RequestAnalyzerTests(unittest.TestCase):
         self.assertEqual(result["parameters"]["software_name"], "Microsoft Visual C++ Redistributable")
         self.assertEqual(result["parameters"]["software_version"], "14.38")
 
+    def test_integer_suffix_of_multi_word_product_is_not_guessed_as_version(self):
+        result = self.analyzer.analyze(r"Install Visual Studio 2022 in C:\Tools")
+        self.assertEqual(result["parameters"]["software_name"], "Visual Studio 2022")
+        self.assertIsNone(result["parameters"]["software_version"])
+        self.assertIn("visual_studio_2022_version", [x["key"] for x in result["missing_information"]])
+
+    def test_explicit_version_marker_allows_integer_version_for_multi_word_product(self):
+        result = self.analyzer.analyze(r"Install Visual Studio 2022 version 17 in C:\Tools")
+        self.assertEqual(result["parameters"]["software_name"], "Visual Studio 2022")
+        self.assertEqual(result["parameters"]["software_version"], "17")
+
     def test_install_preserves_quoted_name_and_path_with_spaces(self):
         result = self.analyzer.analyze(
             'Install "Visual Studio Code" 1.90 in "C:\\Program Files\\Tools"'

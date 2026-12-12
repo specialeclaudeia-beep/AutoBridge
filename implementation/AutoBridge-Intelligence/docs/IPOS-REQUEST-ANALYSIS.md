@@ -26,7 +26,7 @@ Champs :
 - `destination` : dossier de destination.
 - `source_policy` : `OFFICIAL_SOURCE_ONLY`, contrainte conservée dans la tâche de recherche de la source.
 
-La version et la destination sont requises. IPOS ne choisit pas une version manquante. Les clauses source et destination peuvent être fournies dans l'un ou l'autre ordre lorsqu'elles sont séparables sans ambiguïté. Les valeurs entre guillemets sont traitées comme des segments littéraux afin que les mots-clés qu'elles contiennent ne soient pas pris pour des séparateurs.
+La version et la destination sont requises. IPOS ne choisit pas une version manquante. Pour un produit multi-mots terminé par un entier (par exemple « Visual Studio 2022 »), l'entier reste dans le nom ; pour l'utiliser comme version, il faut l'introduire explicitement par « version ». Les clauses source et destination peuvent être fournies dans l'un ou l'autre ordre lorsqu'elles sont séparables sans ambiguïté. Les valeurs entre guillemets sont traitées comme des segments littéraux afin que les mots-clés qu'elles contiennent ne soient pas pris pour des séparateurs.
 
 Exemples pris en charge :
 - `Install Visual Studio Code 1.90 from python.org in C:\\Tools`
