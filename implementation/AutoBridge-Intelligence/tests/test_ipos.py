@@ -133,6 +133,13 @@ class RequestAnalyzerTests(unittest.TestCase):
         self.assertIsNone(result["intent"])
         self.assertEqual(result["missing_information"][0]["key"], "request_text")
 
+    def test_single_quoted_values_are_preserved(self):
+        result = self.analyzer.analyze(
+            "Find files named 'report in folder.pdf' in 'C:\\Program Files\\Tools'"
+        )
+        self.assertEqual(result["parameters"]["query"], "report in folder.pdf")
+        self.assertEqual(result["parameters"]["root"], r"C:\Program Files\Tools")
+
     def test_unknown_wrong_typed_and_empty_parameters_are_rejected(self):
         invalid_parameters = [
             {"unexpected": "value"},
