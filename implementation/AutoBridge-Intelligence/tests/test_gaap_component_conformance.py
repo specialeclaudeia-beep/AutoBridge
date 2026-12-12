@@ -61,6 +61,55 @@ class GAAPBuiltinOutputConformanceTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_malformed_numeric_schema_bounds_are_inconclusive(self):
+        malformed_manifests = [
+            ("pasa.bad_string_bound", {"minimum": "not-a-number"}),
+            ("pasa.bad_boolean_bound", {"maximum": True}),
+            ("pasa.bad_range", {"minimum": 10, "maximum": 1}),
+        ]
+        for component_id, bounds in malformed_manifests:
+            capability_id = component_id + ".validate"
+            activation_name = capability_id
+            manifest = {
+                "manifest_version": "1.0",
+                "component_id": component_id,
+                "name": "Malformed Numeric Bound Test",
+                "category": "PASA",
+                "version": "1.0.0",
+                "description": "Manifest de test pour bornes numériques invalides.",
+                "capabilities": [{
+                    "capability_id": capability_id,
+                    "activation_names": [activation_name],
+                    "description": "Capacité utilisée pour tester un schéma invalide.",
+                    "inputs": {
+                        "type": "object",
+                        "properties": {},
+                        "additionalProperties": False,
+                    },
+                    "outputs": {
+                        "type": "object",
+                        "properties": {
+                            "value": {"type": "number", **bounds},
+                        },
+                        "required": ["value"],
+                        "additionalProperties": False,
+                    },
+                    "required_permissions": [],
+                }],
+                "dependencies": [],
+                "limitations": ["Composant de test uniquement."],
+                "tags": ["test"],
+            }
+            self.index.register_manifest(manifest)
+            with self.subTest(component_id=component_id):
+                checked = self.aavp.validate_contract({
+                    "capability_id": capability_id,
+                    "result": {"value": 2},
+                })
+                self.assertEqual(checked["status"], "INCONCLUSIVE")
+                self.assertEqual(checked["result_code"], "SCHEMA_UNSUPPORTED")
+                self.assertFalse(checked["valid"])
+
     def test_all_builtin_capability_outputs_match_their_registered_contracts(self):
         sample_file = self.root / "sample-report.txt"
         payload = b"DARA GAAP contract conformance test\n"
