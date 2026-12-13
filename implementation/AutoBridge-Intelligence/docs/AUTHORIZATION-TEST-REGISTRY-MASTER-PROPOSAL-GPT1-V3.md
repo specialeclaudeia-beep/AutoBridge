@@ -3146,7 +3146,7 @@ C2.1 §12.10 indique que le rapport PASA-4 complet n'est pas archivé comme sour
 ### Diff V1/V2
 - V1 est conservée inchangée ; V2 est un nouveau fichier.
 - Les 121 fiches et les 16 champs sont conservés.
-- Ajout de DPG-POS-01 sans AUTH-122.
+- Ajout de DPG-POS-01 sans créer de nouvel identifiant AUTH.
 - Machine à états/T2/T3/T4 précisée.
 - Crosswalks et champs 9/10/12/15/16 normalisés.
 - AUTH-114/119 décomposés en sous-cas ; AUTH-118-CI préservé.
@@ -3335,13 +3335,13 @@ Les valeurs D3–D14 restent `PENDING_OWNER_DECISION` tant qu'une décision expl
 - Aucun résultat attendu ne peut contenir « PASS ou INCONCLUSIVE », « refus ou report » ou plusieurs états acceptables sans prédicat de sélection.
 - Si une décision D3–D14 détermine le résultat, le test est `BLOCKED_BY_OWNER_DECISION` pour la conformité ; une observation technique indépendante peut être rapportée séparément comme constat, jamais comme PASS.
 - AUTH-114 et AUTH-119 sont scindés en sous-cas indépendants dans la même fiche parent ; le statut est rapporté par sous-cas et le parent ne passe que si tous les sous-cas applicables passent.
-- AUTH-118-CI reste sous-cas d'AUTH-118. Pas d'AUTH-122.
+- AUTH-118-CI reste sous-cas d'AUTH-118 ; aucun identifiant supplémentaire n'est créé.
 - AUTH-52 (durabilité entrée répertoire) et AUTH-97 (crash transactionnel) ne sont pas des tests anti-rollback ; anti-rollback reste AUTH-49/65/93.
 - AUTH-02 ne crée jamais le principal dans les étapes : il vérifie le refus en l'absence de principal authentifié.
 
 ## I. Vérification documentaire reproductible
 
-Les contrôles suivants doivent être exécutés sur le contenu exact de V3 avant publication : index 121 IDs uniques, 121 fiches, 16 champs numérotés par fiche, champs index/fiche cohérents, aucune occurrence AUTH-122, AUTH-118-CI présent seulement comme sous-cas, AUTH-114/119 sous-cas explicités, statut documentaire index/fiche égal, références source présentes, crosswalk sans ID orphelin, aucune classe d'applicabilité non définie, section finale d'auto-vérification enregistrant les résultats réellement obtenus. Le présent document n'est pas une preuve de test AUTH runtime.
+Les contrôles suivants doivent être exécutés sur le contenu exact de V3 avant publication : index 121 IDs uniques, 121 fiches, 16 champs numérotés par fiche, champs index/fiche cohérents, aucun identifiant supplémentaire à AUTH-121, AUTH-118-CI présent seulement comme sous-cas, AUTH-114/119 sous-cas explicités, statut documentaire index/fiche égal, références source présentes, crosswalk sans ID orphelin, aucune classe d'applicabilité non définie, section finale d'auto-vérification enregistrant les résultats réellement obtenus. Le présent document n'est pas une preuve de test AUTH runtime.
 
 ## J. Limites et statut de publication
 
