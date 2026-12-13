@@ -23,6 +23,7 @@ Les événements sont écrits dans un fichier JSON Lines distinct par Working. L
 - `publish()` conserve son comportement strict : un identifiant déjà utilisé dans le journal du Working est rejeté.
 - `publish_idempotent()` est destiné aux reprises de l'outbox. Si le même `event_id` existe avec le même Working, le même type, la même source et le même payload, DES retourne l'événement existant sans réécriture et sans seconde notification.
 - Si le même identifiant réapparaît avec un contenu différent, DES retourne une erreur ; le conflit n'est jamais masqué.
+- Lors d'une reprise idempotente, un suffixe terminal sans séparateur `\\n` est traité comme une écriture JSONL incomplète et retiré avant le rejeu. Une ligne terminée mais invalide reste une corruption et déclenche une erreur.
 - L'idempotence s'applique à un journal de Working. Les séquences sont indépendantes entre Workings.
 
 ## Notifications
