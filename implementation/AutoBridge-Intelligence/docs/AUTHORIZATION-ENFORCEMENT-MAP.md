@@ -471,3 +471,21 @@ Conséquences pour cette carte :
 
 Cet arbitrage de portée V1 ne diminue aucune autre exigence : invocation boundary central, DENY BY DEFAULT, audit préalable, binding et paramètres immuables, contrôle du scope sur le handle réellement utilisé, révocation/consommation transactionnelles et absence de rejeu après crash restent requis.
 
+## 15. Vérification du chemin CLI au regard de D1/D2
+
+**Base vérifiée :** `DARA-INTEGRATION-TEST-2026-12`, commit `6484ca5f4c0ec7cee84b2678e63690de9afbda17`.
+
+### Faits confirmés
+
+- `cli.main()` lit le JSON stdin et ne construit `AgentRequest` qu'avec `agent`, `action` et `input`.
+- `AgentRequest` ne comporte aucun principal authentifié.
+- `Coordinator.dispatch()` appelle directement `agent.handle()` après résolution du registre.
+- Les commandes admin sont examinées avant le chemin JSON normal. Les fonctions de registre telles que `--index-register` et `--index-scan-inbox` ne passent pas par le Coordinator.
+- Le serveur catalogue stdio est un point d'entrée distinct, limité aux actions de consultation allowlistées.
+
+### Conséquence de conception
+
+D1/D2 sont une décision de modèle d'identité, pas une fonctionnalité déjà présente. Dans le modèle CLI lancé sous le compte de l'utilisateur, le futur hôte doit capturer le contexte OS du processus et le transmettre séparément de la requête IA au point d'invocation. Si le binaire est exécuté comme service partagé, l'identité du compte service ne suffit pas à identifier le demandeur : authentification du pair par connexion obligatoire, sinon refus et topologie non supportée.
+
+Les actions d'administration doivent avoir une politique opérateur distincte. La consultation publique du catalogue peut rester une exception explicitement limitée en lecture seule ; elle ne prouve aucun droit sur les autres routes.
+
