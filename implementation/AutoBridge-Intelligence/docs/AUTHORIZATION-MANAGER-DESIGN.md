@@ -637,7 +637,7 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 - les objets PrincipalContext, InvocationTicket, BindingSnapshot, DelegationContext et AuditReceipt auront un contrat cohérent ;
 - le point de linéarisation révocation/invocation et la récupération après crash seront définis ;
 - les primitives Windows/Linux et les versions minimales seront documentées ;
-- la matrice AUTH-01 à AUTH-57 sera attribuée à des tests concrets ;
+- la matrice AUTH-01 à AUTH-67 sera attribuée à des tests concrets ;
 - la revue statique finale ne laissera pas de contradiction entre le design et la carte d'enforcement.
 
 **Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
@@ -823,3 +823,11 @@ La décision D1/D2 identifie le compte OS demandeur ; elle ne prouve pas qu'un h
 Le document [AUTHORIZATION-CONTRACTS-0.9A.md](AUTHORIZATION-CONTRACTS-0.9A.md), section 12, propose un `OperatorContext` et un `ApprovalRecord` liés à un canal de contrôle distinct, une action humaine explicite et un digest exact de la demande. Ce modèle est une proposition ; D3 reste ouvert et aucun canal d'approbation n'est implémenté.
 
 Sans preuve opérateur valide, l'émission ou la révocation d'un grant doit être refusée. Une approbation rejouée, expirée ou liée à une autre route, un autre scope, un autre principal ou un autre binding ne peut pas autoriser l'invocation. AUTH-58 à AUTH-60 couvrent ces invariants ; ils ne sont pas exécutés.
+
+## 28. Évaluation du stockage transactionnel — D9 à D12
+
+Une comparaison dédiée est disponible dans [AUTHORIZATION-STORAGE-OPTIONS-0.9A.md](AUTHORIZATION-STORAGE-OPTIONS-0.9A.md). Elle examine JSON + verrou OS, SQLite local/WAL et broker local résident.
+
+La piste à examiner en premier est SQLite local/WAL : plusieurs processus peuvent partager la même base sur un même hôte ; les lecteurs peuvent coexister avec l'écrivain, mais il n'y a qu'un écrivain à la fois. La documentation SQLite précise que WAL ne fonctionne pas sur un système de fichiers réseau. En mode WAL avec `synchronous=FULL`, le commit est documenté ACID et une synchronisation supplémentaire est faite à chaque transaction.
+
+Cette piste n'est pas acceptée comme choix. Elle ne résout pas l'anti-rollback (D9), les handles fichier, l'authentification opérateur, ni les changements de BindingSnapshot stockés en dehors de la même transaction. Les tests natifs AUTH-61 à AUTH-67 sont proposés ; aucun n'a été exécuté. D9 à D12 restent ouverts et 0.9B demeure bloqué.
