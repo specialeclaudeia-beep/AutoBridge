@@ -139,7 +139,11 @@ class AAVPContractValidationTests(unittest.TestCase):
         return {
             "root": "C:\\Docs",
             "query": "rapport.pdf",
-            "matches": ["C:\\Docs\\rapport.pdf"],
+            "matches": [{
+                "name": "rapport.pdf",
+                "path": "C:\\Docs\\rapport.pdf",
+                "type": "file",
+            }],
             "count": 1,
         }
 
