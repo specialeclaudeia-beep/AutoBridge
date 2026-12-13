@@ -21,9 +21,19 @@
 - Conservation stricte du mode planification : aucune exécution et aucune permission ne sont déclenchées.
 - Ajout de tests de persistance, isolation, dépendances, parallélisme, AAVP et API.
 
-## DES 0.1.0 — fondation initiale (travail en cours)
+## Intégration DES / Working — premier incrément (branche de développement)
+
+- Injection du DES dans le Working Manager depuis le bootstrap.
+- Ajout d'une outbox persistante dans le fichier JSON du Working, sauvegardée atomiquement avec chaque transition.
+- Ajout d'une publication DES idempotente par `event_id`, avec rejet d'un identifiant réutilisé pour un contenu différent.
+- Émission des événements de création, pause, reprise, annulation et actualisation persistée du planning.
+- Rejeu des outboxes en attente au démarrage et lors des opérations ultérieures ; reprise sûre après interruption avant publication ou après écriture DES mais avant acquittement.
+- Ajout de tests de rejeu, absence de doublons et récupération au démarrage.
+- Aucun dispatch, aucune exécution de tâche et aucune permission nouvelle.
+
+## DES 0.1.0 — fondation initiale
 
 - Ajout d'un journal d'événements JSONL append-only, ordonné par Working.
 - Ajout des abonnements locaux avec filtrage par type et rapport des erreurs de callback.
 - Ajout de validations de format, limites de charge utile, détection des séquences incohérentes et tests de concurrence intra-processus.
-- Aucun raccordement aux transitions Working, aucune permission et aucune exécution de tâche.
+- La publication durable et la lecture du journal sont séparées des notifications en mémoire ; un consommateur durable doit utiliser le curseur du journal.
