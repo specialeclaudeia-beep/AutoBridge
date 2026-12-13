@@ -2658,7 +2658,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 - **16. Inconnues, maturité, phase et conditions de report :** PENDING_OWNER_DECISION : voir champ 8 et décision au champ 10. UNKNOWN : timeout, version OS/Python/FS et primitive de preuve non fixés sauf mention contraire.
   Maturité M1 : scénario spécifié à un niveau documentaire ; aucune preuve M3/M4.
   Phase cible : Premier DPG seulement si kill switch adopté ; sinon NOT_APPLICABLE_WHILE_DISABLED.
-  Décision : D10 doit accepter/rejeter le kill switch ; en cas de rejet, NOT_APPLICABLE_WHILE_DISABLED.
+  Report : D10 doit accepter/rejeter le kill switch ; en cas de rejet, NOT_APPLICABLE_WHILE_DISABLED.
 
 ### AUTH-114 — Linux EUID/FSUID, cycle compte et UID réattribué
 
