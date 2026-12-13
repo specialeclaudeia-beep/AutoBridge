@@ -762,3 +762,40 @@ La séparation par application est reportée à une version ultérieure. Elle n�
 
 Les recommandations écrites dans les sections 17 à 21 restent des propositions jusqu'à arbitrage utilisateur. Les sections 22 et 23 enregistrent seulement les décisions D1/D2 réellement acceptées. Aucun de ces arbitrages documentaires n'implémente des permissions ni ne débloque 0.9B.
 
+## 24. Faisabilité du principal par compte OS dans le transport actuel
+
+**Base de code vérifiée :** `DARA-INTEGRATION-TEST-2026-12`, commit `6484ca5f4c0ec7cee84b2678e63690de9afbda17`. Cette section décrit l'état observé et un contrat d'intégration proposé ; elle ne prétend pas que l'authentification existe déjà.
+
+### 24.1 Faits observés dans le code
+
+- `src/ab_intelligence/cli.py` : `main()` crée le Coordinator, lit un objet JSON sur stdin, extrait `agent`, `action` et `input`, puis construit `AgentRequest(agent, action, data)`.
+- `src/ab_intelligence/core/contracts.py` : `AgentRequest` ne contient que `agent`, `action` et `input`. Il ne transporte aucun PrincipalContext.
+- `src/ab_intelligence/core/coordinator.py` : `Coordinator.dispatch()` résout l'agent dans le registre puis appelle directement `agent.handle(action, input)`. Il n'existe pas encore de décision DPG sur ce chemin.
+- `src/ab_intelligence/bootstrap.py` : `create_coordinator()` construit et enregistre les agents, sans contexte d'identité ni service d'autorisation.
+- `cli.main()` traite les commandes d'administration avant le chemin JSON normal. `--index-register` et `--index-scan-inbox` peuvent modifier le Capability Index en dehors du chemin Coordinator.
+- `--serve-catalog-stdio` est un chemin distinct et limité à six opérations de consultation du catalogue. Il reste une exception de lecture seule à la politique d'invocation protégée ; il ne doit pas servir de preuve d'identité ni ouvrir un chemin d'exécution.
+
+### 24.2 Conséquence pour D1/D2
+
+Le choix d'un principal par compte OS est compatible avec un lancement local du processus CLI sous le compte de l'utilisateur, mais **le code actuel ne capture ni ne transporte encore ce principal**. Le JSON stdin n'est pas une source d'identité. Le nom de client, un PID fourni par l'appelant ou un champ `principal_id` dans `input` ne sont pas acceptables.
+
+L'identité du processus qui exécute AutoBridge représente le compte demandeur uniquement dans une topologie où le client démarre le processus CLI sous son propre compte OS. Un service privilégié partagé entre plusieurs comptes ne peut pas appliquer cette règle en lisant simplement son propre token : il doit authentifier le pair au niveau du transport pour chaque connexion. Cette topologie service partagé ne doit pas être déclarée prise en charge tant que cette authentification n'est pas démontrée.
+
+### 24.3 Contrat d'intégration proposé
+
+1. Capturer l'identité OS à la frontière de confiance, avant le traitement de `input`, à partir du contexte d'exécution authentifié (token utilisateur effectif sur Windows ; credentials effectifs du processus sur Linux).
+2. Construire un `PrincipalContext` séparé de `AgentRequest`. Les données IA ne peuvent ni le fournir, ni le remplacer, ni le modifier.
+3. Faire recevoir ce contexte au futur Invocation Boundary/DPG par un argument interne non sérialisé dans le payload IA.
+4. Si la récupération de l'identité échoue, si elle est ambiguë ou si le contexte n'est pas celui du compte attendu, refuser la requête ; aucun fallback vers l'identité du service.
+5. Les opérations d'administration du Capability Index restent hors du flux ordinaire d'agent et nécessitent une frontière opérateur explicite. L'accès OS au binaire ne doit pas être confondu avec une preuve que l'IA est autorisée à administrer.
+6. Si un transport persistant ou un service partagé est introduit, authentifier chaque pair au niveau IPC (mécanisme natif adapté à l'OS), sans utiliser PID/nom de processus comme preuve unique.
+
+### 24.4 Limites et critères de vérification
+
+- D1/D2 ne font pas de distinction entre les applications du même compte ; un processus hostile sous ce compte partage la même frontière.
+- La V1 ne doit pas annoncer de protection contre les autres processus du même compte.
+- Les tests doivent prouver que le principal provient du token/credentials OS et reste inchangé lorsqu'un payload tente d'envoyer un autre identifiant.
+- Tester l'échec de capture/validation du contexte et l'absence de fallback.
+- Tester séparément les chemins CLI d'administration, le transport catalogue lecture seule et le chemin JSON agent : leurs frontières ne doivent pas être confondues.
+- Aucune de ces garanties n'est implémentée ni testée à ce stade ; il s'agit d'exigences pour 0.9B/0.9C.
+
