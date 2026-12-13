@@ -304,3 +304,85 @@ Le travail 0.9A doit donc décider en priorité :
 4. de la stratégie d'isolation des composants non fiables.
 
 Un registre de grants ou une API authorize() ajoutée sans ces quatre décisions créerait une impression de sécurité sans garantie suffisante.
+
+
+## 10. Compléments issus de la revue indépendante
+
+La revue indépendante au commit intégré 6484ca5f4c0ec7cee84b2678e63690de9afbda17 confirme les constats essentiels de cette carte. Elle précise notamment que l'isolement des Workings, l'intégrité des runtime bindings, la preuve d'audit et la concurrence doivent être cartographiés comme des frontières de sécurité distinctes.
+
+### 10.1 Routes Working et propriété
+
+WorkingAgent ne doit pas être traité comme une API de gestion publique commune à tous les clients. Les routes candidates à classifier sont :
+
+| Route | Permission candidate | Vérification supplémentaire |
+| --- | --- | --- |
+| working.create | dara.working.create | owner_principal_id injecté depuis le contexte authentifié |
+| working.list | dara.working.list | résultats filtrés selon la visibilité du principal |
+| working.get | dara.working.read | propriétaire ou partage explicite |
+| working.get_schedule | dara.working.read | même contrôle de propriété ; tenir compte des éventuels effets de bord de réconciliation |
+| working.pause | dara.working.pause | propriétaire + droit de mutation |
+| working.resume | dara.working.resume | propriétaire + droit de mutation |
+| working.cancel | dara.working.cancel | propriétaire + droit de mutation |
+
+Les noms restent candidats jusqu'à validation du catalogue de permissions. Le working_id ne constitue pas un secret ni une preuve de droit. Le propriétaire est assigné à la création depuis le PrincipalContext et ne peut pas être choisi par l'IA. Aucun accès inter-principaux n'est implicite.
+
+Les appels IPOS vers WorkingManager doivent transporter un contexte de délégation authentifié et limité à l'opération demandée. Le fait qu'un appel soit interne au processus n'est pas, à lui seul, une autorisation.
+
+### 10.2 Intégrité du Capability Index
+
+Les données qui influencent la résolution d'une capacité doivent être traitées comme une configuration de sécurité : runtime_binding, runtime_state, source, version et toute association agent/action. Le fingerprint du manifeste ne couvre pas automatiquement ces champs.
+
+Le résolveur doit comparer les bindings à un registre d'implémentations explicitement approuvé, vérifier l'existence de la route réelle et rejeter tout état persistant dont l'intégrité ou l'origine n'est pas établie. READY est une information de disponibilité, pas une preuve d'intégrité ni une permission.
+
+Un manifeste externe NOT_BOUND doit rester non invocable même si un grant existe. Inversement, un binding valide n'accorde aucun droit à un principal.
+
+### 10.3 Audit d'autorisation séparé du DES de Working
+
+Ne pas faire dépendre la preuve d'une décision ALLOW d'un journal qui exige un working_id. Une décision peut précéder un Working ou être sans lien avec lui.
+
+Le futur point d'application doit obtenir un reçu durable d'un Authorization Audit Store indépendant avant invocation. Un échec de persistance entraîne un refus sans appel d'agent. Le producteur du journal est authentifié par le service, et non par le champ source reçu d'un appelant.
+
+Les événements de décision (requested/allowed/denied), de gestion des grants (granted/revoked/expired) et d'invocation (started/completed/failed) restent distincts. Le DES existant peut éventuellement référencer decision_id pour corrélation, mais sa publication idempotente et son outbox de Working ne prouvent pas à elles seules l'authenticité d'une autorisation.
+
+### 10.4 Concurrence et approbations ponctuelles
+
+Les RLock existants protègent une instance Python ; ils n'imposent pas un seul écrivain entre plusieurs processus. os.replace() protège contre un fichier partiellement écrit, mais ne suffit pas à empêcher les mises à jour perdues entre processus.
+
+Le premier incrément doit soit imposer réellement un processus écrivain par répertoire au moyen d'un verrou OS inter-processus, soit implémenter des transactions conditionnelles multi-processus. La consommation d'un ticket ponctuel doit être atomique. L'ordre entre révocation et invocation doit être linéarisable : révocation validée en premier = refus ; décision ALLOW et consommation durable validées en premier = invocation déjà autorisée, la révocation bloquant les suivantes.
+
+### 10.5 Chemins fichiers et identité de l'objet
+
+Pour FilesAgent et AAVPAgent, le root de la requête n'est pas un scope autorisé. Le scope doit provenir du grant et la vérification doit couvrir l'objet réellement ouvert.
+
+Une simple séquence de résolution du chemin, contrôle de lien puis ouverture par nom laisse une fenêtre TOCTOU. La future implémentation doit définir des primitives par plateforme pour empêcher le suivi de liens non autorisés et vérifier l'identité de l'objet via le handle ouvert. Les tests doivent couvrir notamment junctions, reparse points, UNC, chemins Windows étendus, hardlinks/alias selon le modèle de menace et remplacement concurrent.
+
+## 11. Conséquence pour le choix du point d'application
+
+La revue confirme qu'il faut un seul point d'application logique, pas plusieurs protections indépendantes dans IPOS, Working, le CLI ou le futur DEM.
+
+Proposition révisée :
+
+- une frontière d'entrée authentifie le principal ;
+- un Invocation Boundary unique résout routes et bindings de confiance ;
+- le DPG prend la décision et impose le refus ;
+- le service d'audit persiste la décision ALLOW avant appel ;
+- un adaptateur de confiance invoque l'agent ;
+- le futur DEM reste derrière ce même point et ne crée aucun chemin parallèle.
+
+Le Coordinator actuel peut être conservé comme façade, mais son dispatch direct devra être remplacé ou délégué à cet Invocation Boundary. Le choix de la classe/module physique reste à valider. Les méthodes d'agent ne sont pas des interfaces client ; cette mesure ne remplace pas l'isolation OS/processus nécessaire pour du code tiers.
+
+## 12. Tests complémentaires de la carte d'invocation
+
+Ajouter aux tests de la section 7 :
+
+1. Créer un Working sous principal A ; vérifier que B ne peut ni le lister, ni le lire, ni consulter son planning, ni le mettre en pause, le reprendre ou l'annuler.
+2. Modifier runtime_binding/runtime_state/source dans une copie du Capability Index sans modifier le manifeste ; le chargement doit refuser la résolution.
+3. Associer un binding à un agent/action inexistant ; aucune invocation ne doit se produire.
+4. Rendre indisponible le stockage d'audit avant un ALLOW ; un agent espion doit compter zéro appel.
+5. Tenter de publier une preuve authorization.allowed avec une source contrôlée par le client ; le service doit la rejeter.
+6. Lancer deux processus contre le même répertoire ; le second doit être refusé si le contrat mono-processus est adopté, ou les mises à jour doivent être correctement sérialisées si le multi-processus est adopté.
+7. Consommer le même ticket ponctuel depuis deux demandes concurrentes ; une seule demande peut passer.
+8. Révoquer un grant en concurrence avec une tentative d'invocation ; le résultat doit respecter l'ordre de validation transactionnelle défini.
+9. Substituer une jonction ou une entrée de répertoire entre la vérification et l'ouverture ; aucun objet hors scope ne doit être lu.
+10. Vérifier qu'un grant valide ne rend pas READY un binding modifié, absent ou non fiable.
+
