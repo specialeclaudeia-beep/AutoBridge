@@ -507,20 +507,22 @@ Les tests de Working doivent également couvrir list, get_schedule, pause et res
 
 La revue indépendante valide la direction générale, mais ne peut pas prendre les décisions à la place de l'utilisateur. Les propositions de départ sont :
 
-| Sujet | Proposition technique à arbitrer | Statut |
+| Sujet | Proposition technique | Statut |
 | --- | --- | --- |
-| Identité des clients | Principal injecté par un hôte/adaptateur authentifié ; aucun principal accepté depuis l'IA | Ouvert |
-| Identité opérateur | Canal séparé du flux de requêtes IA | Ouvert |
-| Point d'application | Un seul point logique DPG/Invocation Boundary, utilisé par Coordinator et les appels internes | Ouvert |
-| Working | Propriétaire immuable ; opérations séparées ; aucun partage implicite | Ouvert |
-| Permissions initiales | Petit catalogue stable, lecture seule et routes de gestion Working strictement limitées | Ouvert |
-| Approbation | Commencer par ticket ponctuel à usage unique ; grants persistants plus tard | Ouvert |
-| Concurrence | Un seul processus écrivain par répertoire, imposé par exclusion inter-processus | Ouvert |
-| Révocation | Bloque les demandes non encore validées ; pas d'interruption rétroactive d'une opération déjà lancée | Ouvert |
-| Audit | Journal de sécurité distinct, reçu durable obligatoire avant invocation ALLOW | Ouvert |
-| Stockage | ACL OS plus intégrité liée à une racine de confiance ; limites face au propriétaire/admin documentées | Ouvert |
-| Scope fichiers | Répertoires explicitement accordés, contrôle au niveau du handle réellement ouvert | Ouvert |
-| Isolation code tiers | Pas de code tiers non fiable dans le processus privilégié ; isolation OS/processus avant exécution | Ouvert |
+| D1 — Identité | Principal authentifié au niveau du compte OS ; les applications sous ce compte partagent les grants. Aucun principal depuis le payload IA. | **Accepté par l'utilisateur — V1** |
+| D2 — Clients du même compte | Même principal et mêmes grants ; pas d'isolation par application en V1. | **Accepté par l'utilisateur — V1** |
+| D3 — Identité opérateur | Canal de contrôle distinct du flux de requêtes IA ; preuve d'approbation issue du canal authentifié. | À arbitrer |
+| D4 — Point d'application | Un seul Invocation Boundary logique ; DPG décide et impose le refus ; Coordinator et appels internes passent par ce point. | À arbitrer |
+| D5 — Permissions minimales | Politique de confiance versionnée par capacité/implémentation ; le manifeste peut ajouter des besoins, jamais réduire le minimum. | Recommandation — à arbitrer |
+| D6 — Ticket | Ticket opaque à usage unique, lié à l'invocation exacte ; aucun booléen ALLOW réutilisable. | Recommandation — à arbitrer |
+| D7 — Consentement | Approbation ponctuelle à usage unique d'abord ; grants persistants reportés. | Recommandation — à arbitrer |
+| D8 — Scope fichier | Handle vérifié réellement consommé ; lecture seule dans le premier périmètre. | Recommandation — à arbitrer |
+| D9 — Périmètre fichiers | Refuser UNC, ADS et namespaces device Windows ; refuser les primitives Linux dont la résolution sûre n'est pas démontrée. | Recommandation — à arbitrer |
+| D10 — Working | Propriétaire issu du principal authentifié ; accès propriétaire uniquement par défaut ; aucune délégation implicite. | Recommandation — à arbitrer |
+| D11 — Anti-rollback et stockage | Registre local uniquement en V1 ; checkpoint monotone protégé indépendamment des données restaurables. | Recommandation — à arbitrer |
+| D12 — Crash et révocation | Pas de rejeu automatique après état ambigu ; appliquer le point de linéarisation proposé en section 21. | Proposition — à arbitrer |
+| D13 — Concurrence et temps | Un seul processus écrivain par répertoire avec verrou OS commun ; high-water mark temporel et refus si incohérence. | Recommandation — à arbitrer |
+| D14 — Isolation de code tiers | Aucun composant tiers non fiable dans le processus privilégié avant isolation OS/processus et IPC authentifiée. | Recommandation — à arbitrer |
 
 ## 21. Statut après revue croisée
 
@@ -640,6 +642,14 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 
 **Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
 
+### 20.7 État du registre après arbitrage utilisateur du 13 décembre 2026
+
+D1 et D2 sont désormais acceptées pour la V1 : principal par compte OS, identité commune et grants communs aux clients exécutés sous ce compte. La section 22 en fixe la limite de sécurité. Les autres lignes du tableau 20.5 restent des propositions ou arbitrages ouverts ; aucune recommandation technique n'est automatiquement validée.
+
+La section 21 (transaction, révocation, consommation et lancement) reste une proposition de contrat. Son point de linéarisation est cohérent comme objectif de sûreté, mais la technologie de stockage, ses primitives de durabilité et sa récupération après panne doivent encore être choisies et démontrées sur les OS ciblés.
+
+
+
 ## 21. Contrat transactionnel proposé — révocation, consommation et lancement
 
 **Statut : proposition de clarification, non encore arbitrée.** Cette section précise le comportement attendu ; elle ne choisit pas encore le moteur de stockage ni ses primitives natives.
@@ -726,3 +736,29 @@ Conséquences assumées :
 La séparation par application est reportée à une version ultérieure. Elle nécessitera un mécanisme d'enrôlement et d'authentification inter-processus qui résiste à l'usurpation, associé à une séparation réelle des privilèges ou des processus ; ajouter simplement un nom d'application ou un PID au principal ne suffira pas.
 
 **Portée :** cet arbitrage fixe uniquement le modèle d'identité initial. Il ne valide pas les mécanismes de stockage, de révocation, de transaction, d'enforcement ou d'exécution, qui restent soumis aux autres décisions et preuves de la section 0.9A. Le refus par défaut demeure obligatoire.
+
+
+## 23. Registre de progression des décisions 0.9A
+
+### Décisions explicitement acceptées
+
+- **D1 — Principal :** principal par compte système authentifié par le transport local.
+- **D2 — Clients sous le même compte :** même principal et mêmes grants pour tous les clients lancés sous ce compte.
+- **Limite explicite :** ce modèle ne distingue pas deux applications IA sous le même compte et ne protège pas contre un processus hostile déjà exécuté avec les mêmes privilèges.
+
+### Arbitrages encore requis
+
+- Identité et authentification du principal opérateur, séparées de l'identité demandeur.
+- Invocation Boundary/DPG : contrat unique et fermeture des chemins d'appel internes.
+- Politique minimale de permissions de confiance, indépendante des manifestes.
+- Approbation ponctuelle, ticket d'invocation, périmètre des permissions et scopes.
+- Propriété Working et délégation IPOS → Working.
+- Stockage, intégrité, anti-rollback et durabilité de l'audit.
+- Gestion des crashs, révocation et point de linéarisation.
+- Concurrence, verrou OS, plateformes/systèmes de fichiers supportés et politique d'horloge.
+- Isolation de code tiers et frontière de confiance de l'adaptateur.
+
+### Règle de statut
+
+Les recommandations écrites dans les sections 17 à 21 restent des propositions jusqu'à arbitrage utilisateur. Les sections 22 et 23 enregistrent seulement les décisions D1/D2 réellement acceptées. Aucun de ces arbitrages documentaires n'implémente des permissions ni ne débloque 0.9B.
+
