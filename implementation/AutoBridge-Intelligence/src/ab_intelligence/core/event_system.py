@@ -70,11 +70,11 @@ class DAREventSystem:
                 if size == 0:
                     return
                 handle.seek(-1, os.SEEK_END)
-                if handle.read(1) == b"\\n":
+                if handle.read(1) == b"\n":
                     return
                 handle.seek(0)
                 data = handle.read()
-                last_complete = data.rfind(b"\\n")
+                last_complete = data.rfind(b"\n")
                 handle.truncate(last_complete + 1)
                 handle.flush()
                 os.fsync(handle.fileno())
