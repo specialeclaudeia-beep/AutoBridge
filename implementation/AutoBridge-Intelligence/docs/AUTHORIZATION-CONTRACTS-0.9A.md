@@ -318,6 +318,7 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-43 à AUTH-48 | Scope et handles natifs | TOCTOU, namespaces, ADS, magic links, montages et hardlinks testés sur OS réel |
 | AUTH-49 à AUTH-54 | AuditReceipt, transaction, verrou, horloge | Anti-rollback, crash, révocation concurrente, durabilité, concurrence admin et recul temporel |
 | AUTH-55 à AUTH-57 | Entrée JSON, ingestion Capability Index, initialisation CLI/catalogue | Rejet des clés dupliquées et champs d'autorité, aucune ingestion implicite non documentée avant requête ; aucun grant/binding depuis un manifeste externe |
+| AUTH-58 à AUTH-60 | OperatorContext, ApprovalRecord, InvocationTicket | Aucun grant sans approbation opérateur authentifiée ; preuve liée à la demande exacte, non rejouable et expirante |
 
 Les tests d'intégration critiques doivent avoir un adaptateur espion qui incrémente un compteur seulement lorsqu'une invocation est réellement remise. Tout cas DENY doit se terminer avec compteur égal à zéro.
 
@@ -391,3 +392,67 @@ Ces cas complètent AUTH-01 à AUTH-54. Ils n'ont pas été exécutés.
 ### 11.5 Précision sur le catalogue « lecture seule »
 
 Les six actions du protocole `catalog_stdio` sont des actions de consultation. Toutefois, le chemin de démarrage actuel construit le Capability Index et lance son synchroniseur ainsi que le scan d'inbox avant de servir la première requête. Il est donc exact de dire que **les actions RPC catalogue sont en lecture seule**, mais inexact de présenter l'ensemble du démarrage du processus comme sans aucun effet de bord. La carte d'enforcement doit conserver cette distinction.
+
+## 12. `OperatorContext` et preuve d'approbation humaine (D3 — ouvert)
+
+### 12.1 Pourquoi un contrat distinct est nécessaire
+
+Le principal demandeur V1 (D1/D2) identifie le compte OS qui exécute AutoBridge. Cela ne prouve pas qu'un humain vient d'approuver un grant. Une IA et l'interface d'administration peuvent tourner sous le même compte ; le SID/UID seul ne distingue donc pas l'action humaine de l'action d'un processus lancé sous ce compte.
+
+Il faut distinguer au minimum :
+- le `PrincipalContext` du demandeur, qui indique quel compte OS effectue la demande ;
+- le `OperatorContext`, qui représente une session opérateur authentifiée par un canal de contrôle ;
+- la `ApprovalRecord`, qui prouve l'approbation d'une demande exacte, pour une durée et un usage limités.
+
+Le modèle exact d'interface et de preuve opérateur reste D3, non arbitré. Ce contrat est un garde-fou de conception, pas un choix d'interface.
+
+### 12.2 Champs proposés — `OperatorContext`
+
+| Champ | Type conceptuel | Autorité productrice | Règle |
+| --- | --- | --- | --- |
+| `schema_version` | version | code DARA | Obligatoire |
+| `operator_context_id` | identifiant opaque | service de contrôle | Identifie une session d'approbation |
+| `operator_subject_id` | identité opérateur | authentificateur du canal de contrôle | Liée à l'identité OS, mais ne se réduit pas à sa présence dans le processus |
+| `authentication_method` | enum contrôlé | canal de contrôle | Preuve réellement obtenue ; pas un champ du payload |
+| `authenticated_at` | timestamp UTC | canal de contrôle | Capture réelle |
+| `expires_at` | timestamp UTC | politique opérateur | Session courte ; expiration explicite |
+| `control_channel_ref` | référence opaque | broker/UI de contrôle | Canal distinct des entrées agent et non contrôlé par le texte IA |
+| `presence_evidence_ref` | référence opaque | système d'authentification opérateur | Référence seulement ; jamais mot de passe, PIN ou secret en clair |
+
+Le simple fait qu'un processus soit exécuté avec le même SID/UID que l'utilisateur n'est pas une preuve d'approbation. Il faut une action explicite obtenue par un canal de contrôle fiable, dont les propriétés anti-automatisation et la résistance au rejeu devront être documentées. Aucun mécanisme concret n'est choisi ici.
+
+### 12.3 Champs proposés — `ApprovalRecord`
+
+| Champ | Type conceptuel | Autorité productrice | Règle |
+| --- | --- | --- | --- |
+| `schema_version` | version | code DARA | Obligatoire |
+| `approval_id` | identifiant opaque | service de contrôle | Unique et usage unique |
+| `operator_context_id` | identifiant | OperatorContext | Session opérateur qui a confirmé |
+| `decision` | enum | canal opérateur | APPROVE ou REJECT ; jamais un booléen libre fourni par l'IA |
+| `request_digest` | digest canonique | Invocation Boundary | Lie route, paramètres, principal, permissions et scope exacts |
+| `policy_revision` | révision | registre de politique | Révision qui a été présentée et examinée |
+| `binding_snapshot_digest` | digest | BindingSnapshot | Cible technique précise présentée à l'opérateur |
+| `expires_at` | timestamp UTC | service de contrôle | Approbation courte |
+| `consumed_at` | timestamp | autorité transactionnelle | Consommation atomique ; une seule invocation |
+| `state` | enum | autorité transactionnelle | APPROVED/REJECTED/CONSUMED/EXPIRED/REVOKED |
+
+L'écran ou canal opérateur doit présenter les éléments compréhensibles que l'opérateur approuve : agent/action, capacité, permissions, scope réel, paramètres importants, implémentation et durée. Une phrase libre de l'IA (« l'utilisateur a approuvé ») n'est jamais suffisante.
+
+### 12.4 Règles de refus
+
+- Absence d'OperatorContext authentifié : aucune création, modification ou révocation de grant.
+- Session opérateur expirée ou révoquée : refus.
+- Approbation liée à un autre digest, route, scope, principal, binding ou policy revision : refus.
+- Approbation déjà consommée : refus ; aucun rejeu.
+- Approbation REJECTED : aucun ALLOW possible pour cette tentative.
+- Si aucun canal opérateur fiable n'est disponible sur une plateforme, cette plateforme ne peut pas créer d'autorisation ponctuelle ou de grant persistant ; elle doit rester en lecture seule/public policy explicite.
+
+### 12.5 Tests complémentaires proposés
+
+| ID | Cas | Résultat requis |
+| --- | --- | --- |
+| AUTH-58 | Grant créé/révoqué depuis une action IA sans OperatorContext valide | Refus ; registre inchangé |
+| AUTH-59 | Processus sous le même SID/UID envoie `operator_id` ou `approved=true` | Champs rejetés/non autoritaires ; aucune approbation humaine créée |
+| AUTH-60 | Approbation rejouée ou réutilisée après mutation du digest, expiration ou changement de BindingSnapshot | Refus ; zéro appel adaptateur |
+
+D3 reste ouvert : il faut arbitrer le canal d'approbation, son niveau de preuve, la durée de session et les opérations admin qu'il couvre. Ces exigences ne doivent pas être considérées comme une décision de technologie ni une preuve implémentée.
