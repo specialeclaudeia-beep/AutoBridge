@@ -273,3 +273,21 @@ Aucune de ces décisions n'est marquée comme acceptée dans ce document. L'audi
 - Revue statique initiale effectuée sur le commit intégré indiqué en tête du document.
 - Document de conception seulement : aucun code runtime, aucun grant, aucun bouton d'approbation et aucun moteur d'exécution ajoutés.
 - Audit indépendant de sécurité et décisions de l'utilisateur encore attendus.
+
+## 16. Cartographie des points d'entrée et d'application
+
+Une analyse complémentaire des surfaces réelles a été ajoutée dans [AUTHORIZATION-ENFORCEMENT-MAP.md](AUTHORIZATION-ENFORCEMENT-MAP.md).
+
+Elle distingue explicitement :
+- le CLI JSON et le dispatch via Coordinator ;
+- le transport catalogue STDIO strictement en lecture seule ;
+- les commandes d'administration du Capability Index ;
+- les invocations de capacités GAAP/AAVP ;
+- les opérations de plateforme IPOS et Working ;
+- les appels internes entre services.
+
+Constat central confirmé : AgentRequest ne porte actuellement aucun principal authentifié et Coordinator.dispatch() appelle directement Agent.handle(). Le futur contrôle doit donc authentifier le principal à la frontière du transport et classifier les routes avant l'invocation.
+
+Une limite supplémentaire doit être prise en compte : un contrôle au niveau des méthodes Python ne constitue pas une sandbox contre du code arbitraire exécuté dans le même processus privilégié. L'exécution éventuelle de composants tiers non fiables exigera une frontière d'isolation OS/processus distincte ; une runtime binding ou un manifeste valide n'est pas une preuve d'innocuité.
+
+Les permissions candidates pour les opérations de plateforme (analyse IPOS, création/lecture/gestion de Working, consultation catalogue) restent des propositions. Elles ne sont pas ajoutées aux manifestes et ne sont pas adoptées dans cette section.
