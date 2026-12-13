@@ -7,6 +7,7 @@ aucune exécution de tâche et ne remplace pas encore un outbox transactionnel.
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import uuid
@@ -51,6 +52,36 @@ class DAREventSystem:
         if not isinstance(working_id, str) or not _WORKING_ID_RE.fullmatch(working_id):
             raise EventSystemError("Identifiant Working invalide.")
         return self.storage_directory / f"{working_id}.jsonl"
+
+    def _discard_incomplete_tail_locked(self, working_id: str) -> None:
+        """Retire une dernière ligne non terminée avant une reprise idempotente.
+
+        Une ligne JSONL n'est engagée qu'une fois son séparateur de fin présent.
+        Seul le suffixe après le dernier '\\n' est retiré ; toute ligne terminée
+        mais invalide reste une corruption qui doit être signalée.
+        """
+        path = self._path_for(working_id)
+        if not path.exists():
+            return
+        try:
+            with path.open("r+b") as handle:
+                handle.seek(0, os.SEEK_END)
+                size = handle.tell()
+                if size == 0:
+                    return
+                handle.seek(-1, os.SEEK_END)
+                if handle.read(1) == b"\n":
+                    return
+                handle.seek(0)
+                data = handle.read()
+                last_complete = data.rfind(b"\n")
+                handle.truncate(last_complete + 1)
+                handle.flush()
+                os.fsync(handle.fileno())
+        except OSError as exc:
+            raise EventSystemError(
+                f"Impossible de réparer la dernière ligne incomplète du journal : {exc}"
+            ) from exc
 
     def _load_locked(self, working_id: str) -> list[dict[str, Any]]:
         path = self._path_for(working_id)
@@ -97,7 +128,45 @@ class DAREventSystem:
         source: str,
         event_id: str | None = None,
     ) -> dict[str, Any]:
-        """Persiste d'abord l'événement, puis notifie les abonnés locaux."""
+        """Persiste un nouvel événement ; un identifiant déjà utilisé est refusé."""
+        return self._publish(
+            working_id, event_type, payload, source=source,
+            event_id=event_id, idempotent=False,
+        )
+
+    def publish_idempotent(
+        self,
+        working_id: str,
+        event_type: str,
+        payload: dict[str, Any],
+        *,
+        source: str,
+        event_id: str,
+    ) -> dict[str, Any]:
+        """Persiste une seule fois un événement identifié de manière stable.
+
+        Une répétition avec le même identifiant et le même contenu retourne
+        l'événement déjà journalisé, sans réécriture ni seconde notification.
+        Le même identifiant associé à un contenu différent est une erreur.
+        """
+        if not isinstance(event_id, str):
+            raise EventSystemError("L'identifiant d'un événement idempotent est requis.")
+        return self._publish(
+            working_id, event_type, payload, source=source,
+            event_id=event_id, idempotent=True,
+        )
+
+    def _publish(
+        self,
+        working_id: str,
+        event_type: str,
+        payload: dict[str, Any],
+        *,
+        source: str,
+        event_id: str | None,
+        idempotent: bool,
+    ) -> dict[str, Any]:
+        """Implémentation commune de publication sous verrou de journal."""
         self._path_for(working_id)
         if not isinstance(event_type, str) or not _EVENT_TYPE_RE.fullmatch(event_type):
             raise EventSystemError("Type d'événement invalide.")
@@ -114,9 +183,29 @@ class DAREventSystem:
             raise EventSystemError("Identifiant d'événement invalide.")
 
         with self._lock:
+            if idempotent:
+                self._discard_incomplete_tail_locked(working_id)
             events = self._load_locked(working_id)
-            if any(item["event_id"] == event_id for item in events):
-                raise EventSystemError("Identifiant d'événement déjà utilisé pour ce Working.")
+            existing = next((item for item in events if item["event_id"] == event_id), None)
+            if existing is not None:
+                if not idempotent:
+                    raise EventSystemError("Identifiant d'événement déjà utilisé pour ce Working.")
+                same_content = (
+                    existing.get("working_id") == working_id
+                    and existing.get("event_type") == event_type
+                    and existing.get("source") == source
+                    and existing.get("payload") == safe_payload
+                )
+                if not same_content:
+                    raise EventSystemError(
+                        "Identifiant d'événement réutilisé avec un contenu différent."
+                    )
+                return {
+                    "event": _json_copy(existing),
+                    "delivery_errors": [],
+                    "duplicate": True,
+                }
+
             event = {
                 "event_protocol": EVENT_PROTOCOL,
                 "event_id": event_id,
@@ -147,9 +236,12 @@ class DAREventSystem:
         for callback in handlers:
             try:
                 callback(_json_copy(event))
-            except Exception as exc:  # Un abonné défaillant ne doit pas annuler un événement déjà persisté.
+            except Exception as exc:  # L'événement persisté reste lisible même si un abonné échoue.
                 delivery_errors.append(type(exc).__name__)
-        return {"event": event, "delivery_errors": delivery_errors}
+        result = {"event": event, "delivery_errors": delivery_errors}
+        if idempotent:
+            result["duplicate"] = False
+        return result
 
     def read_events(
         self,

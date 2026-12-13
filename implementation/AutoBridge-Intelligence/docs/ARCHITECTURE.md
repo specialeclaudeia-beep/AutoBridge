@@ -43,6 +43,14 @@ Le gestionnaire valide le graphe (identifiants, dépendances, références AAVP 
 
 Cette version est volontairement en **PLAN_ONLY** : aucune tâche n'est lancée, `execution_enabled` et `execution_started` restent faux. Les candidats disponibles ne constituent pas une autorisation d'exécution. Le moteur d'exécution et le système d'autorisations restent des briques distinctes à construire.
 
+## DES / Working — outbox du cycle de vie
+
+Le bootstrap relie maintenant le Working Manager au DES. Les transitions du Working et leurs événements en attente sont enregistrés ensemble dans le fichier JSON du Working. Le DES journalise ensuite ces événements avec un identifiant stable et une publication idempotente. Une outbox non acquittée est rejouée au démarrage ; l'événement déjà présent dans le journal n'est pas ajouté une deuxième fois.
+
+Le périmètre actuel est limité à la création, la pause, la reprise, l'annulation et les actualisations de planification effectivement persistées. Le journal reste distinct du fichier Working : il s'agit d'une garantie applicative par reprise/idempotence, pas d'une transaction physique multi-fichiers. La coordination multi-processus n'est pas fournie.
+
+Cette intégration ne modifie pas le mode **PLAN_ONLY** : aucun composant n'est dispatché, aucune tâche n'est exécutée, et `execution_enabled` / `execution_started` restent faux. Le DPG et le DEM sont toujours nécessaires avant toute exécution réelle.
+
 ## Prochaines briques
 
 1. Étendre l'IPOS : intentions, découverte d'informations et meilleure gestion des ambiguïtés.

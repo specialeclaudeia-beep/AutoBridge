@@ -68,3 +68,35 @@ Aucune action `execute` ou `dispatch` n'est exposée.
 
 
 Depuis la version 0.8, le plan `files.search` référence un AAVP de contrat (`aavp.contract.validate`) résolu dans le Capability Index. La tâche de vérification reste bloquante et dépend de la tâche de recherche.
+
+
+
+## Intégration DES — premier incrément
+
+Quand il est configuré par le bootstrap, le Working Manager dispose d'un `DAREventSystem`. Chaque transition persistée ajoute son événement à `event_outbox` dans le même enregistrement que l'état du Working :
+
+- création : `working.created` ;
+- pause : `working.paused` ;
+- reprise : `working.resumed` ;
+- annulation : `working.cancelled` ;
+- actualisation réellement persistée du statut ou de la résolution des tâches : `working.schedule.updated`.
+
+Un appel qui ne change pas l'état (par exemple une deuxième pause) ne crée pas un nouvel événement. Le payload contient seulement l'identifiant de requête, la révision, l'ancien et le nouvel état, l'heure de transition, le nombre de tâches et, pour une actualisation, les identifiants des tâches modifiées. La requête originale, les chemins locaux et le contenu de l'analyse ne sont pas copiés dans le journal DES.
+
+### Sauvegarde, publication et reprise
+
+1. Le nouvel état et l'entrée outbox sont sauvegardés ensemble par l'écriture atomique du JSON Working.
+2. Le Working Manager publie l'entrée au DES avec un `event_id` stable via `publish_idempotent()`.
+3. L'entrée outbox est supprimée uniquement après confirmation que l'événement est présent dans le journal DES.
+4. Si le DES est indisponible, l'entrée reste en attente et le Working conserve son état validé ; le retour expose `event_delivery_status=PENDING` et le nombre d'événements en attente.
+5. Le bootstrap appelle `recover_pending_events()` au démarrage. Les lectures/consultations et les actions de gestion retentent également la publication des entrées en attente.
+6. Si le DES a journalisé l'événement mais que l'acquittement du Working échoue, la reprise réutilise le même identifiant : DES retourne l'événement existant sans l'ajouter ni renotifier les abonnés.
+
+Les Workings créés avant l'intégration, qui ne contiennent pas de champ outbox, restent lisibles. Ils ne reçoivent pas rétroactivement d'événements de création.
+
+### Limites maintenues
+
+- L'outbox et l'état Working sont atomiques dans un fichier. Le journal DES est un autre fichier ; la garantie repose sur la reprise et l'idempotence, pas sur une transaction multi-fichiers.
+- Le stockage et les verrous restent conçus pour une seule instance DARA active. Aucun verrou inter-processus ni arbitrage de plusieurs processus n'est fourni.
+- Le premier raccordement ne publie que le cycle de vie du Working et les actualisations de planification. Il n'existe toujours aucun événement d'exécution ou de résultat de tâche.
+- `execution_enabled` et `execution_started` restent faux ; les tâches ne sont ni dispatchées ni lancées.

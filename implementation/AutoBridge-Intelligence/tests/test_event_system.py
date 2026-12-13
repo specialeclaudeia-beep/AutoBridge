@@ -55,6 +55,66 @@ class DAREventSystemTests(unittest.TestCase):
         with self.assertRaises(EventSystemError):
             self.events.publish(WORKING_ID, "working.updated", {}, source="working", event_id="event-0001")
 
+    def test_idempotent_publication_does_not_duplicate_or_renotify(self):
+        received = []
+        self.events.subscribe(received.append)
+        first = self.events.publish_idempotent(
+            WORKING_ID,
+            "working.created",
+            {"request_id": "REQ-1"},
+            source="working.manager",
+            event_id="stable-event-0001",
+        )
+        retry = self.events.publish_idempotent(
+            WORKING_ID,
+            "working.created",
+            {"request_id": "REQ-1"},
+            source="working.manager",
+            event_id="stable-event-0001",
+        )
+
+        self.assertFalse(first["duplicate"])
+        self.assertTrue(retry["duplicate"])
+        self.assertEqual(first["event"], retry["event"])
+        self.assertEqual(len(self.events.read_events(WORKING_ID)), 1)
+        self.assertEqual(len(received), 1)
+
+    def test_idempotent_publication_rejects_changed_content(self):
+        self.events.publish_idempotent(
+            WORKING_ID,
+            "working.created",
+            {"request_id": "REQ-1"},
+            source="working.manager",
+            event_id="stable-event-0002",
+        )
+        with self.assertRaises(EventSystemError):
+            self.events.publish_idempotent(
+                WORKING_ID,
+                "working.created",
+                {"request_id": "REQ-2"},
+                source="working.manager",
+                event_id="stable-event-0002",
+            )
+
+    def test_idempotent_retry_discards_an_incomplete_final_jsonl_line(self):
+        self.events.publish(WORKING_ID, "working.created", {"request_id": "REQ-1"}, source="working")
+        journal_path = Path(self.temp.name) / "events" / f"{WORKING_ID}.jsonl"
+        with journal_path.open("ab") as handle:
+            handle.write(b'{"event_protocol":"DARA_EVENT_1.0","event_id":"partial')
+
+        self.events.publish_idempotent(
+            WORKING_ID,
+            "working.paused",
+            {"request_id": "REQ-1"},
+            source="working.manager",
+            event_id="stable-replay-0001",
+        )
+        events = self.events.read_events(WORKING_ID)
+        self.assertEqual([event["sequence"] for event in events], [1, 2])
+        self.assertEqual([event["event_type"] for event in events], [
+            "working.created", "working.paused"
+        ])
+
     def test_invalid_working_id_and_event_type_are_rejected(self):
         with self.assertRaises(EventSystemError):
             self.events.publish("../escape", "working.created", {}, source="working")

@@ -12,7 +12,7 @@
 - **0.5 — IPOS (prototype livré)** : deux intentions déterministes (`software.install`, `files.search`), extraction de paramètres, clarification, sélection par activation exacte et planification en graphe non exécutable.
 - **0.6 — Premier AAVP (livré)** : `aavp.file_integrity`, contrôle d'un fichier en lecture seule dans une racine explicite, calcul SHA-256, comparaison à une empreinte de référence et statuts `PASSED`, `FAILED`, `INCONCLUSIVE`.
 - **0.7 — Working Manager (livré)** : espaces persistants isolés par requête, validation de graphes, dépendances, vagues parallèles, états de gestion et consultation des candidats disponibles. Aucun code de composant n'est exécuté.
-- **0.8 — Événements et cycle d'exécution** : contrat de progression fiable, résultats de tâches, reprise, échec et barrières AAVP.
+- **0.8 — Intégration DES / Working (premier incrément)** : outbox persistante dans l'enregistrement Working, publication idempotente, événements du cycle de vie, actualisation du planning et récupération au démarrage. Les événements d'exécution, résultats de tâches, reprise d'exécution et barrières AAVP actives restent à développer ; aucune tâche n'est encore exécutée.
 - **0.9 — Gestionnaire d'autorisations et exécution** : contrôle indépendant des permissions et exécution encadrée des composants.
 - **0.10 — Premier PASA Vision** : acquisition contrôlée d’images, jeu de données et classificateur de champs de saisie.
 

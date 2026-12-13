@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ab_intelligence.bootstrap import create_capability_index, create_coordinator
 from ab_intelligence.core.contracts import AgentRequest
+from ab_intelligence.core.event_system import DAREventSystem
 from ab_intelligence.core.working_manager import WorkingError, WorkingManager
 
 
@@ -43,7 +44,8 @@ class WorkingManagerTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.storage = Path(self.temp.name) / "workings"
         self.index = create_capability_index()
-        self.manager = WorkingManager(self.index, self.storage)
+        self.events = DAREventSystem(Path(self.temp.name) / "events")
+        self.manager = WorkingManager(self.index, self.storage, event_system=self.events)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -69,6 +71,10 @@ class WorkingManagerTests(unittest.TestCase):
         self.assertEqual(self.manager.get_working(created["working_id"]), created)
         restarted_manager = WorkingManager(self.index, self.storage)
         self.assertEqual(restarted_manager.get_working(created["working_id"]), created)
+        self.assertEqual(created["event_delivery_status"], "DELIVERED")
+        self.assertEqual(created["event_outbox"], [])
+        events = self.events.read_events(created["working_id"])
+        self.assertEqual([event["event_type"] for event in events], ["working.created"])
         self.assertFalse(created["execution_started"])
         self.assertFalse(created["execution_enabled"])
 
@@ -130,6 +136,101 @@ class WorkingManagerTests(unittest.TestCase):
         self.assertEqual(self.manager.cancel(working_id)["status"], "CANCELLED")
         with self.assertRaises(WorkingError):
             self.manager.resume(working_id)
+        event_types = [
+            event["event_type"] for event in self.events.read_events(working_id)
+        ]
+        self.assertEqual(event_types, [
+            "working.created", "working.paused", "working.resumed", "working.cancelled"
+        ])
+
+    def test_repeated_lifecycle_commands_do_not_emit_duplicate_transitions(self):
+        created = self.create_record()
+        working_id = created["working_id"]
+        self.manager.pause(working_id)
+        self.manager.pause(working_id)
+        self.manager.resume(working_id)
+        self.manager.resume(working_id)
+        self.manager.cancel(working_id)
+        self.manager.cancel(working_id)
+
+        events = self.events.read_events(working_id)
+        self.assertEqual(
+            [event["event_type"] for event in events],
+            ["working.created", "working.paused", "working.resumed", "working.cancelled"],
+        )
+        self.assertEqual([event["sequence"] for event in events], [1, 2, 3, 4])
+
+    def test_outbox_recovers_when_des_is_unavailable_before_persisting(self):
+        class FailingPublisher:
+            def publish_idempotent(self, *_args, **_kwargs):
+                raise OSError("simulated DES outage")
+
+        failing_manager = WorkingManager(
+            self.index, self.storage, event_system=FailingPublisher()
+        )
+        analysis = {"intent": "test", "parameters": {}, "missing_information": []}
+        created = failing_manager.create_from_plan(
+            request_id="REQ-OUTBOX-BEFORE",
+            goal="Test recovery",
+            original_request="Test",
+            analysis=analysis,
+            plan=_plan([_task("T01", "files.search")]),
+        )
+        self.assertEqual(created["event_delivery_status"], "PENDING")
+        self.assertEqual(len(created["event_outbox"]), 1)
+        self.assertEqual(self.events.read_events(created["working_id"]), [])
+
+        recovered_manager = WorkingManager(
+            self.index, self.storage, event_system=self.events
+        )
+        summary = recovered_manager.recover_pending_events()
+        recovered = recovered_manager.get_working(created["working_id"])
+        self.assertEqual(summary["events_recovered"], 1)
+        self.assertEqual(summary["events_pending"], 0)
+        self.assertEqual(recovered["event_outbox"], [])
+        self.assertEqual(
+            [event["event_type"] for event in self.events.read_events(created["working_id"])],
+            ["working.created"],
+        )
+
+    def test_outbox_recovery_is_idempotent_after_des_persisted_before_ack(self):
+        received = []
+        self.events.subscribe(received.append)
+
+        class PersistThenRaise:
+            def __init__(self, delegate):
+                self.delegate = delegate
+
+            def publish_idempotent(self, *args, **kwargs):
+                self.delegate.publish_idempotent(*args, **kwargs)
+                raise OSError("simulated stop before outbox acknowledgement")
+
+        interrupted_manager = WorkingManager(
+            self.index, self.storage, event_system=PersistThenRaise(self.events)
+        )
+        analysis = {"intent": "test", "parameters": {}, "missing_information": []}
+        created = interrupted_manager.create_from_plan(
+            request_id="REQ-OUTBOX-AFTER",
+            goal="Test idempotent recovery",
+            original_request="Test",
+            analysis=analysis,
+            plan=_plan([_task("T01", "files.search")]),
+        )
+        self.assertEqual(created["event_delivery_status"], "PENDING")
+        self.assertEqual(len(created["event_outbox"]), 1)
+        self.assertEqual(len(self.events.read_events(created["working_id"])), 1)
+        self.assertEqual(len(received), 1)
+
+        recovered_manager = WorkingManager(
+            self.index, self.storage, event_system=self.events
+        )
+        summary = recovered_manager.recover_pending_events()
+        recovered = recovered_manager.get_working(created["working_id"])
+        events = self.events.read_events(created["working_id"])
+        self.assertEqual(summary["events_recovered"], 1)
+        self.assertEqual(recovered["event_outbox"], [])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(len(received), 1)
 
     def test_list_can_filter_by_status(self):
         first = self.create_record()
@@ -188,6 +289,39 @@ class WorkingAgentAndIPOSTests(unittest.TestCase):
         self.assertEqual(working["request_id"], "REQ-IPOS-WORK-1")
         self.assertEqual(working["status"], "READY_FOR_REVIEW")
         self.assertFalse(working["execution_started"])
+
+    def test_coordinator_startup_recovers_pending_outbox_events(self):
+        storage = Path(self.temp.name) / "workings"
+        event_directory = Path(self.temp.name) / "events"
+
+        class FailingPublisher:
+            def publish_idempotent(self, *_args, **_kwargs):
+                raise OSError("simulated DES outage")
+
+        original_manager = WorkingManager(
+            create_capability_index(), storage, event_system=FailingPublisher()
+        )
+        analysis = {"intent": "test", "parameters": {}, "missing_information": []}
+        pending = original_manager.create_from_plan(
+            request_id="REQ-BOOTSTRAP-RECOVERY",
+            goal="Test startup recovery",
+            original_request="Test",
+            analysis=analysis,
+            plan=_plan([_task("T01", "files.search")]),
+        )
+        self.assertEqual(pending["event_delivery_status"], "PENDING")
+
+        coordinator = create_coordinator(working_directory=storage)
+        events = DAREventSystem(event_directory)
+        journal = events.read_events(pending["working_id"])
+        self.assertEqual([event["event_type"] for event in journal], ["working.created"])
+
+        loaded = coordinator.dispatch(AgentRequest(
+            "working", "get_working", {"working_id": pending["working_id"]}
+        ))
+        self.assertTrue(loaded.ok, loaded.error)
+        self.assertEqual(loaded.result["event_outbox"], [])
+        self.assertEqual(loaded.result["event_delivery_status"], "DELIVERED")
 
     def test_working_agent_lists_and_reads_schedule(self):
         response = self.coordinator.dispatch(AgentRequest("ipos", "create_working", {
