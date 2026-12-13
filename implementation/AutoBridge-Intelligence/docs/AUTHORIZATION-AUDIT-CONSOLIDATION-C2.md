@@ -648,3 +648,174 @@ Les fichiers suivants ont été consultés sur le commit `6484ca5f4c0ec7cee84b26
 - `implementation/AutoBridge-Intelligence/src/ab_intelligence/ipos/agent.py`
 
 Cette annexe est une liste de références vérifiées ; elle ne constitue pas une déclaration d'exécution des tests.
+
+
+---
+
+## 12. C2.1 — Réconciliation des contre-revues GPT3 et GPT1
+
+**Date :** 13 décembre 2026  
+**Base :** C2 au commit `b8d2b0d744c4f6f6f5434c8fd4d32b27b49a39e4`  
+**Références de conception recoupées :** `DARA-AUTHORIZATION-DESIGN` au commit `59aa0d8fc94f037e9847252b97873db4deb05ee6`  
+**Référence de code :** `DARA-INTEGRATION-TEST-2026-12` au commit `6484ca5f4c0ec7cee84b2678e63690de9afbda17`  
+**Nature :** consolidation documentaire et inspection statique ciblée ; aucun test exécuté, aucun code runtime modifié.
+
+### 12.1 Verdict consolidé
+
+Les contre-revues GPT3 et GPT1 confirment que C2 est une bonne synthèse de départ, mais pas encore un registre de tests normatif ni un feu vert d'implémentation.
+
+- **GPT3 : acceptable avec corrections.** Les corrections concernent surtout l'intégrité de la source de binding, la propriété T2/T3, le statut optionnel du kill switch, les états, les priorités, la frontière DEM et la traçabilité primaire.
+- **GPT1 : matrice numérotée continue, mais pas encore cohérente comme plan de recette.** Les 121 numéros sont présents dans les sources réparties ; toutefois AUTH-112 à AUTH-121 restent des propositions C2 et ne sont pas intégrés à un registre maître. Les doublons, les tests de couches différentes, les attentes alternatives et les dépendances D3–D14 doivent être normalisés.
+- **Conclusion C2.1 :** conserver C2 comme rapport historique, ajouter les corrections ci-dessous et préparer un registre maître séparé avant de déclarer la matrice validée. Ne pas supprimer ni renuméroter les identifiants historiques sur la seule base d'une ressemblance de scénario.
+
+Aucune des deux contre-revues ne démontre une vulnérabilité d'un DPG déjà actif : aucun DPG/DEM runtime n'existe dans la référence examinée.
+
+### 12.2 Corrections factuelles et contractuelles confirmées
+
+1. **C2-01 — intégrité du binding.** Le fingerprint du Capability Index couvre le manifeste canonique, pas les champs persistés `runtime_binding`, `runtime_state` et `source`. La validation de forme de ces champs n'est ni une preuve cryptographique d'intégrité ni une preuve d'approbation. La future autorité de confiance doit protéger le binding approuvé, sa révision et la référence exacte du callable indépendamment du JSON descriptif. Le flux normal d'import externe reste NOT_BOUND ; ne pas transformer cette lacune de conception en affirmation de bypass actuellement exploitable.
+2. **C2-03/C2-13 — propriétaire T2/T3.** Le propriétaire de l'InvocationContext doit être explicite dès sa préparation et vérifié au claim T3. Le PID seul ne prouve pas l'identité durable d'une instance. Le modèle peut conserver le même processus jusqu'à T3 ou autoriser un transfert authentifié vers un worker de confiance ; dans ce second cas, le transfert doit être à usage unique et lié à la même BindingSnapshot, aux paramètres canoniques, au claim et aux ressources. Ne pas exiger un transfert DEM avant qu'un worker séparé existe.
+3. **C2-04 — kill switch.** C'est un choix utilisateur, distinct de la révocation ordinaire. Si aucun kill switch n'est retenu, le protocole doit dire explicitement qu'une invocation déjà engagée à T2 n'est pas annulée par une révocation ordinaire ultérieure. S'il est retenu, définir autorité authentifiée, cible, persistance, priorité et dernier point de contrôle avant remise à l'adaptateur. Il ne peut pas promettre l'annulation d'un effet déjà remis.
+4. **C2-02 — junctions Windows.** Le projet déclare Python >=3.10 alors que `Path.is_junction()` n'existe qu'à partir de Python 3.12. Il faut une primitive native compatible ou refuser les scopes concernés sur Python 3.10/3.11. Le contrôle `is_symlink()` seul ne suffit pas.
+5. **C2-11 — identité Linux.** Séparer EUID et FSUID (identité effective pertinente pour certains contrôles de fichiers) du cycle de vie du compte et de la réattribution d'un UID numérique. Ce sont des sous-cas distincts. D1/D2 restent acceptées : principal par compte OS et partage du principal entre clients du même compte en V1.
+6. **C2-15 — états.** Correction de l'attribution dans C2 : `STARTED` appartient au modèle d'autorisation décrit dans `AUTHORIZATION-MANAGER-DESIGN.md`, pas au modèle Working actuel. Le protocole transactionnel emploie `ADAPTER_ACKNOWLEDGED` comme état optionnel. Un ACK ne prouve que la réception de la remise par l'adaptateur, pas le début de l'effet métier. Définir pour chaque état son auteur, sa preuve, son propriétaire et sa transition ; ne conserver ACK que si le signal est fiable. À défaut, utiliser un état d'incertitude explicite plutôt que d'inventer une preuve.
+7. **Priorités.** Remplacer les niveaux ambigus « critique/élevée » par des catégories de portée : (a) bloque toute invocation protégée ; (b) bloque seulement une fonction ; (c) différable si la fonction est effectivement désactivée/refusée ; (d) décision utilisateur. Un risque conditionnel n'est pas un blocage global par défaut.
+8. **Invocation Boundary / DEM.** Définir maintenant une seule frontière logique d'invocation entre résolution, décision et cible exacte. Le contrat de transfert vers un DEM worker séparé n'est requis qu'avant l'introduction de ce worker. Le premier cœur DPG peut rester non exécutable et utiliser un adaptateur espion.
+9. **D13 — temps.** Distinguer le TTL monotone des approbations/tickets éphémères pendant une session/boot de l'expiration des grants persistants (UTC, high-water mark et reprise). Si aucun grant ne survit au redémarrage du premier incrément, la seconde partie peut être différée ; ne pas prétendre qu'une horloge monotone persiste après reboot.
+
+### 12.3 Registre AUTH : statut et règles de normalisation
+
+La continuité des identifiants AUTH-01 à AUTH-121 est confirmée, mais il faut distinguer l'existence d'un numéro de son statut normatif :
+
+- **AUTH-01 à AUTH-111 :** définitions présentes dans les documents de conception/protocole au HEAD documentaire examiné.
+- **AUTH-112 à AUTH-121 :** identifiants proposés par PASA-4 et consignés dans C2 ; ils ne sont pas encore intégrés au registre maître des documents de conception.
+- Les anciens AUTH-75 à AUTH-84 du rapport G1 restent des identifiants historiques ; leur numérotation canonique est AUTH-101 à AUTH-111.
+- Aucun test de cette liste n'est déclaré exécuté par cette consolidation.
+
+La prochaine étape documentaire doit créer un **registre maître AUTH unique** avec, pour chaque test : ID, statut (canonique/proposé/historique), couche (unitaire, contrat, transaction, multi-processus, intégration, plateforme/panne), invariant, fixture et synchronisation, résultat exact, adaptateur espion requis, décisions D3–D14, OS/Python/filesystem requis, et preuve de test lorsqu'elle existera. Les autres documents doivent ensuite renvoyer à ce registre au lieu de maintenir des listes divergentes.
+
+### 12.4 Doublons et extensions : disposition prudente
+
+Les rapprochements de GPT1 sont utiles, mais une ressemblance d'assertion ne suffit pas à supprimer un identifiant. La distinction de couche doit être conservée si elle apporte une preuve indépendante.
+
+| Groupe | Analyse C2.1 | Disposition provisoire |
+| --- | --- | --- |
+| AUTH-21 / AUTH-76 | Même invariant apparent : consommation concurrente d'un ticket. AUTH-21 est formulé dans le registre général ; AUTH-76 spécifie le gagnant transactionnel/UPDATE conditionnel. | Un seul scénario canonique de bout en bout, avec sous-cas contrat et transaction si les deux couches apportent une preuve distincte. Ne pas supprimer AUTH-21 avant ce mapping. |
+| AUTH-72 / AUTH-79 | Même invariant de claim T3 unique ; AUTH-79 est le scénario multi-processus transactionnel explicite. | AUTH-79 peut devenir le test transactionnel canonique ; AUTH-72 devient renvoi/couverture de niveau contrat si son assertion est distincte. |
+| AUTH-73 / AUTH-88 | Mutation profonde d'un dictionnaire/liste après fingerprint : doublon direct au niveau de la propriété. | Un scénario maître avec sous-cas de mutation dict/list et vérification de l'objet effectivement consommé. |
+| AUTH-65 / AUTH-93 | Restauration d'une ancienne base valide après révocation : même propriété anti-rollback. | Un scénario maître avec points de restauration nommés ; séparer cohérence de sauvegarde et preuve anti-rollback. |
+| AUTH-103 / AUTH-116 | Même propriété de lecture Working sans effets de bord ; AUTH-116 nomme les trois méthodes. | AUTH-116 devient l'extension paramétrée d'AUTH-103, pas un invariant autonome. |
+| AUTH-108 / AUTH-118 | Concurrence Working/DES ; AUTH-118 cible récupération/outbox par plusieurs processus OS. | AUTH-118 étend AUTH-108 avec des fixtures multi-processus réelles. |
+| AUTH-101 / AUTH-102 / AUTH-119 | AUTH-119 agrège parsing strict, constantes non finies, TOCTOU de taille et lecture bornée. | Décomposer : doublons/NaN/Infinity sous AUTH-101 ; remplacement/croissance/lecture bornée sous AUTH-102. AUTH-119 devient une extension/crosswalk, pas un test composite indépendant. |
+| AUTH-17 / AUTH-54 | Recul d'horloge général versus réactivation d'un grant expiré après redémarrage. | Garder des sous-cas distincts : horloge invalide/rollback et persistance après reboot. |
+| AUTH-62 / AUTH-78 | Course révocation/T2 et concurrence/répétition. | Un test de linéarisation déterministe plus des répétitions/charge contrôlées ; ne pas compter deux invariants si seul le nombre d'itérations change. |
+| AUTH-24 / AUTH-83 / AUTH-84 / AUTH-70 | Audit indisponible, échec insertion reçu, échec commit T2, atomicité complète. | Conserver les niveaux faute unitaire/transaction/intégration, avec assertion commune « zéro remise adaptateur si T2 n'est pas durable ». |
+| AUTH-15 / AUTH-43 / AUTH-106 / AUTH-115 | TOCTOU générique, identité handle, chemin AAVP, handle réellement consommé par FilesAgent. | Conserver les niveaux distincts ; AUTH-115 complète AUTH-106. |
+| AUTH-39 / AUTH-71 / AUTH-87 / AUTH-105 / AUTH-120 | Changements de binding à différentes fenêtres et identité du callable chargé. | Construire une matrice temporelle de fenêtres ; ne pas fusionner les changements pré-T2, post-T2/pré-T3 et callable conservé dans un processus ancien. |
+
+Ces dispositions sont provisoires jusqu'à la création du registre maître et à l'arbitrage des couches. Elles ne changent pas rétroactivement les identifiants sources.
+
+### 12.5 Crosswalk complété des tests PASA-4
+
+- **AUTH-112 :** étend AUTH-72/AUTH-79 et AUTH-80 ; relier aussi AUTH-98 (processus B ne déclare pas arbitrairement A mort) et AUTH-99 (PID réutilisé). Le transfert authentifié vers worker relève également d'AUTH-121.
+- **AUTH-113 :** relier AUTH-51 et les changements de binding AUTH-39/AUTH-105 ; le kill switch reste un scénario distinct conditionné par D10.
+- **AUTH-114 :** relation de contexte avec AUTH-33, mais pas équivalence ; AUTH-33 ne teste pas FSUID/EUID ni réattribution d'UID. Définir des sous-cas séparés pour FSUID/EUID, suppression/recréation du compte et ré-enrôlement.
+- **AUTH-115 :** complète AUTH-106 ; couvrir l'objet/handle consommé par FilesAgent. Contexte de scopes AUTH-10–15, AUTH-43–48 et AUTH-74.
+- **AUTH-116 :** extension paramétrée d'AUTH-103.
+- **AUTH-117 :** complète AUTH-52/AUTH-64/AUTH-66, mais reste un test POSIX séparé de durabilité JSON/JSONL (fsync du répertoire parent après création/remplacement). Ne pas le présenter comme preuve de durabilité SQLite.
+- **AUTH-118 :** extension multi-processus OS d'AUTH-108 et complément d'AUTH-69.
+- **AUTH-119 :** extension d'AUTH-101/AUTH-102, à répartir selon parsing et lecture de fichier.
+- **AUTH-120 :** complète AUTH-39/AUTH-71/AUTH-105 ; vérifier le callable effectivement conservé/consommé, pas seulement la chaîne ou le digest déclaré. Un redémarrage obligatoire peut être une politique si le hot reload est interdit.
+- **AUTH-121 :** complète AUTH-72/AUTH-79, AUTH-110 et AUTH-112 ; devient bloquant seulement avant introduction d'un worker DEM séparé.
+
+**Lacune supplémentaire identifiée par GPT1 :** C2-07 nomme le Capability Index mais AUTH-108/AUTH-118 ne couvrent pas explicitement sa concurrence multi-processus. Pour ne pas gonfler immédiatement le registre, ajouter un sous-cas proposé **AUTH-118-CI** : deux processus lisent/modifient/rechargent simultanément le Capability Index ; vérifier absence de perte de mise à jour et cohérence de révision/binding. Ce suffixe est un sous-cas documentaire provisoire, pas un nouvel ID canonique.
+
+### 12.6 Tests vagues et reproductibilité
+
+Avant qu'un test soit déclarée exécutable, son attendu doit être une assertion unique, non une alternative (« refuser ou isoler », « résultat conforme au modèle retenu »). Les tests dépendants d'un choix utilisateur doivent rester marqués **bloqués par décision**, pas être déclarés passables avec une interprétation locale de l'implémenteur.
+
+Précisions à intégrer au registre maître :
+
+- AUTH-33 doit refléter D1/D2 acceptées : deux clients sous le même compte OS partagent le même principal en V1 ; ne pas garder l'alternative « principal commun ou séparation par application ».
+- AUTH-41 doit décrire la limite acceptée : aucun cloisonnement entre processus du même compte OS n'est promis en V1.
+- AUTH-23 doit nommer les interfaces et la frontière qui empêche l'appel protégé direct.
+- AUTH-45/AUTH-48 restent conditionnés par la sémantique D6/D7 ; si elle n'est pas définie, les scopes concernés sont désactivés.
+- AUTH-56 doit choisir un schéma racine fermé et une règle explicite sur les champs inconnus/réservés.
+- AUTH-57/AUTH-68/AUTH-109 doivent séparer scan inbox, récupération outbox et traitement de requête invalide.
+- AUTH-50, AUTH-78, AUTH-82/AUTH-100 et AUTH-97/AUTH-117 doivent nommer les points de panne, barrières, observables et bancs de panne. Un arrêt de processus ne prouve pas une durabilité après crash système/coupure.
+- AUTH-67/AUTH-96 doivent nommer OS, versions, systèmes de fichiers et configuration réellement supportés.
+- AUTH-74 doit définir ce que signifie stabilité du contenu ; identité du handle et immutabilité du contenu sont deux garanties différentes.
+- AUTH-98/AUTH-99 doivent distinguer la mort réelle d'un processus de la réutilisation d'un PID ; PID seul ne détermine jamais le propriétaire.
+- AUTH-90 doit vérifier explicitement quelle révision gagnante est utilisée ou refusée.
+- AUTH-103/AUTH-105 doivent remplacer les résultats alternatifs par un contrat de lecture Working et une source de vérité du binding acceptés.
+
+### 12.7 Dépendances décisionnelles et périmètre du premier incrément
+
+D1/D2 restent acceptées et ne sont pas rouvertes. D3–D14 restent ouvertes ; aucun rapport d'audit ne vaut décision utilisateur.
+
+**Bloqueurs du cœur d'autorisation avant toute invocation protégée réelle :**
+- D3 : opérateur et preuve d'approbation conformes ;
+- D4 : politique de confiance versionnée et autorité des bindings ;
+- D5 : ticket lié à l'invocation exacte, aux paramètres et au scope ;
+- une Invocation Boundary logique unique ;
+- T2 atomique pour consommation, état d'invocation et reçu ALLOW ;
+- T3 avec claim unique et mesure de la remise réelle ;
+- D10 : machine à états, récupération, révocation et résultat inconnu ;
+- D11/D12 : autorité transactionnelle/concurrence réellement partagée pour les droits persistants multi-processus ;
+- D13 : durée/expiration effectivement utilisée, avec TTL monotone pour les tickets éphémères.
+
+**Différables uniquement si la fonctionnalité correspondante est réellement désactivée et refusée :**
+- D6/D7 : scopes fichiers et opérations fichiers protégées ;
+- D8 : accès Working protégé ;
+- D9 : grants persistants présentés comme résistants au rollback ;
+- D14 : chargement/exécution de composants tiers non fiables ;
+- C2-08 : durabilité des stores auxiliaires JSON/JSONL si ces stores ne portent aucune preuve d'autorisation et si la garantie correspondante n'est pas annoncée ;
+- C2-09 : ingestion de manifestes externes ;
+- C2-11 : exigences spécifiques Linux uniquement si Linux n'est pas une plateforme activée ;
+- C2-12 : hot reload ; si interdit, redémarrer les processus avant modification de binding, mais vérifier toujours le callable réellement utilisé avant dispatch ;
+- C2-13/AUTH-121 : transfert vers worker seulement avant d'introduire ce worker.
+
+Le premier incrément recommandé reste un DPG non exécutable : adaptateur espion seulement, zéro tâche et zéro effet externe. SQLite WAL reste une option, pas une décision.
+
+### 12.8 Matrice minimale de recette proposée
+
+Le premier incrément ne doit pas tenter de valider les 121 tests. Il doit couvrir au minimum, avec fixtures reproductibles et vrais processus là où requis :
+
+1. Entrée JSON stricte et rejet des champs d'autorité contrôlés par le client (AUTH-55/56, complétés par AUTH-101).
+2. Principal OS conforme à D1/D2 (AUTH-02/03/33–35).
+3. Opérateur et grants ; aucune approbation issue d'un message IA (AUTH-04/05/58–60, selon D3).
+4. Refus par défaut, permission inconnue/insuffisante, grant absent/expiré ; compteur adaptateur à zéro (AUTH-01/06–09/16).
+5. Binding exact, paramètres immuables et callable consommé identique à la cible autorisée (AUTH-27–29/39/71/87/105/110/120).
+6. Ticket opaque à usage unique, sans modification de route/scope/paramètres après approbation (AUTH-19/20/36/37/73 ; AUTH-88 en sous-cas).
+7. Révocation et expiration au point de linéarisation accepté (AUTH-17/18/51/54/77/78).
+8. Atomicité T2 : reçu ALLOW, consommation ticket et invocation engagée ; toute erreur de commit = zéro remise (AUTH-24/64/70/83/84).
+9. Réservation/consommation multi-processus (AUTH-75/76 ; AUTH-21 comme couverture de contrat ou renvoi).
+10. Claim T3 multi-processus unique, au plus une remise à l'adaptateur espion (AUTH-72/79).
+11. Propriété T2/T3, mort de processus, PID réutilisé et absence de reprise implicite (AUTH-98/99/112).
+12. Crash après T2/T3 et perte de réponse : aucun redispatch automatique, état inconnu explicite (AUTH-80–82/100).
+13. Kill switch seulement si adopté par l'utilisateur (AUTH-113).
+14. DES non autoritatif : aucun événement ne crée ALLOW, ticket ou dispatch (AUTH-107).
+
+Les tests de stockage/concurrence du premier DPG ne peuvent pas être remplacés par des mocks si la garantie annoncée porte sur plusieurs processus. Un adaptateur espion doit enregistrer au minimum le nombre de remises, la cible/binding, l'identifiant d'invocation/claim, le digest des paramètres consommés et les résultats simulés, y compris « effet enregistré puis réponse perdue ».
+
+### 12.9 Plateformes et bancs de test
+
+- **Windows natif :** junctions/reparse points, UNC et chemins spécifiques, IPC et identité, ADS/hardlinks, verrous et remplacement de fichiers, Python réellement supporté.
+- **Linux natif :** credentials socket, FSUID/EUID, UID réattribué, magic links, bind mounts, hardlinks, verrous et durabilité sur les systèmes de fichiers déclarés.
+- **Vrais processus OS :** tous les tests dont la propriété porte sur réservation, consommation, claim, reprise, partage de stockage ou propriété d'invocation. Les threads ne suffisent pas.
+- **Injection de panne :** horloge contrôlée ; erreurs d'écriture/commit ; arrêt du processus à chaque frontière ; effet externe simulé puis perte de réponse.
+- **Crash système :** VM ou banc dédié documentant système de fichiers, cache, méthode d'arrêt et vérification après redémarrage. SIGKILL/terminate ne suffit pas à démontrer une coupure d'alimentation.
+
+### 12.10 Traçabilité des rapports sources
+
+Le rapport PASA-4 complet de GPT1 a été fourni dans la conversation et son contenu est synthétisé ici ; aucun lien GitHub/commit primaire distinct n'a été fourni dans cette mission. Il ne faut donc pas prétendre que le rapport source exact est déjà archivé comme artefact indépendant. Pour rendre l'audit entièrement reproductible, conserver le rapport primaire complet dans Notion ou dans un fichier source distinct, puis relier chaque P1–P10 au présent document.
+
+La section 54 de la page de coordination contient la contre-revue attribuée dans son titre à « ChatGPT (GPT-6) », alors que le contexte de coordination la décrit comme le retour du troisième GPT. Cette attribution doit être clarifiée par l'utilisateur avant toute correction du titre ; C2.1 ne la modifie pas.
+
+### 12.11 Statut final C2.1
+
+- C2 original conservé comme état historique ; corrections ajoutées dans cette section.
+- Aucun test exécuté ; aucun code runtime modifié ; aucun moteur lancé.
+- Aucune branche stable, branche de conception ou branche d'intégration modifiée.
+- D1/D2 restent acceptées ; D3–D14 restent ouvertes.
+- 0.9B reste bloqué jusqu'aux arbitrages centraux et à la normalisation du registre maître.
+- La suite recommandée est de produire le registre maître AUTH en séparant identifiants canoniques, propositions, sous-cas et tests de couches distinctes, puis de faire relire ce registre avant tout développement du DPG.
