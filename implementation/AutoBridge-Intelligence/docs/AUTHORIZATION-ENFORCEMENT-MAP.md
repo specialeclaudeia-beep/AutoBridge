@@ -551,3 +551,23 @@ L'étude [AUTHORIZATION-STORAGE-OPTIONS-0.9A.md](AUTHORIZATION-STORAGE-OPTIONS-0
 Si cette piste est retenue, grants, révocations, ticket consommé, invocation engagée et AuditReceipt doivent être dans la même transaction de la même base. Les erreurs de verrouillage/IO/disque plein entraînent un refus fermé. Les bindings du Capability Index ne sont pas automatiquement couverts par cette transaction ; il faut une preuve de révision cohérente au point de commit.
 
 Tests proposés AUTH-61 à AUTH-67 : processus concurrents, course révocation/commit, SQLITE_BUSY, crashs autour du commit, restauration d'ancienne base, état WAL/SHM et essais natifs Windows/Linux. Aucun n'est exécuté.
+
+
+## 20. Effets de bord de récupération Working au démarrage
+
+La vérification du chemin réel de bootstrap révèle un second effet de bord de démarrage, distinct de l'import du Capability Index déjà décrit en section 17.
+
+Dans `bootstrap.create_coordinator()`, après la création du `WorkingManager`, l'appel `recover_pending_events()` est exécuté avant que `cli.main()` lise la requête JSON sur stdin. Cette récupération parcourt les fichiers Working, republie les événements encore présents dans leurs outboxes vers DES, puis sauvegarde les acquittements dans les fichiers Working. Elle peut donc écrire dans le journal DES et modifier l'état de livraison des Workings avant même que la requête courante soit lue, validée ou authentifiée.
+
+Ce comportement est une récupération de livraison d'événements, pas une exécution de tâche ni une décision d'autorisation. Le DES ne devient pas pour autant une autorité de sécurité. Il s'agit néanmoins d'un effet de bord persistant déclenché par le simple démarrage du chemin CLI normal.
+
+**Exigences de conception à arbitrer :**
+- classifier explicitement la récupération comme opération de maintenance interne au démarrage ;
+- définir si elle peut s'exécuter avant l'authentification de la requête et quelle identité/contexte de processus l'autorise ;
+- garantir que les erreurs ou corruptions de l'outbox ne provoquent ni perte silencieuse ni ouverture d'une route protégée ;
+- distinguer la reprise de livraison DES de toute future reprise d'invocation : un événement en attente ne doit jamais être interprété comme un ordre de relancer une tâche ;
+- décider si la récupération doit être déplacée dans une commande/service de maintenance explicite ou rester automatique avec une politique documentée.
+
+**AUTH-68 (proposé, non exécuté) :** créer un Working avec un événement en attente, puis lancer le CLI normal avec une requête invalide ou non authentifiée. Observer les écritures DES et l'acquittement Working. Le résultat attendu doit correspondre à la politique explicitement retenue ; aucune tâche ni aucun adaptateur d'exécution ne doit être lancé. Répéter avec outbox corrompue et erreur de publication DES.
+
+Le constat est statique sur la base `6484ca5f4c0ec7cee84b2678e63690de9afbda17`. Il ne prouve pas une exploitation ni une exécution de tâche.
