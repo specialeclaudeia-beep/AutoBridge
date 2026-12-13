@@ -196,7 +196,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
   Phase cible : Premier DPG non exécutable, adaptateur espion uniquement.
   Report : aucun report implicite ; décision/fonctionnalité selon champ 10.
 
-### Correction AUTH-02 — Principal inconnu
+### AUTH-02 — Principal inconnu
 
 - **1. ID :** AUTH-02
 - **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
@@ -3244,7 +3244,7 @@ Une fiche peut combiner les axes, par exemple `DOCUMENTARY_CONTRACT_NOW + EXISTI
 
 ## D. Corrections ciblées
 
-### AUTH-02 — Principal inconnu
+### Correction AUTH-02 — Principal inconnu
 
 Le code `AgentRequest` ne transporte pas de principal et le CLI ne crée/transmet aucun principal authentifié dans la requête. Le test ne doit donc pas fabriquer un principal dans son étape d'arrangement. Précondition : aucun principal authentifié n'est disponible dans le contexte d'invocation. Étape : envoyer une requête qui n'inclut ni `principal_id` ni champ opérateur. Résultat attendu unique pour le futur DPG : refus avant tout appel à l'agent/adapter ; aucun grant, ticket, invocation ni effet créé. Le principal OS du processus peut être collecté par un futur transport authentifiant, mais ce n'est pas un objet déjà présent dans le contrat AgentRequest au commit de référence.
 
