@@ -216,3 +216,11 @@ Le stockage ne garantit pas l'effet externe exactement une fois. Il garantit au 
 ### 10.4 État
 
 Cette section aligne l'étude de stockage sur les clarifications documentaires du rapport tiers. Elle ne choisit pas SQLite, ne ferme pas D9–D12 et n'autorise pas 0.9B.
+
+## 11. Protocole transactionnel complet
+
+Le document [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md) développe la proposition de la section 3 en quatre étapes distinctes : réservation, commit final d'autorisation, claim de dispatch, persistance du résultat.
+
+Il précise notamment que l'Authorization Audit Store est distinct du DES logiquement, mais que le reçu ALLOW faisant autorité doit partager la transaction physique avec le ticket consommé et INVOCATION_COMMITTED. Il distingue le singleton résident du writer lock transactionnel, traite le binding extérieur au stockage et définit le comportement conservateur après crash.
+
+La matrice AUTH-75 à AUTH-100 complète les tests de stockage et de transaction existants. Aucun de ces tests n'est déclaré exécuté. SQLite local WAL reste une option à évaluer, pas un choix accepté ; D9 à D12 demeurent ouverts.
