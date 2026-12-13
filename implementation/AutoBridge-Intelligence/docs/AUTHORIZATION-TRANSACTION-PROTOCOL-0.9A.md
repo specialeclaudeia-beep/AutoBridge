@@ -1044,3 +1044,12 @@ Ces cas sont proposés et non exécutés. Ils complètent AUTH-01 à AUTH-100. L
 Ces constats décrivent l'écart de la base de code avant implémentation du DPG. Ils ne démontrent pas un contournement d'un Authorization Manager déjà en production, puisqu'il n'existe pas à cette référence. Ils démontrent que le futur contrôle ne peut pas être intégré en enveloppant simplement le Coordinator actuel sans refactoriser les frontières décrites.
 
 **Verdict maintenu : 0.9B BLOQUÉ.** Aucun runtime n'est modifié par cette section. Les scopes fichiers, les routes Working mixtes et les bindings externes ne doivent pas être présentés comme protégés avant les corrections et tests correspondants.
+
+
+### 24.12 Références techniques officielles pour les nouveaux constats
+
+- Python `pathlib.Path.is_junction()` : ajout en Python 3.12 ; la prise en charge annoncée à partir de Python 3.10 ne peut pas se reposer sur cette méthode sans fallback natif : https://docs.python.org/3/library/pathlib.html
+- Python `json` — noms répétés dans un objet : par défaut, le parseur ignore les occurrences précédentes et conserve la dernière paire nom-valeur ; `object_pairs_hook` permet un traitement strict : https://docs.python.org/3/library/json.html#repeated-names-within-an-object
+- Microsoft Learn — hard links et junctions : les junctions sont implémentées à l'aide de reparse points et sont distinctes des hard links et liens symboliques : https://learn.microsoft.com/en-us/windows/win32/fileio/hard-links-and-junctions
+
+Ces références décrivent les API/comportements généraux. Elles ne prouvent pas qu'une primitive de remplacement est déjà implémentée ou testée dans DARA.
