@@ -489,3 +489,8 @@ D1/D2 sont une décision de modèle d'identité, pas une fonctionnalité déjà 
 
 Les actions d'administration doivent avoir une politique opérateur distincte. La consultation publique du catalogue peut rester une exception explicitement limitée en lecture seule ; elle ne prouve aucun droit sur les autres routes.
 
+## 16. Contrat de données commun
+
+Les contrats détaillés des objets `PrincipalContext`, `BindingSnapshot`, `InvocationTicket`, `DelegationContext` et `AuditReceipt`, leurs sources de confiance, invariants et tests associés sont décrits dans [AUTHORIZATION-CONTRACTS-0.9A.md](AUTHORIZATION-CONTRACTS-0.9A.md).
+
+**Statut :** proposition documentaire ; aucune classe correspondante n'est implémentée. Les contrats doivent être confrontés à la troisième revue indépendante avant d'être figés.
