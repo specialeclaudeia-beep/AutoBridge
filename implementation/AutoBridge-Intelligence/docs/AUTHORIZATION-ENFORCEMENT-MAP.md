@@ -620,3 +620,16 @@ Les identifiants AUTH-55 à AUTH-68 sont déjà attribués dans les contrats exi
 | AUTH-74 | Modification concurrente du contenu d'un fichier lu | Résultat conforme à la sémantique de stabilité ; sinon refus du scope |
 
 Tous ces tests sont proposés, non exécutés. Ils doivent utiliser de vrais processus distincts lorsque la concurrence est en jeu, un adaptateur espion pour compter les remises et des tests natifs sur les plateformes prises en charge.
+
+## 22. Protocole transactionnel et Invocation Boundary
+
+Le contrat approfondi est décrit dans [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md). La carte d'enforcement doit être lue avec ce protocole pour les décisions suivantes :
+
+- la résolution de capacité, route et BindingSnapshot doit produire une seule cible de confiance ;
+- le reçu ALLOW, la consommation du ticket et INVOCATION_COMMITTED sont atomiques dans une même autorité physique ;
+- DISPATCH_CLAIMED est une transition conditionnelle distincte, gagnée par un seul processus ;
+- l'adaptateur consomme les paramètres canoniques immuables et la référence exacte issue de la snapshot ;
+- une invocation engagée ou réclamée n'est jamais redispatchée automatiquement après redémarrage ;
+- les données Working et les effets externes non présents dans la base transactionnelle restent hors de l'atomicité SQL et doivent conserver un résultat ambigu lorsqu'il est impossible de le prouver.
+
+AUTH-75 à AUTH-100 décrivent les tests transactionnels complémentaires. Ils sont proposés et non exécutés. Ce renvoi ne signifie pas que le DPG ou l'Invocation Boundary sont implémentés.
