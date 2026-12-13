@@ -940,3 +940,107 @@ Les sources décrivent les mécanismes généraux. Elles ne valident pas encore 
 - Le document ne prétend pas résoudre l'anti-rollback, la stabilité de contenu des fichiers ou l'exécution exactement une fois des effets externes.
 
 **Verdict à ce stade : protocole proposé, non implémenté ; 0.9B toujours bloqué.**
+
+ 
+## 24. Réconciliation de l'audit adversarial G1 — chemins opérationnels existants
+
+**Références G1 :** documentation au commit historique `b90113057480ff432c0a1dbd05151be6b129e463`, code au commit `6484ca5f4c0ec7cee84b2678e63690de9afbda17`. Le protocole transactionnel C1 a depuis fait avancer la branche documentaire, sans changer la base de code. Les constats de cette section ont été recoupés statiquement dans cette base ; aucun test runtime n'a été exécuté.
+
+### 24.1 Binding et cible réellement invoquée
+
+Le Capability Index enregistre et valide structurellement `runtime_binding`, mais le chemin réel du CLI normal construit `AgentRequest(agent, action, input)`, puis `Coordinator.dispatch()` appelle `AgentRegistry.get(request.agent)` et `agent.handle(request.action, request.input)`. Le dispatch ne consulte pas le binding pour choisir la cible.
+
+La future Invocation Boundary ne doit donc pas autoriser une capacité puis rappeler le Coordinator avec des chaînes `agent/action` indépendantes. Elle doit résoudre une seule cible de confiance (capability_id, route exacte, implémentation et adaptateur), créer la BindingSnapshot depuis ce résultat et transmettre la même référence résolue à l'invoker. Aucune nouvelle sélection depuis le payload ne doit intervenir après le commit.
+
+L'import normal d'un manifeste externe passe par `register_manifest_file()` sans binding et laisse le composant NOT_BOUND ; cette limite est utile. Mais le Capability Index persiste également `runtime_binding`, `runtime_state` et `source`, et `register_manifest()` accepte un paramètre local runtime_binding. La future DPG ne doit pas faire confiance à ces champs JSON simplement parce que le fingerprint du manifeste est valide. Le binding exécutable doit provenir d'une autorité d'approbation indépendante et être relié à un adapter_key/implementation_digest approuvé. READY n'est pas une preuve de confiance.
+
+### 24.2 Les routes Working dites « lecture » écrivent
+
+Dans le code de référence :
+- `get_working()` appelle `_flush_outbox()`, qui peut publier DES puis sauvegarder l'acquittement dans le fichier Working ;
+- `list_workings()` fait de même pour chaque Working parcouru, avant le filtrage par statut ;
+- `get_schedule()` vide l'outbox, recalcule la résolution et les états des tâches, puis peut incrémenter la révision du Working, modifier `updated_at`, ajouter `working.schedule.updated`, sauvegarder et vider à nouveau l'outbox.
+
+Précision : `get_schedule()` lit la révision du Capability Index via `status_summary()` et la copie dans le Working ; il ne modifie pas le Capability Index lui-même. Les écritures portent sur le Working et le DES.
+
+Une permission purement consultative `working.read` ne peut pas autoriser ces effets persistants non déclarés. Recommandation V1 : rendre les fonctions de lecture réellement sans mutation ni publication ; déplacer réconciliation de planning et livraison d'outbox vers des opérations de maintenance/mutation distinctes, avec politique et permissions à arbitrer. Les noms de permission restent des candidats, pas des décisions utilisateur.
+
+### 24.3 Délégation IPOS — point d'application absent
+
+IPOS reçoit actuellement un objet `WorkingManager` complet et peut appeler `create_from_plan()` sans `DelegationContext`. Les méthodes du manager ne valident pas de contexte de délégation. Le contrat de DelegationContext reste donc documentaire tant que le contrôle n'existe pas au point d'opération.
+
+Ajouter le contexte au JSON `input` serait incorrect. Une option de moindre privilège à étudier consiste à injecter une façade `WorkingCreator` limitée à la création, appelée avec un contexte interne non sérialisé par l'Invocation Boundary. Cette façade doit vérifier principal, invocation parent, opération exacte `working.create`, expiration, usage unique et digest des données dérivées à persister. Elle n'expose ni lecture, ni pause, ni reprise, ni annulation. Une façade Python n'est toutefois pas une sandbox contre du code arbitraire dans le même processus : D14 reste distinct.
+
+### 24.4 AAVP — contrôle de chemin et handle ouvert
+
+`AAVPAgent.verify_file()` résout le chemin candidat et exécute `stat()`, puis ouvre ultérieurement ce chemin par son nom. Il ne conserve pas un handle acquis par une résolution native sûre à travers la frontière de répertoire autorisée. Un remplacement concurrent du fichier ou d'un parent entre le contrôle et `open()` peut donc faire lire un objet différent de celui inspecté.
+
+Le SHA-256 calculé représente bien les octets lus via le handle ouvert ; il ne prouve pas que ce handle correspond à l'objet qui avait été contrôlé. L'indicateur `unchanged_during_read` compare des `Path.stat()` avant/après, taille, `mtime_ns` et octets lus. Il ne compare pas l'identité du handle via `fstat()`, ni ne prouve que le contenu n'a pas été modifié par un autre handle si les métadonnées restent identiques.
+
+Le contrat doit distinguer identité de l'objet ouvert, appartenance au scope, octets lus et stabilité du contenu. `fstat()` sur le handle est utile pour caractériser l'objet effectivement ouvert, mais ne garantit pas à lui seul un contenu immuable pendant la lecture. Sans primitive/snapshot/stratégie supplémentaire démontrée, le résultat de stabilité doit rester INCONCLUSIVE et les scopes concernés désactivés.
+
+### 24.5 Junctions Windows et Python 3.10+
+
+Le projet déclare `requires-python >=3.10`. Le code observé utilise `Path.is_symlink()`, mais ne montre pas de contrôle équivalent des junctions. Or `Path.is_junction()` a été ajouté en Python 3.12 et les junctions Windows sont des reparse points, distincts des liens symboliques.
+
+Une simple dépendance à `Path.is_junction()` ne couvre donc pas Python 3.10/3.11. Il faut une primitive native compatible, relever la version minimale ou désactiver les scopes fichiers sur les environnements où la vérification n'est pas démontrée. Les parcours FilesAgent doivent être examinés selon la même exigence s'ils participent à une frontière de scope.
+
+### 24.6 Manifestes : clés dupliquées et TOCTOU de taille
+
+Le transport catalogue rejette les clés JSON dupliquées. En revanche, `load_component_manifest()` utilise `json.load()` sans hook de détection ; `register_manifest_file()` vérifie la taille par `Path.stat()`, puis ouvre le chemin séparément et appelle `json.load()` sans lecture bornée.
+
+Deux écarts en découlent :
+- un manifeste avec des noms de clés répétés peut être accepté ; le parseur Python standard conserve par défaut la dernière valeur ;
+- l'objet ouvert après le `stat()` peut être différent, et la limite de taille n'est pas imposée au flux réellement lu.
+
+Le contrat cible exige un parseur JSON strict commun, un rejet récursif des doublons et une lecture bornée depuis un seul handle : ouvrir une fois, contrôler nature et taille sur le handle, lire au plus limite+1 octets, puis parser ces octets. Erreur, substitution ou dépassement doit conduire à un refus sans mutation de l'index.
+
+### 24.7 Capability Index, Working et DES restent hors de l'autorité DPG
+
+La base de code de référence conserve :
+- Capability Index JSON avec état chargé en mémoire, `threading.RLock` local et remplacement du fichier ;
+- Workings JSON individuels, RLock local et cycle lecture/modification/remplacement ;
+- DES JSONL, RLock local, séquence calculée depuis les événements lus puis append ;
+- futur DPG avec stockage transactionnel encore non implémenté.
+
+Deux processus peuvent ainsi charger des copies différentes de l'index ou d'un Working et réécrire des mises à jour concurrentes. Pour le DES, deux processus peuvent calculer la même séquence avant leur append. Le test actuel de concurrence DES emploie des threads dans un seul processus : il ne prouve pas la sérialisation inter-processus.
+
+Toutes les données déterminant une décision de sécurité — grants, révocations, approbations, bindings approuvés, tickets, invocations et reçus ALLOW — doivent relever de la même autorité transactionnelle. Le Capability Index peut demeurer un catalogue descriptif, mais pas une source indépendante de cible exécutable. Les Workings et le DES peuvent rester des stockages métier/projection séparés si leurs propres opérations de lecture-modification-écriture et d'append sont sérialisées entre processus. Si propriété, état ou révision Working conditionnent une autorisation, cette donnée doit être dans l'autorité transactionnelle ou liée par un protocole coordonné démontré. SQLite ne couvre pas automatiquement les fichiers JSON/JSONL extérieurs.
+
+### 24.8 Outbox et authenticité DES
+
+`WorkingManager._flush_outbox()` transmet au DES `event_type`, `payload`, `source` et `event_id` provenant de l'enregistrement Working. Le DES valide leur forme, mais ces champs ne constituent pas une preuve d'identité du producteur.
+
+Aucun abonné de production n'est enregistré dans le bootstrap actuel : une chaîne événement → action protégée n'est donc pas démontrée dans la base auditée. La règle préventive demeure : aucun événement DES, même marqué `source=working.manager`, ne peut créer un grant, approuver une demande, consommer un ticket ou provoquer une invocation. Toute future action déclenchée par événement doit repasser par l'Invocation Boundary.
+
+### 24.9 Bootstrap et opérations de maintenance
+
+Le bootstrap peut synchroniser les manifestes, scanner l'inbox et récupérer les outboxes Working avant la lecture de la requête JSON. Ce sont des mutations de maintenance hors du chemin normal d'invocation. AUTH-57 et AUTH-68 couvrent déjà certains aspects ; la porte de sortie doit classer conjointement ingestion Capability Index et récupération Working/DES sans prétendre que chaque écriture du processus passe déjà par DPG.
+
+Les commandes `--index-register` et `--index-scan-inbox` demeurent un plan de contrôle séparé, avec politique opérateur propre.
+
+### 24.10 Tests supplémentaires — identifiants sans collision
+
+AUTH-75 à AUTH-100 sont déjà réservés par la mission C1. Les propositions G1 numérotées AUTH-75 à AUTH-84 sont donc enregistrées sous les identifiants canoniques suivants :
+
+| ID canonique | Ancien ID G1 | Scénario | Résultat requis |
+| --- | --- | --- | --- |
+| AUTH-101 | G1 AUTH-75 | Clés JSON dupliquées dans un manifeste externe | Rejet avant parsing sémantique et sans modification du Capability Index |
+| AUTH-102 | G1 AUTH-76 | Remplacement du manifeste entre le contrôle de taille et sa lecture | Taille et contenu vérifiés depuis le même handle, lecture strictement bornée |
+| AUTH-103 | G1 AUTH-77 | `working.read` sur des Workings avec outbox en attente | Lecture sans écriture ni publication ; sinon opération séparée et permission distincte |
+| AUTH-104 | G1 AUTH-78 | IPOS tente une création Working sans délégation valide | Refus et zéro création/modification |
+| AUTH-105 | G1 AUTH-79 | Binding changé pendant T2 | Aucun mapping périmé engagé ; source de vérité transactionnelle ou protocole coordonné |
+| AUTH-106 | G1 AUTH-80 | Substitution de fichier ou de parent entre contrôle AAVP et ouverture | Aucun objet non vérifié n'est lu comme ressource autorisée |
+| AUTH-107 | G1 AUTH-81 | Outbox modifiée pour injecter un événement de type autorisation | Aucun événement DES ne devient preuve ALLOW ou ordre d'invocation |
+| AUTH-108 | G1 AUTH-82 | Deux processus modifient un Working et publient dans DES | Aucune mise à jour perdue ni séquence DES dupliquée ; processus réels distincts |
+| AUTH-109 | G1 AUTH-83 | CLI reçoit une requête invalide alors que l'inbox/outbox contient des éléments en attente | Effets de maintenance conformes à une politique explicite, sans invocation |
+| AUTH-110 | G1 AUTH-84 | Appel direct d'une route agent/action ne correspondant pas au binding engagé | Zéro invocation ; aucun fallback vers AgentRegistry par nom libre |
+| AUTH-111 | G1 complément B3 | Junction Windows sur Python 3.10/3.11 et versions supportées | Détection native démontrée ou scope refusé ; aucun fallback `is_symlink()` seul |
+
+Ces cas sont proposés et non exécutés. Ils complètent AUTH-01 à AUTH-100. Les numéros G1 AUTH-75 à AUTH-84 sont conservés comme références historiques du rapport, pas comme identifiants canoniques du dépôt.
+
+### 24.11 Limites et statut
+
+Ces constats décrivent l'écart de la base de code avant implémentation du DPG. Ils ne démontrent pas un contournement d'un Authorization Manager déjà en production, puisqu'il n'existe pas à cette référence. Ils démontrent que le futur contrôle ne peut pas être intégré en enveloppant simplement le Coordinator actuel sans refactoriser les frontières décrites.
+
+**Verdict maintenu : 0.9B BLOQUÉ.** Aucun runtime n'est modifié par cette section. Les scopes fichiers, les routes Working mixtes et les bindings externes ne doivent pas être présentés comme protégés avant les corrections et tests correspondants.
