@@ -458,3 +458,16 @@ Les cas AUTH-33 à AUTH-54 décrits dans le document principal doivent être ajo
 
 **Aucun de ces tests n'est déclaré exécuté.** La présente section est un contrat de conception à valider avant toute implémentation.
 
+## 14. Identité effectivement retenue pour la V1
+
+L'arbitrage utilisateur pour la V1 est un principal au niveau du compte système authentifié par le transport local (SID Windows ou identité utilisateur équivalente sur les plateformes prises en charge).
+
+Conséquences pour cette carte :
+- tous les clients IA exécutés sous le même compte système partagent le même principal et les mêmes grants ;
+- aucun nom de client fourni dans le payload, PID seul ou nom de processus ne crée une identité distincte ;
+- l'identité est injectée par la frontière de transport authentifiée ; si l'authentification du pair échoue, le principal est UNKNOWN et la requête est refusée ;
+- cette frontière ne protège pas contre un processus hostile déjà lancé sous le même compte ;
+- l'isolation par application est reportée et exigera un enrôlement/credential inter-processus résistant à l'usurpation et une séparation effective des privilèges ou processus.
+
+Cet arbitrage de portée V1 ne diminue aucune autre exigence : invocation boundary central, DENY BY DEFAULT, audit préalable, binding et paramètres immuables, contrôle du scope sur le handle réellement utilisé, révocation/consommation transactionnelles et absence de rejeu après crash restent requis.
+
