@@ -637,7 +637,7 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 - les objets PrincipalContext, InvocationTicket, BindingSnapshot, DelegationContext et AuditReceipt auront un contrat cohérent ;
 - le point de linéarisation révocation/invocation et la récupération après crash seront définis ;
 - les primitives Windows/Linux et les versions minimales seront documentées ;
-- la matrice AUTH-01 à AUTH-54 sera attribuée à des tests concrets ;
+- la matrice AUTH-01 à AUTH-57 sera attribuée à des tests concrets ;
 - la revue statique finale ne laissera pas de contradiction entre le design et la carte d'enforcement.
 
 **Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
