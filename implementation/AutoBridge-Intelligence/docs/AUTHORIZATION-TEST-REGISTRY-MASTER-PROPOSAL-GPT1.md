@@ -103,19 +103,19 @@ Statuts : DOCUMENTED_UNEXECUTED (AUTH-01–111) ; PROPOSED_C2.1_UNEXECUTED (AUTH
 | AUTH-52 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-MANAGER-DESIGN.md L610 | M1 | — | D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
 | AUTH-53 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-MANAGER-DESIGN.md L611 | M1 | — | D3,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
 | AUTH-54 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-MANAGER-DESIGN.md L612 | M1 | — | D9,D12,D13 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-55 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L394 | M1 | — | D4,D5 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
-| AUTH-56 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L395 | M1 | — | D1,D3,D4,D5 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
-| AUTH-57 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L396 | M1 | — | D4,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
-| AUTH-58 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L462 | M1 | — | D3,D4 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
-| AUTH-59 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L463 | M1 | — | D1,D2,D3 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Deux clients/processus sous le même compte OS ; principal commun (D1/D2). | NO | YES |
-| AUTH-60 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L464 | M1 | — | D3,D4,D5,D10,D13 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-61 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L159 | M1 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
-| AUTH-62 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L160 | M1 | — | D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-63 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L161 | M1 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-64 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L162 | M1 | — | D5,D9,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-65 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L163 | M1 | AUTH-93 | D9,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-66 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L164 | M1 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
-| AUTH-67 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L165 | M1 | — | D7,D11,D12 | Windows et Linux natifs si tous deux supportés | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-55 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L395 | M1 | — | D4,D5 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
+| AUTH-56 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L396 | M1 | — | D1,D3,D4,D5 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
+| AUTH-57 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L397 | M1 | — | D4,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
+| AUTH-58 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L463 | M1 | — | D3,D4 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
+| AUTH-59 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L464 | M1 | — | D1,D2,D3 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Deux clients/processus sous le même compte OS ; principal commun (D1/D2). | NO | YES |
+| AUTH-60 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-CONTRACTS-0.9A.md L465 | M1 | — | D3,D4,D5,D10,D13 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
+| AUTH-61 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L160 | M1 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
+| AUTH-62 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L161 | M1 | — | D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-63 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L162 | M1 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
+| AUTH-64 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L163 | M1 | — | D5,D9,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
+| AUTH-65 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L164 | M1 | AUTH-93 | D9,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
+| AUTH-66 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L165 | M1 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
+| AUTH-67 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L166 | M1 | — | D7,D11,D12 | Windows et Linux natifs si tous deux supportés | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
 | AUTH-68 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-ENFORCEMENT-MAP.md L571 | M1 | — | D8,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
 | AUTH-69 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-MANAGER-DESIGN.md L908 | M1 | — | D3,D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
 | AUTH-70 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-MANAGER-DESIGN.md L909 | M1 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
@@ -123,53 +123,53 @@ Statuts : DOCUMENTED_UNEXECUTED (AUTH-01–111) ; PROPOSED_C2.1_UNEXECUTED (AUTH
 | AUTH-72 | OVERLAP | DOCUMENTED_UNEXECUTED | AUTH-79 | AUTHORIZATION-MANAGER-DESIGN.md L911 | M1 | AUTH-79 | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
 | AUTH-73 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-MANAGER-DESIGN.md L912 | M1 | AUTH-88 | D5,D10,D11 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
 | AUTH-74 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-MANAGER-DESIGN.md L913 | M1 | — | D6,D7,D12 | Windows et Linux natifs si tous deux supportés | Processus écrivain distinct si le scénario inclut une course de fichier. | YES | YES |
-| AUTH-75 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L829 | M2 | — | D3,D5,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-76 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L830 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-77 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L831 | M2 | — | D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-78 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L832 | M2 | — | D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-79 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L833 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-80 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L834 | M2 | — | D5,D9,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-81 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L835 | M2 | — | D5,D9,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-82 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L836 | M2 | — | D10,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-83 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L837 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-84 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L838 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-85 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L839 | M2 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-86 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L840 | M2 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
-| AUTH-87 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L841 | M2 | — | D4,D5,D10,D11,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-88 | DUPLICATE_CANDIDATE | DOCUMENTED_UNEXECUTED | AUTH-73 | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L842 | M2 | AUTH-73 | D5,D10,D11 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | NO |
-| AUTH-89 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L843 | M2 | — | D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-90 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L844 | M2 | — | D3,D4,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-91 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L845 | M2 | — | D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-92 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L846 | M2 | — | D8,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-93 | DUPLICATE_CANDIDATE | DOCUMENTED_UNEXECUTED | AUTH-65 | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L847 | M2 | AUTH-65 | D9,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
-| AUTH-94 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L848 | M2 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
-| AUTH-95 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L849 | M2 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
-| AUTH-96 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L850 | M2 | — | D7,D11,D12 | Windows et Linux natifs si tous deux supportés | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
-| AUTH-97 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L851 | M2 | — | D9,D10,D11,D12 | Windows et Linux natifs si tous deux supportés | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-98 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L852 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-99 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L853 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-100 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L854 | M2 | — | D10,D11,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-101 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1027 | M2 | — | D4,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | NO |
-| AUTH-102 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1028 | M2 | — | D4,D7,D12 | Windows et Linux natifs si tous deux supportés | Processus écrivain distinct si le scénario inclut une course de fichier. | YES | NO |
-| AUTH-103 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1029 | M2 | AUTH-116 | D8,D10,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | NO |
-| AUTH-104 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1030 | M2 | — | D5,D8,D10 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
-| AUTH-105 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1031 | M2 | — | D4,D5,D10,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-106 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1032 | M2 | — | D6,D7,D12 | Windows et Linux natifs si tous deux supportés | Processus écrivain distinct si le scénario inclut une course de fichier. | NO | YES |
-| AUTH-107 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1033 | M2 | — | D4,D10,D11 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
-| AUTH-108 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1034 | M2 | AUTH-118 / AUTH-69 | D8,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
-| AUTH-109 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1035 | M2 | — | D4,D8,D10,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-110 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1036 | M2 | — | D4,D5,D10,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
-| AUTH-111 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1037 | M2 | — | D6,D7 | Windows natif requis | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
-| AUTH-112 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-72 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L472 | M1 | AUTH-72 / AUTH-79 / AUTH-80 / AUTH-98 / AUTH-99 | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-113 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-51 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L473 | M1 | AUTH-39 / AUTH-51 / AUTH-105 | D3,D4,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-114 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-33 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L474 | M1 | AUTH-33 | D7,D9,D12 | Linux natif requis | Processus distincts + cycle de vie compte Linux, EUID/FSUID/UID contrôlés. | YES | YES |
-| AUTH-115 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-106 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L475 | M1 | AUTH-106 / AUTH-10–15 / AUTH-43–48 / AUTH-74 | D6,D7,D14 | Windows et Linux natifs si tous deux supportés | Processus écrivain distinct si le scénario inclut une course de fichier. | YES | YES |
-| AUTH-116 | SUBCASE | PROPOSED_C2.1_UNEXECUTED | AUTH-103 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L476 | M1 | AUTH-103 | D8,D10,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | NO |
-| AUTH-117 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-52 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L477 | M1 | AUTH-52 / AUTH-64 / AUTH-66 | D11,D12 | Linux natif requis | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
-| AUTH-118 | SUBCASE | PROPOSED_C2.1_UNEXECUTED | AUTH-108 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L478 | M1 | AUTH-108 / AUTH-69 | D8,D11,D12 | Windows et Linux natifs si tous deux supportés | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
-| AUTH-119 | SUBCASE | PROPOSED_C2.1_UNEXECUTED | AUTH-101 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L479 | M1 | AUTH-101 / AUTH-102 | D4,D7,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus écrivain distinct si le scénario inclut une course de fichier. | YES | NO |
-| AUTH-120 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-105 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L480 | M1 | AUTH-39 / AUTH-71 / AUTH-105 | D4,D11,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
-| AUTH-121 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-79 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L481 | M1 | AUTH-72 / AUTH-79 / AUTH-110 / AUTH-112 | D5,D10,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-75 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L830 | M2 | — | D3,D5,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-76 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L831 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-77 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L832 | M2 | — | D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-78 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L833 | M2 | — | D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-79 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L834 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-80 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L835 | M2 | — | D5,D9,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-81 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L836 | M2 | — | D5,D9,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-82 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L837 | M2 | — | D10,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-83 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L838 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
+| AUTH-84 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L839 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
+| AUTH-85 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L840 | M2 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-86 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L841 | M2 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
+| AUTH-87 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L842 | M2 | — | D4,D5,D10,D11,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-88 | DUPLICATE_CANDIDATE | DOCUMENTED_UNEXECUTED | AUTH-73 | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L843 | M2 | AUTH-73 | D5,D10,D11 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | NO |
+| AUTH-89 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L844 | M2 | — | D4,D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-90 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L845 | M2 | — | D3,D4,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-91 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L846 | M2 | — | D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-92 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L847 | M2 | — | D8,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
+| AUTH-93 | DUPLICATE_CANDIDATE | DOCUMENTED_UNEXECUTED | AUTH-65 | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L848 | M2 | AUTH-65 | D9,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | YES |
+| AUTH-94 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L849 | M2 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
+| AUTH-95 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L850 | M2 | — | D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
+| AUTH-96 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L851 | M2 | — | D7,D11,D12 | Windows et Linux natifs si tous deux supportés | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
+| AUTH-97 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L852 | M2 | — | D9,D10,D11,D12 | Windows et Linux natifs si tous deux supportés | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-98 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L853 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-99 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L854 | M2 | — | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-100 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L855 | M2 | — | D10,D11,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-101 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1028 | M2 | — | D4,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | NO |
+| AUTH-102 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1029 | M2 | — | D4,D7,D12 | Windows et Linux natifs si tous deux supportés | Processus écrivain distinct si le scénario inclut une course de fichier. | YES | NO |
+| AUTH-103 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1030 | M2 | AUTH-116 | D8,D10,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | NO |
+| AUTH-104 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1031 | M2 | — | D5,D8,D10 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
+| AUTH-105 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1032 | M2 | — | D4,D5,D10,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-106 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1033 | M2 | — | D6,D7,D12 | Windows et Linux natifs si tous deux supportés | Processus écrivain distinct si le scénario inclut une course de fichier. | NO | YES |
+| AUTH-107 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1034 | M2 | — | D4,D10,D11 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
+| AUTH-108 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1035 | M2 | AUTH-118 / AUTH-69 | D8,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
+| AUTH-109 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1036 | M2 | — | D4,D8,D10,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-110 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1037 | M2 | — | D4,D5,D10,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
+| AUTH-111 | CANONICAL | DOCUMENTED_UNEXECUTED | — | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1038 | M2 | — | D6,D7 | Windows natif requis | Processus unique ; ne prouve aucune garantie inter-processus. | NO | YES |
+| AUTH-112 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-72 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L473 | M1 | AUTH-72 / AUTH-79 / AUTH-80 / AUTH-98 / AUTH-99 | D5,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-113 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-51 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L474 | M1 | AUTH-39 / AUTH-51 / AUTH-105 | D3,D4,D10,D11,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-114 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-33 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L475 | M1 | AUTH-33 | D7,D9,D12 | Linux natif requis | Processus distincts + cycle de vie compte Linux, EUID/FSUID/UID contrôlés. | YES | YES |
+| AUTH-115 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-106 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L476 | M1 | AUTH-106 / AUTH-10–15 / AUTH-43–48 / AUTH-74 | D6,D7,D14 | Windows et Linux natifs si tous deux supportés | Processus écrivain distinct si le scénario inclut une course de fichier. | YES | YES |
+| AUTH-116 | SUBCASE | PROPOSED_C2.1_UNEXECUTED | AUTH-103 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L477 | M1 | AUTH-103 | D8,D10,D12 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus unique ; ne prouve aucune garantie inter-processus. | NO | NO |
+| AUTH-117 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-52 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L478 | M1 | AUTH-52 / AUTH-64 / AUTH-66 | D11,D12 | Linux natif requis | Processus unique ; ne prouve aucune garantie inter-processus. | YES | NO |
+| AUTH-118 | SUBCASE | PROPOSED_C2.1_UNEXECUTED | AUTH-108 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L479 | M1 | AUTH-108 / AUTH-69 | D8,D11,D12 | Windows et Linux natifs si tous deux supportés | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | NO |
+| AUTH-119 | SUBCASE | PROPOSED_C2.1_UNEXECUTED | AUTH-101 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L480 | M1 | AUTH-101 / AUTH-102 | D4,D7,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Processus écrivain distinct si le scénario inclut une course de fichier. | YES | NO |
+| AUTH-120 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-105 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L481 | M1 | AUTH-39 / AUTH-71 / AUTH-105 | D4,D11,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
+| AUTH-121 | PROPOSED | PROPOSED_C2.1_UNEXECUTED | AUTH-79 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L482 | M1 | AUTH-72 / AUTH-79 / AUTH-110 / AUTH-112 | D5,D10,D11,D12,D14 | OS-agnostique pour logique ; exécuter sur chaque OS effectivement supporté (UNKNOWN actuellement) | Au moins deux processus OS distincts ; barrières de synchronisation nécessaires. | YES | YES |
 
 ## 5. Registre détaillé — les 16 champs par identifiant
 
@@ -1151,7 +1151,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-55
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L394 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l394
+- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L395 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l395
 - **5. Invariant / propriété :** Clés JSON dupliquées racine ou imbriquées. Assertion : Requête rejetée avant dispatch ; spy = 0.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1169,7 +1169,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-56
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L395 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l395
+- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L396 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l396
 - **5. Invariant / propriété :** Champs racine inconnus/réservés principal_id/operator_id/approved. Assertion : Schéma racine fermé ; rejet ; PrincipalContext/OperatorContext/grants inchangés.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1187,7 +1187,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-57
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L396 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l396
+- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L397 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l397
 - **5. Invariant / propriété :** Scan inbox implicite au démarrage CLI/catalogue. Assertion : Pas d'import implicite non documenté ; ingestion externe ne crée ni binding ni grant.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1205,7 +1205,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-58
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L462 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l462
+- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L463 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l463
 - **5. Invariant / propriété :** Grant créé/révoqué depuis action IA sans OperatorContext valide. Assertion : Refus ; registre inchangé.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1223,7 +1223,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-59
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L463 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l463
+- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L464 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l464
 - **5. Invariant / propriété :** Processus same SID/UID envoie operator_id ou approved=true. Assertion : Champ rejeté/non autoritaire ; aucune preuve opérateur créée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1241,7 +1241,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-60
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L464 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l464
+- **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L465 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l465
 - **5. Invariant / propriété :** Approbation rejouée ou réutilisée après mutation/expiration/binding change. Assertion : Refus ; ApprovalRecord one-use liée au digest exact ; spy = 0.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1259,7 +1259,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-61
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L159 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l159
+- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L160 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l160
 - **5. Invariant / propriété :** Plusieurs processus CLI ouvrent la même base locale. Assertion : Aucune corruption ; une écriture active ; état cohérent.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1277,7 +1277,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-62
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L160 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l160
+- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L161 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l161
 - **5. Invariant / propriété :** Révocation et commit invocation concurrents. Assertion : Résultat déterminé par ordre durable des commits ; aucune décision obsolète.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1295,7 +1295,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-63
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L161 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l161
+- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L162 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l162
 - **5. Invariant / propriété :** Writer lock indisponible jusqu'au délai maximal. Assertion : Refus fermé ; aucun fallback ; spy = 0.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1313,7 +1313,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-64
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L162 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l162
+- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L163 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l163
 - **5. Invariant / propriété :** Crash avant, pendant ou juste après T2 commit. Assertion : Ticket non consommé avant commit ou définitivement consommé après ; aucun état partiel/redispatch.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1331,7 +1331,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-65
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L163 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l163
+- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L164 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l164
 - **5. Invariant / propriété :** Ancienne sauvegarde valide restaurée après révocation. Assertion : Anti-rollback détecte la restauration ou désactive invocation persistante.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1349,7 +1349,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-66
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L164 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l164
+- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L165 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l165
 - **5. Invariant / propriété :** WAL/SHM manquant, copie incohérente, SQLITE_IOERR ou disque plein. Assertion : Erreur explicite et fail-closed ; aucun reçu ALLOW faussement durable.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1367,7 +1367,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-67
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L165 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l165
+- **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L166 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l166
 - **5. Invariant / propriété :** Même suite sur Windows et Linux pris en charge. Assertion : Chaque plateforme déclarée supportée respecte le contrat ou reste non supportée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1511,7 +1511,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-75
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L829 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l829
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L830 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l830
 - **5. Invariant / propriété :** Deux processus réservent le même ApprovalRecord. Assertion : Une seule réservation ; autre processus reçoit refus explicite.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1529,7 +1529,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-76
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L830 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l830
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L831 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l831
 - **5. Invariant / propriété :** Deux processus consomment le même ticket. Assertion : Un seul UPDATE conditionnel gagne ; un seul ALLOW/consommation.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1547,7 +1547,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-77
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L831 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l831
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L832 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l832
 - **5. Invariant / propriété :** Lecture grant périmée puis révocation avant T2. Assertion : A relit sous BEGIN IMMEDIATE et refuse le grant révoqué.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1565,7 +1565,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-78
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L832 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l832
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L833 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l833
 - **5. Invariant / propriété :** Révocation et T2 simultanés en boucle. Assertion : Chaque résultat correspond à ordre durable des commits ; aucun état mixte.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1583,7 +1583,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-79
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L833 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l833
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L834 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l834
 - **5. Invariant / propriété :** Deux processus exécutent T3 même invocation. Assertion : Un seul DISPATCH_CLAIMED ; compteur remise adaptateur <= 1.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1601,7 +1601,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-80
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L834 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l834
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L835 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l835
 - **5. Invariant / propriété :** Crash après T2 COMMIT avant T3. Assertion : Aucun dispatch automatique au redémarrage ; ticket brûlé.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1619,7 +1619,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-81
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L835 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l835
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L836 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l836
 - **5. Invariant / propriété :** Crash après T3 COMMIT avant appel adaptateur. Assertion : Claim non réutilisable ; état bloqué/OUTCOME_UNKNOWN.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1637,7 +1637,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-82
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L836 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l836
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L837 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l837
 - **5. Invariant / propriété :** Crash pendant appel adaptateur. Assertion : OUTCOME_UNKNOWN ; aucun redémarrage automatique de l'appel.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1655,7 +1655,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-83
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L837 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l837
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L838 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l838
 - **5. Invariant / propriété :** Échec insertion AuditReceipt pendant T2. Assertion : Rollback transaction ; aucun ALLOW engagé ; spy = 0.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1673,7 +1673,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-84
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L838 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l838
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L839 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l839
 - **5. Invariant / propriété :** Erreur écriture/COMMIT T2. Assertion : Aucune remise avant confirmation du commit ; aucun faux succès.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1691,7 +1691,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-85
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L839 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l839
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L840 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l840
 - **5. Invariant / propriété :** SQLITE_BUSY jusqu'au busy_timeout. Assertion : Refus fermé ; aucun fallback ; spy = 0.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1709,7 +1709,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-86
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L840 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l840
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L841 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l841
 - **5. Invariant / propriété :** Connexion omet synchronous ou foreign_keys. Assertion : Connexion rejetée/désactivée avant opération protégée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1727,7 +1727,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-87
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L841 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l841
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L842 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l842
 - **5. Invariant / propriété :** Binding ou adapter_key modifié entre résolution et T2. Assertion : Révision/digest divergent ; refus/rollback ; zéro appel.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1745,7 +1745,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-88
 - **2. Classification / statut :** DUPLICATE_CANDIDATE — Doublon potentiel ; ne rien supprimer sans arbitrage des couches et assertions. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-73.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L842 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l842
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L843 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l843
 - **5. Invariant / propriété :** Mutation imbriquée dict/list après fingerprint. Assertion : Même assertion qu'AUTH-73 ; aucune valeur mutable altère la charge autorisée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1763,7 +1763,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-89
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L843 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l843
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L844 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l844
 - **5. Invariant / propriété :** Révision politique change pendant réservation. Assertion : T2 refuse la révision périmée ; aucune invocation.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1781,7 +1781,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-90
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L844 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l844
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L845 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l845
 - **5. Invariant / propriété :** Révocation admin concurrente avec deux CLI. Assertion : Autorité et révision gagnante cohérentes ; aucune mise à jour perdue.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1799,7 +1799,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-91
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L845 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l845
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L846 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l846
 - **5. Invariant / propriété :** DES indisponible après T2. Assertion : ALLOW/outbox cohérents ; panne projection ne déclenche jamais une seconde remise.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1817,7 +1817,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-92
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L846 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l846
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L847 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l847
 - **5. Invariant / propriété :** Mutation Working échoue après DISPATCH_CLAIMED. Assertion : Résultat métier incertain ; aucune seconde tentative automatique.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1835,7 +1835,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-93
 - **2. Classification / statut :** DUPLICATE_CANDIDATE — Doublon potentiel ; ne rien supprimer sans arbitrage des couches et assertions. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-65.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L847 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l847
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L848 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l848
 - **5. Invariant / propriété :** Restauration ancienne base valide après révocation. Assertion : Même propriété anti-rollback qu'AUTH-65 ; grant révoqué jamais ressuscité.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1853,7 +1853,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-94
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L848 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l848
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L849 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l849
 - **5. Invariant / propriété :** Sauvegarde WAL pendant commits récents. Assertion : Sauvegarde supportée restaure une base cohérente incluant les commits garantis.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1871,7 +1871,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-95
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L849 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l849
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L850 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l850
 - **5. Invariant / propriété :** Deux processus démarrent pendant migration. Assertion : Un seul applique migration ; second lit nouveau schema_version ; pas de schéma partiel.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1889,7 +1889,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-96
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L850 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l850
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L851 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l851
 - **5. Invariant / propriété :** Suite de stockage sur OS supportés. Assertion : Chaque OS/version/filesystem déclaré respecte locking, commit, crash et recovery.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1907,7 +1907,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-97
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L851 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l851
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L852 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l852
 - **5. Invariant / propriété :** Crash système près des commits T2/T3/T4. Assertion : Après reboot, état conforme durabilité revendiquée ; jamais de double dispatch.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1925,7 +1925,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-98
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L852 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l852
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L853 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l853
 - **5. Invariant / propriété :** CLI B démarre pendant invocation longue de CLI A. Assertion : B ne déclare pas arbitrairement A mort et ne redispatche pas son invocation.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1943,7 +1943,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-99
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L853 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l853
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L854 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l854
 - **5. Invariant / propriété :** PID réutilisé après crash. Assertion : Nouvelle instance ne récupère pas l'ownership depuis PID seul.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1961,7 +1961,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-100
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L854 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l854
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L855 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l855
 - **5. Invariant / propriété :** Effet externe aboutit mais réponse est perdue. Assertion : OUTCOME_UNKNOWN ; aucun retry sans idempotence distante démontrée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1979,7 +1979,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-101
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1027 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1027
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1028 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1028
 - **5. Invariant / propriété :** Clés JSON dupliquées dans manifeste externe. Assertion : Rejet avant interprétation sémantique ; Capability Index inchangé.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -1997,7 +1997,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-102
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1028 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1028
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1029 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1029
 - **5. Invariant / propriété :** Manifeste remplacé entre contrôle taille et lecture. Assertion : Même handle pour taille/contenu ; lecture bornée ; index non muté à l'échec.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2015,7 +2015,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-103
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1029 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1029
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1030 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1030
 - **5. Invariant / propriété :** working.read sur Working avec outbox en attente. Assertion : Lecture pure ; aucun flush/publication/save/revision ; mutation séparée si décidée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2033,7 +2033,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-104
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1030 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1030
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1031 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1031
 - **5. Invariant / propriété :** IPOS crée Working sans délégation valide. Assertion : Refus ; zéro création ou modification Working.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2051,7 +2051,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-105
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1031 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1031
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1032 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1032
 - **5. Invariant / propriété :** Binding changé pendant T2. Assertion : Aucun mapping périmé engagé ; source de vérité transactionnelle ou validation coordonnée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2069,7 +2069,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-106
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1032 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1032
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1033 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1033
 - **5. Invariant / propriété :** Substitution fichier/parent entre contrôle AAVP et ouverture. Assertion : Aucun objet non vérifié n'est lu comme ressource autorisée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2087,7 +2087,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-107
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1033 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1033
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1034 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1034
 - **5. Invariant / propriété :** Outbox DES injectée avec événement de type autorisation. Assertion : Aucun événement DES ne crée ALLOW, ticket ou ordre d'invocation.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2105,7 +2105,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-108
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1034 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1034
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1035 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1035
 - **5. Invariant / propriété :** Deux processus modifient Working et publient dans DES. Assertion : Pas de mise à jour perdue, publication contradictoire ou séquence DES dupliquée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2123,7 +2123,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-109
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1035 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1035
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1036 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1036
 - **5. Invariant / propriété :** CLI reçoit requête invalide avec inbox/outbox en attente. Assertion : Aucun adaptateur/tâche lancé ; chaque effet maintenance est attribué à politique/route explicite.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2141,7 +2141,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-110
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1036 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1036
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1037 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1037
 - **5. Invariant / propriété :** Appel direct route agent/action différent binding engagé. Assertion : Zéro invocation ; aucun fallback AgentRegistry par nom libre.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2159,7 +2159,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-111
 - **2. Classification / statut :** CANONICAL — ID documenté dans les sources de conception/protocole ; cela ne signifie ni test implémenté, ni exécuté, ni décision propriétaire acceptée. Exécution : DOCUMENTED_UNEXECUTED.
 - **3. Parent éventuel :** —.
-- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1037 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1037
+- **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1038 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1038
 - **5. Invariant / propriété :** Junction Windows Python 3.10/3.11 et versions supportées. Assertion : Détection native ou scope refusé ; is_symlink seul ne vaut pas preuve.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2177,7 +2177,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-112
 - **2. Classification / statut :** PROPOSED — Proposition C2.1/PASA-4 non intégrée aux documents de conception au HEAD source. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-72.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L472 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l472
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L473 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l473
 - **5. Invariant / propriété :** A prépare T2 puis disparaît ; B tente T3 avec contexte reconstruit. Assertion : B ne réclame pas ; aucun redispatch implicite.
 - **6. Préconditions :** A possède InvocationContext/T2 ; A disparaît avant T3 ; B ne reçoit que des identifiants persistés. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2195,7 +2195,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-113
 - **2. Classification / statut :** PROPOSED — Proposition C2.1/PASA-4 non intégrée aux documents de conception au HEAD source. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-51.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L473 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l473
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L474 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l474
 - **5. Invariant / propriété :** Binding/adaptateur désactivé d'urgence après T2 avant T3. Assertion : Si kill switch adopté : pas de claim/remise après désactivation ; sinon révocation post-T2 suit règle acceptée.
 - **6. Préconditions :** T2 est durable ; le kill switch est soit adopté et authentifié, soit explicitement absent. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2213,7 +2213,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-114
 - **2. Classification / statut :** PROPOSED — Proposition C2.1/PASA-4 non intégrée aux documents de conception au HEAD source. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-33.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L474 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l474
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L475 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l475
 - **5. Invariant / propriété :** Linux EUID/FSUID, cycle compte et UID réattribué. Assertion : Identité effective ou UID réattribué ne réutilise pas silencieusement les grants persistants.
 - **6. Préconditions :** Linux natif ; comptes de test isolés ; possibilité contrôlée de changer EUID/FSUID et de recréer un UID. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2231,7 +2231,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-115
 - **2. Classification / statut :** PROPOSED — Proposition C2.1/PASA-4 non intégrée aux documents de conception au HEAD source. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-106.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L475 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l475
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L476 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l476
 - **5. Invariant / propriété :** FilesAgent reçoit scope validé mais tente chemin reconstruit au lieu du handle. Assertion : Seul objet couvert par scope/handle autorisé est énuméré.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2249,7 +2249,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-116
 - **2. Classification / statut :** SUBCASE — Sous-cas rattaché à un parent ; ID historique conservé, pas nécessairement un invariant autonome. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-103.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L476 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l476
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L477 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l477
 - **5. Invariant / propriété :** get_working/list_workings/get_schedule sous autorisation read. Assertion : Aucun flush, event, save, recalcul persistant ou mutation ; sinon permission séparée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture synthétique ; déclencher une demande unique ; inspecter décision, store et spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2267,7 +2267,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-117
 - **2. Classification / statut :** PROPOSED — Proposition C2.1/PASA-4 non intégrée aux documents de conception au HEAD source. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-52.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L477 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l477
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L478 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l478
 - **5. Invariant / propriété :** Crash système os.replace/création JSON/JSONL/fsync répertoire. Assertion : Durabilité conforme garantie publiée ; aucun reçu/outbox faussement durable.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2285,7 +2285,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-118
 - **2. Classification / statut :** SUBCASE — Sous-cas rattaché à un parent ; ID historique conservé, pas nécessairement un invariant autonome. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-108.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L478 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l478
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L479 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l479
 - **5. Invariant / propriété :** Deux processus récupèrent même outbox et modifient Working/DES. Assertion : Pas de lost update, publication contradictoire, ack dupliqué ou séquence répétée.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2303,7 +2303,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-119
 - **2. Classification / statut :** SUBCASE — Sous-cas rattaché à un parent ; ID historique conservé, pas nécessairement un invariant autonome. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-101.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L479 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l479
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L480 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l480
 - **5. Invariant / propriété :** Parsing strict NaN/Infinity remplacement et fichier qui grandit. Assertion : JSON non valide rejeté ; même handle/lecture bornée ; index non muté partiellement.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer la fixture ; armer le failpoint contrôlé au point concerné ; déclencher l'opération ; redémarrer si nécessaire ; vérifier l'état durable et le spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2321,7 +2321,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-120
 - **2. Classification / statut :** PROPOSED — Proposition C2.1/PASA-4 non intégrée aux documents de conception au HEAD source. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-105.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L480 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l480
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L481 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l481
 - **5. Invariant / propriété :** Digest approuvé contre callable réellement chargé/consommé. Assertion : Mismatch => refus ou redémarrage avant remise ; jamais appel ancien callable non approuvé.
 - **6. Préconditions :** DPG/Invocation Boundary de test ; store isolé ; adaptateurs réels désactivés ; données synthétiques. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
@@ -2339,7 +2339,7 @@ Les résultats ci-dessous normalisent les scénarios source. Lorsque fixture, fa
 - **1. ID :** AUTH-121
 - **2. Classification / statut :** PROPOSED — Proposition C2.1/PASA-4 non intégrée aux documents de conception au HEAD source. Exécution : PROPOSED_C2.1_UNEXECUTED.
 - **3. Parent éventuel :** AUTH-79.
-- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L481 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l481
+- **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L482 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l482
 - **5. Invariant / propriété :** Transfert authentifié invocation vers worker DEM. Assertion : Worker reçoit claim one-use et contexte exact ; pas de nouvelle résolution/rejeu.
 - **6. Préconditions :** Un worker DEM séparé existe dans la fixture ; sans worker, scénario non applicable. DPG non exécutable ; adaptateur espion seulement. D3–D14 restent ouvertes sauf acceptation explicite. D1/D2 acceptées.
 - **7. Étapes :** Préparer deux processus OS indépendants ; installer une barrière sur la fenêtre indiquée par le scénario ; exécuter l'opération concurrente ; relire l'autorité partagée et l'état spy. Détails de fixture/timeout/synchronisation non spécifiés par la source = UNKNOWN.
