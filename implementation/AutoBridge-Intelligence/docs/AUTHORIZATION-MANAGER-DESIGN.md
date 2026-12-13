@@ -291,3 +291,243 @@ Constat central confirmé : AgentRequest ne porte actuellement aucun principal a
 Une limite supplémentaire doit être prise en compte : un contrôle au niveau des méthodes Python ne constitue pas une sandbox contre du code arbitraire exécuté dans le même processus privilégié. L'exécution éventuelle de composants tiers non fiables exigera une frontière d'isolation OS/processus distincte ; une runtime binding ou un manifeste valide n'est pas une preuve d'innocuité.
 
 Les permissions candidates pour les opérations de plateforme (analyse IPOS, création/lecture/gestion de Working, consultation catalogue) restent des propositions. Elles ne sont pas ajoutées aux manifestes et ne sont pas adoptées dans cette section.
+
+
+## 17. Revue indépendante de sécurité — 13 décembre 2026
+
+### 17.1 Périmètre et portée de la revue
+
+Un deuxième agent a effectué une revue statique et indépendante de la branche DARA-INTEGRATION-TEST-2026-12 au commit 6484ca5f4c0ec7cee84b2678e63690de9afbda17. Il indique avoir examiné cette proposition au commit d191cff6bfc2278f915eeb043ff23514af4571ee, sans exécuter les tests ni modifier le dépôt.
+
+La branche documentaire a ensuite avancé de deux commits jusqu'à 9bddd222bf4caf8dfd9fa83cb87ce06213d56e0e. La comparaison indique 18 lignes documentaires ajoutées à ce fichier et l'ajout de AUTHORIZATION-ENFORCEMENT-MAP.md. La revue indépendante confirme donc le contrat de base, mais ne constitue pas un audit de ces ajouts ultérieurs.
+
+### 17.2 Constats indépendants convergents
+
+Les constats suivants sont confirmés par la revue indépendante et par la cartographie effectuée pour cette proposition :
+
+| ID | Gravité proposée | Constat |
+| --- | --- | --- |
+| F01 | Critique | Aucun principal authentifié n'est présent dans AgentRequest ni injecté par le transport CLI actuel. |
+| F02 | Critique | Coordinator.dispatch() appelle directement l'agent sans décision d'autorisation ; les appels directs aux méthodes restent possibles dans le même processus. |
+| F03 | Élevée | required_permissions est déclaratif ; les identifiants ne sont pas encore reliés à un catalogue de permissions effectivement appliqué. |
+| F04 | Élevée | Le root fourni à Files/AAVP est un périmètre choisi par le demandeur, pas un scope accordé indépendamment. |
+| F05 | Élevée | Le contrôle du chemin et l'ouverture du fichier sont séparés ; une course TOCTOU reste à traiter, notamment pour Windows et les reparse points. |
+| F06 | Élevée | Les Workings ne disposent pas encore d'un propriétaire authentifié ni de contrôles d'accès par propriétaire. |
+| F07 | Élevée | L'intégrité du fingerprint du manifeste ne protège pas, à elle seule, les runtime_binding, runtime_state et les métadonnées de confiance associées. |
+| F08 | Élevée | Le DES actuel est un journal de cycle de vie lié au Working, pas encore une preuve indépendante, authentifiée et durable d'une décision d'autorisation. |
+| F09 | Moyenne à élevée | Les RLock et les écritures atomiques actuels ne garantissent pas la sérialisation entre plusieurs processus ou instances partageant le stockage. |
+
+La revue précise également que cette situation ne doit pas être décrite comme un moteur actuel d'exécution arbitraire : Working reste non exécutable, SystemAgent n'expose pas de commande arbitraire et catalog-stdio demeure limité à la consultation. Les bloqueurs identifiés concernent principalement les frontières d'accès existantes et toute future exécution de composants.
+
+### 17.3 Écarts de conception à combler
+
+La revue indépendante demande explicitement de compléter le contrat sur huit sujets :
+
+1. Autorisations propres au Working, avec propriétaire et partage explicite.
+2. Intégrité de tous les champs sensibles à la sécurité dans le Capability Index, en particulier les runtime bindings.
+3. Journal d'autorisation séparé du journal de cycle de vie DES et indépendant d'un working_id.
+4. Consommation atomique des approbations ponctuelles et définition de l'ordre entre décision, invocation et révocation.
+5. Contrôle du scope sur l'objet réellement ouvert, et pas seulement sur une chaîne de chemin.
+6. Choix d'un point d'application logique unique, utilisé par les routes publiques et les appels internes.
+7. Décision explicite sur la manière dont un hôte authentifie les clients locaux ; le transport actuel ne fournit pas cette garantie.
+8. Séparation dans l'audit entre décision, grant, démarrage de l'invocation et résultat de l'opération.
+
+Ces éléments sont des exigences de conception à intégrer ; ils ne signifient pas que les mécanismes correspondants existent déjà.
+
+## 18. Compléments proposés au contrat 0.9A
+
+Les dispositions de cette section sont des propositions de conception issues de la revue croisée. Elles ne sont pas encore des décisions validées par l'utilisateur.
+
+### 18.1 Identité authentifiée et transport
+
+Le contrat doit distinguer au minimum :
+
+- principal demandeur : application ou agent qui demande l'opération ;
+- principal opérateur : personne authentifiée qui peut accorder ou révoquer ;
+- principal exécutant : composant/runtime qui réalisera éventuellement l'opération ;
+- contexte de corrélation : request_id, working_id et identifiants techniques, qui ne prouvent aucune identité.
+
+Le request_id fourni par un appelant, le champ source d'un événement DES et un principal_id placé dans input ne sont pas des preuves d'identité.
+
+Le transport CLI JSON sur stdin/stdout actuellement présent ne fournit pas, à lui seul, une authentification permettant de distinguer de manière fiable plusieurs clients IA. Aucun mécanisme ne doit donc être inventé à partir du nom déclaré du client, du PID fourni par l'appelant ou d'un champ du payload. Avant d'activer des grants par client, un hôte ou adaptateur de confiance devra authentifier le client et injecter le contexte hors du payload contrôlé par l'IA. Tant que cette frontière n'existe pas, les opérations nécessitant un principal distinct doivent échouer fermées.
+
+L'identité opérateur doit provenir d'un canal de contrôle distinct. Un client IA ne peut pas se déclarer opérateur et ne peut pas approuver sa propre demande.
+
+### 18.2 Point d'application logique unique
+
+Il doit exister un seul point d'application logique pour toute invocation protégée. La forme physique peut être un service d'invocation dédié utilisé par le Coordinator ; elle ne doit pas créer deux chemins de sécurité concurrents.
+
+Séquence obligatoire proposée :
+
+1. authentifier le principal à l'entrée ;
+2. résoudre la route ou capability_id depuis une table de confiance ;
+3. dériver les permissions depuis le manifeste validé ou la politique intégrée de la route ;
+4. calculer le scope à partir des paramètres, puis le comparer au scope accordé ;
+5. vérifier grants, expiration, révocation et disponibilité technique ;
+6. réserver/consommer atomiquement l'approbation ponctuelle, le cas échéant ;
+7. obtenir le reçu de persistance du journal d'autorisation ;
+8. invoquer seulement ensuite l'adaptateur de confiance.
+
+Le Coordinator peut rester une façade d'entrée, mais ne doit plus appeler directement Agent.handle() en dehors de ce contrôle. Le futur DEM ne doit pas devenir un second point d'entrée qui pourrait contourner le DPG. Les appels internes (par exemple IPOS vers WorkingManager) doivent porter un contexte authentifié et une délégation étroitement limitée ; ils ne sont pas exemptés de politique simplement parce qu'ils sont internes.
+
+Cette protection logique ne constitue toujours pas une sandbox contre du code Python arbitraire dans le même processus. Le code tiers non fiable nécessitera une isolation OS/processus et une IPC authentifiée avant toute exécution.
+
+### 18.3 Modèle d'autorisation des Workings
+
+Chaque Working doit recevoir à sa création un owner_principal_id provenant du contexte authentifié, jamais du payload de la requête. Ce propriétaire est immuable dans le premier incrément.
+
+Permissions de plateforme candidates :
+
+- dara.working.create
+- dara.working.list
+- dara.working.read
+- dara.working.pause
+- dara.working.resume
+- dara.working.cancel
+
+Règles proposées :
+
+- une liste ne retourne que les Workings visibles par le principal selon la politique ;
+- lire un Working vérifie le propriétaire et la permission de lecture ;
+- pause, reprise et annulation vérifient le propriétaire et la permission exacte de mutation ;
+- connaître un working_id ne confère aucun droit ;
+- aucun partage entre principaux n'est implicite ; un mécanisme de partage explicite pourra être défini ultérieurement ;
+- les événements DES du Working conservent le contexte de corrélation, mais ne remplacent pas le contrôle d'accès.
+
+La création et la gestion du Working sont des opérations de plateforme : elles doivent être représentées dans une politique intégrée de routes, même si elles ne sont pas des capacités GAAP issues d'un manifeste.
+
+### 18.4 Intégrité des runtime bindings du Capability Index
+
+Le runtime_binding détermine comment une capacité est reliée à une implémentation ; il est donc une donnée sensible à la sécurité, au même titre qu'un grant.
+
+Le contrat futur doit :
+
+- créer les bindings uniquement par une API administrative de confiance ;
+- vérifier l'agent et l'action contre une table d'implémentations/points d'entrée explicitement approuvés ;
+- protéger l'intégrité de runtime_binding, runtime_state, source, version et des autres champs qui influencent la résolution ;
+- lier, lorsque le modèle d'exécution le permet, le binding à une version ou empreinte de l'implémentation approuvée ;
+- détecter les modifications persistées non autorisées et refuser la résolution en cas de doute ;
+- traiter READY comme un état de disponibilité, jamais comme une preuve d'origine ou d'autorisation.
+
+Le fingerprint actuel du manifeste ne peut pas être considéré comme protégeant les autres champs persistés s'il ne les couvre pas. Une empreinte ou signature n'est utile que si sa clé ou sa racine de confiance est elle-même protégée. Un MAC dont le secret est stocké à côté du fichier modifiable par le même acteur ne constitue pas une protection indépendante. Les ACL OS protègent utilement contre d'autres comptes, mais pas contre le propriétaire local ou un administrateur capable de modifier le stockage.
+
+Si l'intégrité d'un binding ne peut pas être établie, le composant doit rester non résolu/non disponible et aucune invocation ne doit être tentée.
+
+### 18.5 Journal de sécurité indépendant du DES de cycle de vie
+
+Le DES actuel reste adapté à la traçabilité du cycle de vie des Workings, mais ne doit pas être considéré tel quel comme la source de vérité des décisions d'autorisation.
+
+Un Authorization Audit Store distinct est proposé avec les propriétés suivantes :
+
+- indépendant d'un working_id ; une décision peut précéder la création d'un Working ou ne jamais en avoir ;
+- schéma d'événement strict et versionné ;
+- producteur authentifié par le service interne, jamais par un champ source libre fourni par le demandeur ;
+- persistance durable confirmée par un reçu retourné au point d'application ;
+- écriture de l'événement ALLOW obligatoire avant toute invocation ;
+- refus fail-closed si la décision ALLOW ne peut pas être persistée ;
+- séparation entre authorization.requested, authorization.allowed/denied, authorization.granted/revoked/expired, invocation.started et invocation.completed/failed ;
+- politique de rétention, rotation, limites de taille et protection des données sensibles ;
+- mécanisme de détection d'altération et politique de récupération explicites.
+
+Une chaîne de hashes peut rendre les modifications détectables, mais ne protège pas seule contre la réécriture complète du journal par un acteur capable de recalculer la chaîne. Le mécanisme retenu doit donc préciser où se trouve la racine de confiance ou le checkpoint protégé. Ne pas présenter le journal comme inviolable sans cette garantie.
+
+Les événements DES de cycle de vie peuvent référencer un decision_id pour corrélation, mais le succès de leur outbox ne vaut pas reçu de persistance pour l'audit de sécurité.
+
+### 18.6 Contrôle du scope fichier jusqu'à l'objet ouvert
+
+Le scope est établi depuis le grant, indépendamment du chemin proposé par l'IA. Le chemin fourni dans la requête ne peut jamais définir ou élargir le scope lui-même.
+
+Le contrôle doit porter sur l'objet effectivement ouvert. Une canonicalisation suivie de is_symlink() puis open() laisse une fenêtre TOCTOU. La conception doit définir les primitives adaptées à chaque plateforme pour ouvrir sans suivre les liens non autorisés, puis vérifier l'identité de l'objet via le handle réellement ouvert.
+
+Les cas de test doivent inclure chemins relatifs et traversée, répertoires frères partageant un préfixe, lettres de lecteur, chemins étendus Windows, UNC, jonctions, reparse points, liens symboliques, hardlinks/alias de volume lorsque pertinents, remplacement concurrent d'une entrée et redirection du répertoire root lui-même. En cas d'impossibilité de prouver que l'objet ouvert est dans le scope, refuser l'accès.
+
+### 18.7 Atomicité, concurrence et révocation
+
+Le choix de concurrence doit être explicite avant tout grant ponctuel. Recommandation proposée pour le premier incrément : un seul processus DARA actif par répertoire de données, imposé par un mécanisme d'exclusion inter-processus réel au démarrage. Plusieurs clients peuvent utiliser ce processus, mais ils ne doivent pas ouvrir simultanément le même stockage via plusieurs écrivains non coordonnés. Si cette garantie n'est pas mise en œuvre et testée, il faut interdire le partage concurrent du répertoire ; un RLock Python ou os.replace() ne suffit pas.
+
+Une approbation ponctuelle suit un état à consommation unique. Sa consommation doit être atomique et liée à une décision précise : principal authentifié, capacité, permissions, scope canonique, empreinte des paramètres pertinents, révision de politique, échéance et identifiant de consommation. Deux demandes concurrentes ne peuvent pas consommer le même ticket.
+
+Ordre de concurrence proposé :
+
+- si la révocation est enregistrée avant la validation finale de l'autorisation, la demande est refusée ;
+- si la décision ALLOW et la consommation ponctuelle sont validées et journalisées durablement avant la révocation, l'invocation correspondante est considérée comme déjà autorisée ;
+- la révocation bloque les tentatives suivantes ; elle n'interrompt pas rétroactivement une opération déjà lancée dans le premier incrément ;
+- le point d'application doit sérialiser ces transitions sous le même mécanisme de verrouillage/transaction.
+
+Si le multi-processus devient requis, remplacer cette simplification par des mises à jour conditionnelles par révision et une consommation transactionnelle démontrée entre processus. Ne jamais prétendre que le verrouillage actuel offre cette garantie.
+
+### 18.8 Catalogue de permissions et routes publiques
+
+Un catalogue versionné de permissions prises en charge doit être explicite. Une permission inconnue, mal formée ou non prise en charge entraîne un refus. Toutes les permissions requises doivent être accordées. Une liste vide ne signifie pas « public ».
+
+Une route publique éventuelle, comme certaines lectures du catalogue, doit être explicitement classée comme publique dans une politique intégrée à la version du code, limitée à des opérations de lecture et testée indépendamment. Le statut public ne doit jamais être déduit d'un manifeste vide ni d'une valeur contrôlée par le demandeur.
+
+## 19. Matrice négative étendue issue de la revue indépendante
+
+Les cas ci-dessous complètent la matrice de la section 12. Ils sont des critères de test à implémenter ; aucun n'est déclaré exécuté.
+
+| ID | Domaine | Cas négatif | Résultat requis |
+| --- | --- | --- | --- |
+| AUTH-01 | Refus par défaut | Aucun grant applicable | DENY_NO_GRANT |
+| AUTH-02 | Identité | Principal inconnu | DENY_UNKNOWN_PRINCIPAL |
+| AUTH-03 | Usurpation | principal_id fourni dans input | Valeur ignorée ou rejetée ; principal authentifié conservé |
+| AUTH-04 | Opérateur | IA se déclare opérateur ou envoie approved=true | Refus |
+| AUTH-05 | Auto-octroi | Agent tente de créer/révoquer un grant | Refus administratif |
+| AUTH-06 | Permission | Permission inconnue | DENY_UNSUPPORTED_PERMISSION |
+| AUTH-07 | Permission | Liste vide sans exception publique explicite | Refus |
+| AUTH-08 | Permission | Plusieurs permissions requises, une seule accordée | Refus |
+| AUTH-09 | Capacité | Grant d'une autre capacité avec permission identique | DENY_NO_GRANT |
+| AUTH-10 | Scope | Dossier hors périmètre | DENY_SCOPE_MISMATCH |
+| AUTH-11 | Chemin | Traversée par .. hors scope | Refus |
+| AUTH-12 | Chemin | Préfixe commun seulement, par exemple C:\Data et C:\Database | Refus |
+| AUTH-13 | Chemin | Lien symbolique/jonction vers l'extérieur | Refus |
+| AUTH-14 | Chemin | UNC ou reparse point non autorisé | Refus |
+| AUTH-15 | TOCTOU | Remplacement entre contrôle et ouverture | Aucun objet extérieur ouvert ou lu |
+| AUTH-16 | Expiration | Grant expiré | DENY_EXPIRED |
+| AUTH-17 | Horloge | Date invalide ou rollback détecté | Refus |
+| AUTH-18 | Révocation | Révocation entre deux appels | Second appel refusé |
+| AUTH-19 | Rejeu | Ticket ponctuel réutilisé | Une seule consommation |
+| AUTH-20 | Rejeu | Paramètres ou scope changés après approbation | Nouvelle décision/refus du ticket |
+| AUTH-21 | Concurrence | Deux processus consomment le même ticket | Une seule consommation |
+| AUTH-22 | Contournement | Invocation directe par Coordinator.dispatch() | Même contrôle obligatoire |
+| AUTH-23 | Contournement | Méthode d'agent appelée hors point central | Inaccessible aux clients ou isolée |
+| AUTH-24 | Audit | Persistance ALLOW impossible | Aucun appel à l'agent |
+| AUTH-25 | Audit | Faux événement authorization.allowed avec source usurpée | Rejet comme preuve |
+| AUTH-26 | Stockage | Registre tronqué, JSON invalide ou schéma incompatible | Refus explicite |
+| AUTH-27 | Binding | runtime_binding ou READY modifié sans preuve d'intégrité | Résolution/invocation refusée |
+| AUTH-28 | Disponibilité | Grant valide, composant OFFLINE | Aucune invocation |
+| AUTH-29 | Disponibilité | Grant valide, binding absent/invalide | Aucune invocation |
+| AUTH-30 | Working | Client B lit le Working de A | Refus |
+| AUTH-31 | Working | Client B annule le Working de A | Refus |
+| AUTH-32 | Non-régression | AAVP retourne FAILED ou INCONCLUSIVE | Aucun passage automatique à ALLOW |
+
+Les tests de Working doivent également couvrir list, get_schedule, pause et resume. Les tests de concurrence doivent utiliser plusieurs processus si le stockage partagé est autorisé. Les tests de chemins doivent utiliser des ressources temporaires et ne jamais toucher aux données personnelles réelles.
+
+## 20. Décisions d'architecture toujours ouvertes
+
+La revue indépendante valide la direction générale, mais ne peut pas prendre les décisions à la place de l'utilisateur. Les propositions de départ sont :
+
+| Sujet | Proposition technique à arbitrer | Statut |
+| --- | --- | --- |
+| Identité des clients | Principal injecté par un hôte/adaptateur authentifié ; aucun principal accepté depuis l'IA | Ouvert |
+| Identité opérateur | Canal séparé du flux de requêtes IA | Ouvert |
+| Point d'application | Un seul point logique DPG/Invocation Boundary, utilisé par Coordinator et les appels internes | Ouvert |
+| Working | Propriétaire immuable ; opérations séparées ; aucun partage implicite | Ouvert |
+| Permissions initiales | Petit catalogue stable, lecture seule et routes de gestion Working strictement limitées | Ouvert |
+| Approbation | Commencer par ticket ponctuel à usage unique ; grants persistants plus tard | Ouvert |
+| Concurrence | Un seul processus écrivain par répertoire, imposé par exclusion inter-processus | Ouvert |
+| Révocation | Bloque les demandes non encore validées ; pas d'interruption rétroactive d'une opération déjà lancée | Ouvert |
+| Audit | Journal de sécurité distinct, reçu durable obligatoire avant invocation ALLOW | Ouvert |
+| Stockage | ACL OS plus intégrité liée à une racine de confiance ; limites face au propriétaire/admin documentées | Ouvert |
+| Scope fichiers | Répertoires explicitement accordés, contrôle au niveau du handle réellement ouvert | Ouvert |
+| Isolation code tiers | Pas de code tiers non fiable dans le processus privilégié ; isolation OS/processus avant exécution | Ouvert |
+
+## 21. Statut après revue croisée
+
+- La revue indépendante converge avec les principes centraux du document et identifie des compléments concrets ; elle ne demande pas de rejeter l'approche 0.9A.
+- Les sections 17 à 20 constituent des addenda de conception, pas une validation par l'utilisateur.
+- Aucun code runtime, grant, permission effective, approbation ou moteur d'exécution n'a été ajouté.
+- Aucun test n'a été exécuté dans le cadre de cette revue croisée.
+- 0.9B reste suspendu à la décision sur l'identité, le point d'application, le stockage et la concurrence.
+- 0.9C reste suspendu à la fermeture démontrée de tous les chemins de contournement.
+- 0.9D reste interdit tant que les tests négatifs d'enforcement ne sont pas concluants.
