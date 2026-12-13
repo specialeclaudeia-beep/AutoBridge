@@ -321,7 +321,7 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-58 à AUTH-60 | OperatorContext, ApprovalRecord, InvocationTicket | Aucun grant sans approbation opérateur authentifiée ; preuve liée à la demande exacte, non rejouable et expirante |
 | AUTH-61 à AUTH-67 | Autorité transactionnelle, AuditReceipt, verrou, sauvegarde | Sérialisation inter-processus, crash, durabilité, refus sur erreur et restauration anti-rollback sur OS réels |
 | AUTH-68 | Bootstrap Working, outbox DES, récupération au démarrage | Effets persistants de reprise avant lecture/authentification de la requête ; aucune relance de tâche |
-| AUTH-69 à AUTH-74 | Concurrence multiprocessus, atomicité ALLOW, BindingSnapshot, claim, paramètres immuables et stabilité fichiers | Une seule transaction/target/dispatch/representation ; refus si les garanties ne peuvent être prouvées |
+| AUTH-69 à AUTH-74 | Concurrence multiprocessus, atomicité ALLOW, BindingSnapshot, claim, paramètres immuables et stabilité fichiers | Une seule transaction, une seule cible, un seul dispatch et une seule représentation des paramètres ; refus si les garanties ne peuvent être prouvées |
 | AUTH-75 à AUTH-80 | Réservation, consommation de ticket, relecture sous writer lock, révocation, claim et atomicité | Aucun ticket réutilisé ; une seule transition gagnante ; ordre défini par les commits |
 | AUTH-81 à AUTH-86 | Crash après commit/claim, erreurs SQLite et configuration des connexions | Aucun redispatch ; fail closed ; paramètres de stockage vérifiés |
 | AUTH-87 à AUTH-91 | Binding, politique, administration et projection DES | La cible et la politique exactes sont revalidées ; les projections n'autorisent jamais |
