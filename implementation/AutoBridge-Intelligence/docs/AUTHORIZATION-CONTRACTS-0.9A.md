@@ -327,6 +327,7 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-87 à AUTH-91 | Binding, politique, administration et projection DES | La cible et la politique exactes sont revalidées ; les projections n'autorisent jamais |
 | AUTH-92 à AUTH-96 | Working, sauvegarde WAL, migrations et portabilité | Résultat ambigu non rejoué ; sauvegarde cohérente ; migration sérialisée ; plateforme testée |
 | AUTH-97 à AUTH-100 | Durabilité crash système, récupération multiprocessus, PID et effets externes | Aucun faux succès durable ni déduplication revendiquée sans preuve distante |
+| AUTH-101 à AUTH-111 | Import strict, lecture Working sans effet, délégation IPOS, AAVP/manifestes TOCTOU, événements DES, concurrence et bootstrap | Pas de mutation non autorisée, cible cohérente, preuve par handle et stockage correctement sérialisé |
 
 Les tests d'intégration critiques doivent avoir un adaptateur espion qui incrémente un compteur seulement lorsqu'une invocation est réellement remise. Tout cas DENY doit se terminer avec compteur égal à zéro.
 
@@ -353,7 +354,7 @@ La conception est prête à être soumise à une décision 0.9B uniquement quand
 - D3–D14 sont décidées ou reportées avec leurs conséquences exactes ;
 - une technologie de stockage transactionnel est choisie et ses garanties Windows/Linux sont démontrables ;
 - les surfaces CLI, admin, catalogue et appels internes sont toutes affectées à une politique explicite ;
-- les tests AUTH-01 à AUTH-100 sont associés à des tests exécutables réels, comprenant des tests natifs, des injections de panne, des scénarios opérateur et des cas de concurrence inter-processus ;
+- les tests AUTH-01 à AUTH-111 sont associés à des tests exécutables réels, comprenant des tests natifs, des injections de panne, des scénarios opérateur et des cas de concurrence inter-processus ;
 - la revue indépendante n'identifie plus de contradiction bloquante.
 
 **Statut actuel : 0.9B BLOQUÉ.** Ce document ne constitue pas une autorisation d'implémenter des grants, un DPG ou un moteur d'exécution.
@@ -509,3 +510,20 @@ Le document [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTI
 Les identifiants AUTH-75 à AUTH-100 sont réservés aux tests de ce protocole. Ils sont proposés, non exécutés. Le document autonome ne remplace pas les contrats d'objets de ce fichier ; il précise comment ils doivent coopérer dans une autorité transactionnelle.
 
 Aucune implémentation, technologie de stockage ou décision D3–D14 n'est adoptée par ce renvoi. 0.9B reste bloqué.
+
+ 
+## 16. Raccordement des contrats aux chemins réels — audit G1
+
+Le rapport G1 est intégré dans la section 24 de [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md). Il révèle des écarts de mise en œuvre qui doivent être traités avant 0.9B :
+- la route agent/action choisie par le payload est indépendante du `runtime_binding` stocké dans CapabilityIndex ;
+- les routes de lecture Working peuvent livrer l'outbox et écrire le fichier Working ; `get_schedule` peut recalculer et persister le planning ;
+- IPOS reçoit un objet WorkingManager complet, sans délégation vérifiée à la frontière de création ;
+- AAVP contrôle les chemins séparément du handle ouvert et son contrôle `unchanged_during_read` ne prouve pas la stabilité annoncée ;
+- les manifestes externes ne partagent pas le parseur JSON strict du catalogue, et leur contrôle de taille est séparé de l'ouverture ;
+- les stockages Capability Index, Working et DES ne disposent pas encore d'une sérialisation inter-processus commune.
+
+### 16.1 Tests canoniques supplémentaires
+
+Les identifiants AUTH-75 à AUTH-100 sont déjà utilisés par le protocole transactionnel. Les cas G1 AUTH-75 à AUTH-84 ont été renumérotés AUTH-101 à AUTH-110, et le cas junction Windows AUTH-111. La correspondance exacte est conservée dans la section 24.10 du protocole.
+
+Les nouveaux tests sont proposés, non exécutés. Le critère de refus reste un résultat DENY **et** zéro remise réelle à l'adaptateur. Pour les lectures Working, les tests doivent comparer les fichiers JSON, révisions et journaux DES avant/après. Pour les tests de concurrence, utiliser de vrais processus distincts.
