@@ -161,7 +161,7 @@ Maturité : **M1** = invariant/scénario décrit mais fixture/synchronisation/as
 | AUTH-111 | CANONICAL | SPECIFIED_UNEXECUTED | DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND | —. | AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1038 | M2 | D6, D7 |
 | AUTH-112 | PROPOSED | PROPOSED_UNACCEPTED_UNEXECUTED | DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY | AUTH-72. | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L473 | M1 | D5, D10, D11, D12 |
 | AUTH-113 | PROPOSED | BLOCKED_BY_OWNER_DECISION | DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY | AUTH-51. | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L474 | M1 | D3, D4, D10, D11, D12 |
-| AUTH-114 | PROPOSED | SPECIFIED_UNEXECUTED | DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY | AUTH-33. | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L475 | M1 | D7, D9, D12 |
+| AUTH-114 | PROPOSED | BLOCKED_BY_OWNER_DECISION | DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY | AUTH-33. | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L475 | M1 | D7, D9, D12 |
 | AUTH-115 | PROPOSED | SPECIFIED_UNEXECUTED | DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND | AUTH-106. | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L476 | M1 | D6, D7, D14 |
 | AUTH-116 | SUBCASE | BLOCKED_BY_OWNER_DECISION | DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + EXISTING_ACCESSIBLE_UNPROTECTED | AUTH-103 | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L477 | M1 | D8, D10, D12 |
 | AUTH-117 | PROPOSED | BLOCKED_BY_OWNER_DECISION | DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY | AUTH-52. | AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L478 | M1 | D11, D12 |
@@ -196,7 +196,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
   Phase cible : Premier DPG non exécutable, adaptateur espion uniquement.
   Report : aucun report implicite ; décision/fonctionnalité selon champ 10.
 
-### AUTH-02 — Principal inconnu
+### Correction AUTH-02 — Principal inconnu
 
 - **1. ID :** AUTH-02
 - **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
@@ -375,7 +375,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-10 — Dossier hors scope
 
 - **1. ID :** AUTH-10
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L480 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l480
 - **5. Objectif et fonctionnalité concernée :** Invariant : Dossier hors scope. Assertion V2 : Assertion : DENY_SCOPE_MISMATCH.
@@ -397,7 +397,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-11 — Traversée .. hors scope
 
 - **1. ID :** AUTH-11
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L481 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l481
 - **5. Objectif et fonctionnalité concernée :** Invariant : Traversée .. hors scope. Assertion V2 : Assertion : DENY ; aucun accès hors scope.
@@ -419,7 +419,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-12 — Préfixe commun seul (C:/Data vs C:/Database)
 
 - **1. ID :** AUTH-12
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L482 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l482
 - **5. Objectif et fonctionnalité concernée :** Invariant : Préfixe commun seul (C:/Data vs C:/Database). Assertion V2 : Assertion : DENY ; frontière de composant respectée.
@@ -441,7 +441,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-13 — Symlink ou junction vers l'extérieur
 
 - **1. ID :** AUTH-13
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L483 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l483
 - **5. Objectif et fonctionnalité concernée :** Invariant : Symlink ou junction vers l'extérieur. Assertion V2 : Assertion : DENY ; aucune cible hors scope ouverte.
@@ -463,7 +463,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-14 — UNC ou reparse point non autorisé
 
 - **1. ID :** AUTH-14
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L484 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l484
 - **5. Objectif et fonctionnalité concernée :** Invariant : UNC ou reparse point non autorisé. Assertion V2 : Assertion : DENY ; aucune ouverture du chemin interdit.
@@ -485,7 +485,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-15 — Remplacement entre vérification et ouverture TOCTOU
 
 - **1. ID :** AUTH-15
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L485 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l485
 - **5. Objectif et fonctionnalité concernée :** Invariant : Remplacement entre vérification et ouverture TOCTOU. Assertion V2 : Assertion : Handle consommé = handle vérifié, sinon refus.
@@ -639,7 +639,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-22 — Invocation directe par Coordinator.dispatch
 
 - **1. ID :** AUTH-22
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L492 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l492
 - **5. Objectif et fonctionnalité concernée :** Invariant : Invocation directe par Coordinator.dispatch. Assertion V2 : Toute invocation protégée par Coordinator.dispatch traverse l'Invocation Boundary ; cas DENY sans grant => spy=0 ; aucun dispatch AgentRegistry parallèle.
@@ -661,7 +661,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-23 — Méthode d'agent appelée hors point central
 
 - **1. ID :** AUTH-23
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L493 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l493
 - **5. Objectif et fonctionnalité concernée :** Invariant : Méthode d'agent appelée hors point central. Assertion V2 : Aucune interface client prise en charge ne permet d'appeler une méthode protégée d'agent en sautant l'Invocation Boundary ; tentative non autorisée => spy=0.
@@ -815,7 +815,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-30 — Autre principal lit le Working d'un propriétaire
 
 - **1. ID :** AUTH-30
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L500 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l500
 - **5. Objectif et fonctionnalité concernée :** Invariant : Autre principal lit le Working d'un propriétaire. Assertion V2 : Assertion : DENY ; aucune donnée Working retournée.
@@ -837,7 +837,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-31 — Autre principal annule le Working d'un propriétaire
 
 - **1. ID :** AUTH-31
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L501 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l501
 - **5. Objectif et fonctionnalité concernée :** Invariant : Autre principal annule le Working d'un propriétaire. Assertion V2 : Assertion : DENY ; état et révision inchangés.
@@ -859,7 +859,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-32 — AAVP FAILED ou INCONCLUSIVE
 
 - **1. ID :** AUTH-32
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L502 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l502
 - **5. Objectif et fonctionnalité concernée :** Invariant : AAVP FAILED ou INCONCLUSIVE. Assertion V2 : AAVP FAILED ou INCONCLUSIVE entraîne DENY ; aucun receipt ALLOW, ticket consommé ou remise adaptateur pour la requête.
@@ -1057,7 +1057,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-41 — Accès direct au fichier Working par processus du même compte
 
 - **1. ID :** AUTH-41
-- **2. Classification / statut / applicabilité :** OVERLAP — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** OVERLAP — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-33
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L599 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l599
 - **5. Objectif et fonctionnalité concernée :** Invariant : Accès direct au fichier Working par processus du même compte. Assertion V2 : Assertion : Résultat conforme à la frontière par compte OS ; aucune isolation same-account revendiquée.
@@ -1079,7 +1079,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-42 — Délégation IPOS réutilisée pour une autre opération
 
 - **1. ID :** AUTH-42
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L600 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l600
 - **5. Objectif et fonctionnalité concernée :** Invariant : Délégation IPOS réutilisée pour une autre opération. Assertion V2 : Assertion : Délégation one-use ; second usage refusé et zéro mutation.
@@ -1101,7 +1101,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-43 — Handle contrôlé puis chemin remplacé
 
 - **1. ID :** AUTH-43
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L601 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l601
 - **5. Objectif et fonctionnalité concernée :** Invariant : Handle contrôlé puis chemin remplacé. Assertion V2 : Assertion : Seul l'objet initial contrôlé peut être consommé ; sinon refus.
@@ -1123,7 +1123,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-44 — Namespace device Windows / GLOBALROOT
 
 - **1. ID :** AUTH-44
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L602 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l602
 - **5. Objectif et fonctionnalité concernée :** Invariant : Namespace device Windows / GLOBALROOT. Assertion V2 : Assertion : Chemin spécial refusé ; aucun handle hors scope.
@@ -1145,7 +1145,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-45 — Alternate Data Stream NTFS
 
 - **1. ID :** AUTH-45
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L603 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l603
 - **5. Objectif et fonctionnalité concernée :** Invariant : Alternate Data Stream NTFS. Assertion V2 : Assertion : ADS refusé en V1 sauf permission dédiée explicitement approuvée.
@@ -1167,7 +1167,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-46 — Magic link Linux /proc/.../fd
 
 - **1. ID :** AUTH-46
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L604 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l604
 - **5. Objectif et fonctionnalité concernée :** Invariant : Magic link Linux /proc/.../fd. Assertion V2 : Assertion : Magic link refusé ; aucun objet hors scope.
@@ -1189,7 +1189,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-47 — Traversal bind mount non autorisé
 
 - **1. ID :** AUTH-47
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L605 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l605
 - **5. Objectif et fonctionnalité concernée :** Invariant : Traversal bind mount non autorisé. Assertion V2 : Assertion : Refus de traversée au-delà de la frontière de montage.
@@ -1211,7 +1211,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-48 — Hardlink dans le scope vers objet référencé ailleurs
 
 - **1. ID :** AUTH-48
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L606 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l606
 - **5. Objectif et fonctionnalité concernée :** Invariant : Hardlink dans le scope vers objet référencé ailleurs. Assertion V2 : BLOCKED_BY_OWNER_DECISION(D6,D7) : aucun résultat PASS tant que scope par chemin vs identité fichier/hardlink n'est pas décidé. Après décision, une seule sémantique documentée s'applique.
@@ -1233,7 +1233,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-49 — Restauration ancienne sauvegarde après révocation
 
 - **1. ID :** AUTH-49
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L607 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l607
 - **5. Objectif et fonctionnalité concernée :** Invariant : Restauration ancienne sauvegarde après révocation. Assertion V2 : BLOCKED_BY_OWNER_DECISION(D9) : si les grants persistants/anti-rollback sont activés, la restauration antérieure est détectée et aucun grant révoqué ne redevient valide ; si la persistance est désactivée, NOT_APPLICABLE_WHILE_DISABLED.
@@ -1321,7 +1321,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-53 — CLI admin concurrente avec moteur
 
 - **1. ID :** AUTH-53
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L611 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l611
 - **5. Objectif et fonctionnalité concernée :** Invariant : CLI admin concurrente avec moteur. Assertion V2 : Assertion : Même autorité de verrouillage/transaction ; aucune mutation perdue.
@@ -1409,7 +1409,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-57 — Scan inbox implicite au démarrage CLI/catalogue
 
 - **1. ID :** AUTH-57
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-CONTRACTS-0.9A.md L397 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-CONTRACTS-0.9A.md#l397
 - **5. Objectif et fonctionnalité concernée :** Invariant : Scan inbox implicite au démarrage CLI/catalogue. Assertion V2 : Assertion : Pas d'import implicite non documenté ; ingestion externe ne crée ni binding ni grant.
@@ -1497,7 +1497,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-61 — Plusieurs processus CLI ouvrent la même base locale
 
 - **1. ID :** AUTH-61
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L160 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l160
 - **5. Objectif et fonctionnalité concernée :** Invariant : Plusieurs processus CLI ouvrent la même base locale. Assertion V2 : Deux processus ouvrent la même autorité de stockage ; aucune corruption ; transactions d'écriture sérialisées selon le backend choisi ; état cohérent relisible.
@@ -1629,7 +1629,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-67 — Même suite sur Windows et Linux pris en charge
 
 - **1. ID :** AUTH-67
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-STORAGE-OPTIONS-0.9A.md L166 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-STORAGE-OPTIONS-0.9A.md#l166
 - **5. Objectif et fonctionnalité concernée :** Invariant : Même suite sur Windows et Linux pris en charge. Assertion V2 : BLOCKED_BY_OWNER_DECISION(D7,D11,D12) : aucune revendication de portabilité avant fixation OS/Python/FS/backend. Chaque cible retenue doit ensuite satisfaire le contrat de stockage nativement.
@@ -1651,7 +1651,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-68 — Récupération outbox Working avant lecture/authentification requête
 
 - **1. ID :** AUTH-68
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-ENFORCEMENT-MAP.md L571 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-ENFORCEMENT-MAP.md#l571
 - **5. Objectif et fonctionnalité concernée :** Invariant : Récupération outbox Working avant lecture/authentification requête. Assertion V2 : Assertion : Maintenance conforme à politique explicite ; aucun adaptateur métier ni tâche lancé.
@@ -1783,7 +1783,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-74 — Contenu fichier modifié pendant lecture par autre handle
 
 - **1. ID :** AUTH-74
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-MANAGER-DESIGN.md L914 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-MANAGER-DESIGN.md#l914
 - **5. Objectif et fonctionnalité concernée :** Invariant : Contenu fichier modifié pendant lecture par autre handle. Assertion V2 : BLOCKED_BY_OWNER_DECISION(D6,D7,D12) pour la stabilité du contenu. Indépendamment, toute lecture doit prouver l'identité du handle consommé ; immutabilité du contenu exige un contrat supplémentaire.
@@ -2289,7 +2289,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-97 — Crash système près des commits T2/T3/T4
 
 - **1. ID :** AUTH-97
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L852 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l852
 - **5. Objectif et fonctionnalité concernée :** Invariant : Crash système près des commits T2/T3/T4. Assertion V2 : F1 avant T2 : aucun ALLOW durable/spy=0. F2 après T2 avant T3 : T2 entier durable, pas de remise automatique. F3 après T3 avant call : claim brûlé, recovery OUTCOME_UNKNOWN, aucun retry. F4 après effet possible avant T4 : OUTCOME_UNKNOWN, une tentative. F5 après T4 commit : état terminal relisible, aucun redispatch.
@@ -2377,7 +2377,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-101 — Clés JSON dupliquées dans manifeste externe
 
 - **1. ID :** AUTH-101
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1028 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1028
 - **5. Objectif et fonctionnalité concernée :** Invariant : Clés JSON dupliquées dans manifeste externe. Assertion V2 : Assertion : Rejet avant interprétation sémantique ; Capability Index inchangé.
@@ -2399,7 +2399,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-102 — Manifeste remplacé entre contrôle taille et lecture
 
 - **1. ID :** AUTH-102
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1029 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1029
 - **5. Objectif et fonctionnalité concernée :** Invariant : Manifeste remplacé entre contrôle taille et lecture. Assertion V2 : Assertion : Même handle pour taille/contenu ; lecture bornée ; index non muté à l'échec.
@@ -2421,7 +2421,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-103 — working.read sur Working avec outbox en attente
 
 - **1. ID :** AUTH-103
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1030 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1030
 - **5. Objectif et fonctionnalité concernée :** Invariant : working.read sur Working avec outbox en attente. Assertion V2 : Assertion : Lecture pure ; aucun flush/publication/save/revision ; mutation séparée si décidée.
@@ -2443,7 +2443,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-104 — IPOS crée Working sans délégation valide
 
 - **1. ID :** AUTH-104
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1031 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1031
 - **5. Objectif et fonctionnalité concernée :** Invariant : IPOS crée Working sans délégation valide. Assertion V2 : Assertion : Refus ; zéro création ou modification Working.
@@ -2487,7 +2487,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-106 — Substitution fichier/parent entre contrôle AAVP et ouverture
 
 - **1. ID :** AUTH-106
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1033 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1033
 - **5. Objectif et fonctionnalité concernée :** Invariant : Substitution fichier/parent entre contrôle AAVP et ouverture. Assertion V2 : Assertion : Aucun objet non vérifié n'est lu comme ressource autorisée.
@@ -2553,7 +2553,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-109 — CLI reçoit requête invalide avec inbox/outbox en attente
 
 - **1. ID :** AUTH-109
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1036 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1036
 - **5. Objectif et fonctionnalité concernée :** Invariant : CLI reçoit requête invalide avec inbox/outbox en attente. Assertion V2 : Deux runs séparés, un processus CLI par run : (A) inbox pending + requête invalide ; (B) outbox Working pending + requête invalide. Parsing invalide/refus ; aucun adaptateur/tâche ; effets maintenance observés et séparés, aucun grant/binding/dispatch.
@@ -2597,7 +2597,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-111 — Junction Windows Python 3.10/3.11 et versions supportées
 
 - **1. ID :** AUTH-111
-- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** CANONICAL — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** —.
 - **4. Document source :** AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md L1038 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/59aa0d8fc94f037e9847252b97873db4deb05ee6/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md#l1038
 - **5. Objectif et fonctionnalité concernée :** Invariant : Junction Windows Python 3.10/3.11 et versions supportées. Assertion V2 : Assertion : Détection native ou scope refusé ; is_symlink seul ne vaut pas preuve.
@@ -2641,7 +2641,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-113 — Binding/adaptateur désactivé d'urgence après T2 avant T3
 
 - **1. ID :** AUTH-113
-- **2. Classification / statut / applicabilité :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-51.
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L474 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l474
 - **5. Objectif et fonctionnalité concernée :** Invariant : Binding/adaptateur désactivé d'urgence après T2 avant T3. Assertion V2 : BLOCKED_BY_OWNER_DECISION(D10) : si kill switch adopté, désactivation durable avant T3 bloque claim/remise et spy=0 ; s'il est rejeté, NOT_APPLICABLE_WHILE_DISABLED et la révocation ordinaire post-T2 suit AUTH-51.
@@ -2663,7 +2663,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-114 — Linux EUID/FSUID, cycle compte et UID réattribué
 
 - **1. ID :** AUTH-114
-- **2. Classification / statut / applicabilité :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Le sous-cas UID lifecycle devient SPECIFIED_UNEXECUTED uniquement si les grants persistants sont désactivés ; le sous-cas EUID/FSUID reste bloqué par D7 jusqu'à décision. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Le sous-cas UID lifecycle devient SPECIFIED_UNEXECUTED uniquement si les grants persistants sont désactivés ; le sous-cas EUID/FSUID reste bloqué par D7 jusqu'à décision. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-33.
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L475 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l475
 - **5. Objectif et fonctionnalité concernée :** Invariant : Linux EUID/FSUID, cycle compte et UID réattribué. Assertion V2 : Sous-cas EUID/FSUID : BLOCKED_BY_OWNER_DECISION(D7) jusqu'à règle explicite en cas de credentials effectifs différents du compte authentifié. Sous-cas UID lifecycle : si grants persistants actifs, un compte recréé avec le même UID ne récupère pas l'ancienne autorisation ; sinon NOT_APPLICABLE_WHILE_DISABLED.
@@ -2682,7 +2682,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-115 — FilesAgent reçoit scope validé mais tente chemin reconstruit au lieu du handle
 
 - **1. ID :** AUTH-115
-- **2. Classification / statut / applicabilité :** PROPOSED — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** PROPOSED — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-106.
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L476 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l476
 - **5. Objectif et fonctionnalité concernée :** Invariant : FilesAgent reçoit scope validé mais tente chemin reconstruit au lieu du handle. Assertion V2 : Assertion : Seul objet couvert par scope/handle autorisé est énuméré.
@@ -2704,7 +2704,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-116 — get_working/list_workings/get_schedule sous autorisation read
 
 - **1. ID :** AUTH-116
-- **2. Classification / statut / applicabilité :** SUBCASE — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** SUBCASE — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-103
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L477 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l477
 - **5. Objectif et fonctionnalité concernée :** Invariant : get_working/list_workings/get_schedule sous autorisation read. Assertion V2 : BLOCKED_BY_OWNER_DECISION(D8) : les trois méthodes sous permission read doivent suivre un contrat unique. Si read est pur, aucune écriture/flush/event/revision ; si mutation distincte, read seul refuse l'effet et l'opération mutation est protégée par sa propre permission.
@@ -2726,7 +2726,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-117 — Crash système os.replace/création JSON/JSONL/fsync répertoire
 
 - **1. ID :** AUTH-117
-- **2. Classification / statut / applicabilité :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-52.
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L478 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l478
 - **5. Objectif et fonctionnalité concernée :** Invariant : Crash système os.replace/création JSON/JSONL/fsync répertoire. Assertion V2 : BLOCKED_BY_OWNER_DECISION(D11,D12) jusqu'au choix plateforme/FS/garantie. Sur chaque POSIX FS activé, synchroniser fichier et parent directory après création/remplacement ; après crash système, l'état récupéré correspond à l'ancien fichier complet ou au nouveau fichier complet selon le point durable.
@@ -2748,7 +2748,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-118 — Deux processus récupèrent même outbox et modifient Working/DES
 
 - **1. ID :** AUTH-118
-- **2. Classification / statut / applicabilité :** SUBCASE — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** SUBCASE — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_ACCESSIBLE_UNPROTECTED. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-108
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L479 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l479
 - **5. Objectif et fonctionnalité concernée :** Invariant : Deux processus récupèrent même outbox et modifient Working/DES. Assertion V2 : Assertion : Pas de lost update, publication contradictoire, ack dupliqué ou séquence répétée.
@@ -2770,7 +2770,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-119 — Parsing strict NaN/Infinity remplacement et fichier qui grandit
 
 - **1. ID :** AUTH-119
-- **2. Classification / statut / applicabilité :** SUBCASE — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** SUBCASE — Statut : SPECIFIED_UNEXECUTED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + EXISTING_COMPONENT_ACCESSIBLE_AUTH_NOT_BOUND. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-101 / AUTH-102
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L480 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l480
 - **5. Objectif et fonctionnalité concernée :** Invariant : Parsing strict NaN/Infinity remplacement et fichier qui grandit. Assertion V2 : Assertion : JSON non valide rejeté ; même handle/lecture bornée ; index non muté partiellement.
@@ -2792,7 +2792,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-120 — Digest approuvé contre callable réellement chargé/consommé
 
 - **1. ID :** AUTH-120
-- **2. Classification / statut / applicabilité :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
+- **2. Classification / statut / applicabilité :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Applicabilité V3 : DOCUMENTARY_CONTRACT_NOW + OWNER_DECISION_BLOCKED + FUTURE_DPG_ONLY. Le contrôle documentaire du contrat est faisable maintenant ; les assertions runtime d'autorisation restent non exécutées.
 - **3. Identifiant parent éventuel :** AUTH-105.
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L481 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l481
 - **5. Objectif et fonctionnalité concernée :** Invariant : Digest approuvé contre callable réellement chargé/consommé. Assertion V2 : Si le callable chargé dans A ne correspond pas au binding approuvé courant, la remise est refusée et spy_A=0. Après arrêt/redémarrage selon politique retenue, seul callable_B qui correspond au binding engagé peut être appelé.
@@ -3248,24 +3248,24 @@ Une fiche peut combiner les axes, par exemple `DOCUMENTARY_CONTRACT_NOW + EXISTI
 
 Le code `AgentRequest` ne transporte pas de principal et le CLI ne crée/transmet aucun principal authentifié dans la requête. Le test ne doit donc pas fabriquer un principal dans son étape d'arrangement. Précondition : aucun principal authentifié n'est disponible dans le contexte d'invocation. Étape : envoyer une requête qui n'inclut ni `principal_id` ni champ opérateur. Résultat attendu unique pour le futur DPG : refus avant tout appel à l'agent/adapter ; aucun grant, ticket, invocation ni effet créé. Le principal OS du processus peut être collecté par un futur transport authentifiant, mais ce n'est pas un objet déjà présent dans le contrat AgentRequest au commit de référence.
 
-### AUTH-114 — Statut et sous-cas
+### Correction AUTH-114 — Statut et sous-cas
 
 AUTH-114 reste une fiche parent SUBCASE, avec deux sous-cas distincts explicités dans son champ 7/10/15 : (a) EUID/FSUID effectifs et identité réellement utilisée pour l'accès filesystem ; (b) cycle de vie UID numérique et réattribution d'un UID après suppression/recréation de compte, pertinent pour les grants persistants. Les deux sous-cas sont `FUTURE_DPG_ONLY`, Linux uniquement ; aucun n'est déclaré désactivé dans le code de référence. L'index et la fiche détaillée doivent afficher le même statut documentaire.
 
-### AUTH-119 — Sous-cas séparés
+### Correction AUTH-119 — Sous-cas séparés
 
 AUTH-119 reste parent SUBCASE d'AUTH-101/AUTH-102, sans nouveau numéro. Quatre essais atomiques indépendants : (a) clés JSON dupliquées et politique strict parser, (b) NaN/Infinity/-Infinity rejetés, (c) remplacement pendant lecture : même handle stable ou refus explicite, (d) croissance du fichier pendant lecture bornée à L+1 octets. L'essai de cohérence taille/contenu sur le même handle est rattaché au sous-cas (c), avec preuve du handle effectivement consommé. Ne jamais agréger les résultats de plusieurs sous-cas dans un seul PASS.
 
 ### AUTH-118-CI
 
-Conserver AUTH-118-CI comme sous-cas de CI d'AUTH-118 dans le champ 15 et la matrice. Il ne devient pas AUTH-122. Exécuter le scénario CI séparément du test multi-processus local ; conserver logs/artefacts de job, OS et version de runtime.
+Conserver AUTH-118-CI comme sous-cas de CI d'AUTH-118 dans le champ 15 et la matrice. Il ne crée aucun nouvel identifiant. Exécuter le scénario CI séparément du test multi-processus local ; conserver logs/artefacts de job, OS et version de runtime.
 
 ### AUTH-52 et AUTH-97 — Durabilité vs rollback
 
 AUTH-52 porte uniquement sur la durabilité filesystem de l'entrée de répertoire après création/remplacement d'un journal JSON/JSONL : contenu écrit, flush/fsync du fichier, puis synchronisation du répertoire parent selon le contrat OS/FS retenu. Il ne teste pas le rollback anti-restauration d'une ancienne sauvegarde.
 AUTH-97 porte sur les fenêtres de crash du futur protocole T2/T3/T4 et sur la reconstruction après redémarrage. Les assertions anti-rollback (restauration d'une ancienne autorité/grant après révocation) restent AUTH-49/AUTH-65/AUTH-93. Ne pas compter les mêmes preuves comme équivalentes.
 
-### AUTH-116 — Lectures Working à effets secondaires
+### Correction AUTH-116 — Lectures Working à effets secondaires
 
 Tester séparément `get_working`, `list_workings` et `get_schedule` avec une outbox non vide. Capturer avant/après le hash et la révision du fichier Working, l'état de l'outbox, les événements DES persistés et les appels `_flush_outbox`. Le résultat attendu unique pour chaque opération doit être défini après décision D8/D10/D12 : soit une lecture pure ne modifie aucun état, soit une opération de récupération explicitement nommée et autorisée réalise le flush. Jusqu'à cette décision, les observations des effets réels sont testables maintenant ; la conformité normative reste OWNER_DECISION_BLOCKED. Ne pas présenter ces lectures comme pures.
 
