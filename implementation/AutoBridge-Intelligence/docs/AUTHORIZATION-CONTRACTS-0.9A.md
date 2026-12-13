@@ -327,12 +327,6 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-87 à AUTH-91 | Binding, politique, administration et projection DES | La cible et la politique exactes sont revalidées ; les projections n'autorisent jamais |
 | AUTH-92 à AUTH-96 | Working, sauvegarde WAL, migrations et portabilité | Résultat ambigu non rejoué ; sauvegarde cohérente ; migration sérialisée ; plateforme testée |
 | AUTH-97 à AUTH-100 | Durabilité crash système, récupération multiprocessus, PID et effets externes | Aucun faux succès durable ni déduplication revendiquée sans preuve distante |
-| AUTH-69 | Concurrence CLI inter-processus | Transactions sérialisées, aucune mise à jour perdue |
-| AUTH-70 | Atomicité ticket/reçu/invocation sous crash | Tout ou rien dans l'autorité transactionnelle |
-| AUTH-71 | Substitution de binding/adaptateur après autorisation | Zéro invocation d'une cible différente |
-| AUTH-72 | Réclamation concurrente du dispatch | Un seul processus obtient DISPATCH_CLAIMED |
-| AUTH-73 | Mutation d'un objet imbriqué après fingerprint | Paramètres consommés identiques au snapshot autorisé |
-| AUTH-74 | Modification concurrente du contenu fichier pendant lecture | Résultat conforme à la sémantique choisie ou scope refusé |
 
 Les tests d'intégration critiques doivent avoir un adaptateur espion qui incrémente un compteur seulement lorsqu'une invocation est réellement remise. Tout cas DENY doit se terminer avec compteur égal à zéro.
 
