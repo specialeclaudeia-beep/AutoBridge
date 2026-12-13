@@ -319,7 +319,7 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-49 à AUTH-54 | AuditReceipt, transaction, verrou, horloge | Anti-rollback, crash, révocation concurrente, durabilité, concurrence admin et recul temporel |
 | AUTH-55 à AUTH-57 | Entrée JSON, ingestion Capability Index, initialisation CLI/catalogue | Rejet des clés dupliquées et champs d'autorité, aucune ingestion implicite non documentée avant requête ; aucun grant/binding depuis un manifeste externe |
 | AUTH-58 à AUTH-60 | OperatorContext, ApprovalRecord, InvocationTicket | Aucun grant sans approbation opérateur authentifiée ; preuve liée à la demande exacte, non rejouable et expirante |
-| AUTH-61 à AUTH-67 | Autorité transactionnelle, AuditReceipt, verrou, sauvegarde | Sérialisation inter-processus, crash, durabilité, refus sur erreur et restauration anti-rollback sur OS réels |
+| AUTH-61 à AUTH-67 | Autorité transactionnelle, AuditReceipt, verrou, sauvegarde | Sérialisation inter-processus, crash, durabilité, refus sur erreur et restauration anti-rollback sur OS réels |\n| AUTH-68 | Bootstrap Working, outbox DES, récupération au démarrage | Effets persistants de reprise avant lecture/authentification de la requête ; aucune relance de tâche |
 
 Les tests d'intégration critiques doivent avoir un adaptateur espion qui incrémente un compteur seulement lorsqu'une invocation est réellement remise. Tout cas DENY doit se terminer avec compteur égal à zéro.
 
@@ -457,3 +457,12 @@ L'écran ou canal opérateur doit présenter les éléments compréhensibles que
 | AUTH-60 | Approbation rejouée ou réutilisée après mutation du digest, expiration ou changement de BindingSnapshot | Refus ; zéro appel adaptateur |
 
 D3 reste ouvert : il faut arbitrer le canal d'approbation, son niveau de preuve, la durée de session et les opérations admin qu'il couvre. Ces exigences ne doivent pas être considérées comme une décision de technologie ni une preuve implémentée.
+
+
+## 13. Récupération des outboxes Working au démarrage — AUTH-68
+
+Le chemin `create_coordinator()` appelle `WorkingManager.recover_pending_events()` avant la lecture de la requête JSON dans le CLI normal. Cette opération peut republier des événements DES en attente et enregistrer les acquittements dans les fichiers Working. Elle est distincte de l'import de manifestes du Capability Index et doit être classifiée comme effet de bord persistant de bootstrap.
+
+AUTH-68 doit vérifier le comportement avec une outbox en attente lorsque le CLI reçoit une requête invalide/non authentifiée, ainsi que les cas de corruption et d'échec de publication. La politique attendue (récupération automatique ou maintenance explicite) reste à arbitrer. Ce test ne doit pas confondre livraison d'événements avec dispatch ou reprise d'exécution.
+
+Aucun test AUTH-68 n'a été exécuté.
