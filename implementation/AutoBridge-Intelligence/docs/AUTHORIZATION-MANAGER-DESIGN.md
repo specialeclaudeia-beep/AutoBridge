@@ -637,7 +637,7 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 - les objets PrincipalContext, InvocationTicket, BindingSnapshot, DelegationContext et AuditReceipt auront un contrat cohérent ;
 - le point de linéarisation révocation/invocation et la récupération après crash seront définis ;
 - les primitives Windows/Linux et les versions minimales seront documentées ;
-- la matrice AUTH-01 à AUTH-67 sera attribuée à des tests concrets ;
+- la matrice AUTH-01 à AUTH-68 sera attribuée à des tests concrets ;
 - la revue statique finale ne laissera pas de contradiction entre le design et la carte d'enforcement.
 
 **Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
@@ -831,3 +831,12 @@ Une comparaison dédiée est disponible dans [AUTHORIZATION-STORAGE-OPTIONS-0.9A
 La piste à examiner en premier est SQLite local/WAL : plusieurs processus peuvent partager la même base sur un même hôte ; les lecteurs peuvent coexister avec l'écrivain, mais il n'y a qu'un écrivain à la fois. La documentation SQLite précise que WAL ne fonctionne pas sur un système de fichiers réseau. En mode WAL avec `synchronous=FULL`, le commit est documenté ACID et une synchronisation supplémentaire est faite à chaque transaction.
 
 Cette piste n'est pas acceptée comme choix. Elle ne résout pas l'anti-rollback (D9), les handles fichier, l'authentification opérateur, ni les changements de BindingSnapshot stockés en dehors de la même transaction. Les tests natifs AUTH-61 à AUTH-67 sont proposés ; aucun n'a été exécuté. D9 à D12 restent ouverts et 0.9B demeure bloqué.
+
+
+### 29. Effet de bord de récupération Working au bootstrap
+
+Le chemin normal du CLI appelle `create_coordinator()` avant de lire la requête JSON. Le bootstrap construit le `WorkingManager` puis appelle `recover_pending_events()`. Cette récupération peut republier des événements DES et acquitter les entrées d'outbox dans les fichiers Working. Il s'agit d'une mutation persistante de maintenance, pas d'une exécution de tâche ni d'une autorisation.
+
+La carte d'enforcement section 20 et le contrat AUTH-68 décrivent le risque de classification : décider si cette récupération peut rester automatique avant l'authentification de la requête, ou si elle doit être isolée dans une opération de maintenance explicite. Une erreur de reprise ne doit jamais provoquer de fallback vers une exécution ni être confondue avec un état d'invocation.
+
+AUTH-68 est proposé, non exécuté. 0.9B demeure bloqué.
