@@ -541,3 +541,13 @@ La future gestion des grants doit exiger un `OperatorContext` issu d'un canal de
 Les commandes locales de gestion du Capability Index (`--index-register`, `--index-scan-inbox`) ne sont pas des grants. Elles constituent néanmoins une surface de mutation distincte du dispatch agent et doivent avoir une politique administrative explicite. Ne pas les présenter comme protégées par le futur DPG tant qu'elles n'ont pas réellement traversé cette frontière.
 
 **Tests proposés :** AUTH-58 à AUTH-60. Aucun test runtime n'a été exécuté.
+
+## 19. Stockage et sérialisation des accès concurrents
+
+La base de référence utilise des processus CLI courts ; il faut donc éviter de confondre « un seul écrivain à la fois » et « un seul processus DARA vivant ».
+
+L'étude [AUTHORIZATION-STORAGE-OPTIONS-0.9A.md](AUTHORIZATION-STORAGE-OPTIONS-0.9A.md) compare JSON + verrou, SQLite local/WAL et broker résident. SQLite local/WAL est recommandé pour une étude prioritaire, pas choisi : ses transactions peuvent sérialiser les écritures de plusieurs processus sur le même hôte, mais WAL interdit le stockage réseau et ne protège pas contre le rollback d'une ancienne sauvegarde.
+
+Si cette piste est retenue, grants, révocations, ticket consommé, invocation engagée et AuditReceipt doivent être dans la même transaction de la même base. Les erreurs de verrouillage/IO/disque plein entraînent un refus fermé. Les bindings du Capability Index ne sont pas automatiquement couverts par cette transaction ; il faut une preuve de révision cohérente au point de commit.
+
+Tests proposés AUTH-61 à AUTH-67 : processus concurrents, course révocation/commit, SQLITE_BUSY, crashs autour du commit, restauration d'ancienne base, état WAL/SHM et essais natifs Windows/Linux. Aucun n'est exécuté.
