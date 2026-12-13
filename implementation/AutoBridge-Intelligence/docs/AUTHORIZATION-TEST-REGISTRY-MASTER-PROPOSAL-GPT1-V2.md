@@ -2663,7 +2663,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 ### AUTH-114 — Linux EUID/FSUID, cycle compte et UID réattribué
 
 - **1. ID :** AUTH-114
-- **2. Classification / statut :** PROPOSED — Statut : NOT_APPLICABLE_WHILE_DISABLED. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté.
+- **2. Classification / statut :** PROPOSED — Statut : BLOCKED_BY_OWNER_DECISION. Classification documentaire ; ne signifie ni test implémenté, ni exécuté, ni accepté. Le sous-cas UID lifecycle devient NOT_APPLICABLE_WHILE_DISABLED uniquement si les grants persistants sont désactivés ; le sous-cas EUID/FSUID reste bloqué par D7 jusqu'à décision.
 - **3. Identifiant parent éventuel :** AUTH-33.
 - **4. Document source :** AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md L475 ; https://github.com/specialeclaudeia-beep/AutoBridge/blob/48dcc5326917851d881f365bb61ab94ce45c64b9/implementation/AutoBridge-Intelligence/docs/AUTHORIZATION-AUDIT-CONSOLIDATION-C2.md#l475
 - **5. Invariant ou propriété vérifiée :** Invariant : Linux EUID/FSUID, cycle compte et UID réattribué. Assertion V2 : Sous-cas EUID/FSUID : BLOCKED_BY_OWNER_DECISION(D7) jusqu'à règle explicite en cas de credentials effectifs différents du compte authentifié. Sous-cas UID lifecycle : si grants persistants actifs, un compte recréé avec le même UID ne récupère pas l'ancienne autorisation ; sinon NOT_APPLICABLE_WHILE_DISABLED.
@@ -2677,7 +2677,7 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 - **13. Injection de panne :** YES — credentials Linux et lifecycle account/UID contrôlés.
 - **14. Spy adapter :** YES — spy adapter requis ; compter les remises et capturer invocation_id, claim_id, binding/route, callable/build identity, params digest réellement consommé et résultat simulé.
 - **15. Tests connexes / crosswalk :** AUTH-33 — principal par compte OS ; ne couvre pas EUID/FSUID ni UID réattribué.
-- **16. Inconnues, maturité, phase et conditions de report :** Sous-cas : AUTH-114-EUID-FSUID et AUTH-114-UID-LIFECYCLE. UNKNOWN : timeout, version OS/Python/FS et primitive de preuve non fixés sauf mention contraire.
+- **16. Inconnues, maturité, phase et conditions de report :** PENDING_OWNER_DECISION(D7) pour AUTH-114-EUID-FSUID ; PENDING_OWNER_DECISION(D9) si AUTH-114-UID-LIFECYCLE suppose des grants persistants. Maturité M1 : sous-cas documentaires, credentials/fixtures exacts à préciser. Phase cible : 0.9C/Linux avant activation des opérations fichiers/grants persistants. Report : UID lifecycle NOT_APPLICABLE_WHILE_DISABLED uniquement si persistence grants est effectivement désactivée ; EUID/FSUID reste à qualifier avant contrôle fichier protégé.
   Maturité M1 : scénario spécifié à un niveau documentaire ; aucune preuve M3/M4.
   Phase cible : 0.9C pour grants persistants/anti-rollback ; si persistence désactivée, NOT_APPLICABLE_WHILE_DISABLED.
   Report : grants persistants désactivés ; pas de revendication anti-rollback, NOT_APPLICABLE_WHILE_DISABLED.
