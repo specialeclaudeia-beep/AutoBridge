@@ -97,7 +97,45 @@ class DAREventSystem:
         source: str,
         event_id: str | None = None,
     ) -> dict[str, Any]:
-        """Persiste d'abord l'événement, puis notifie les abonnés locaux."""
+        """Persiste un nouvel événement ; un identifiant déjà utilisé est refusé."""
+        return self._publish(
+            working_id, event_type, payload, source=source,
+            event_id=event_id, idempotent=False,
+        )
+
+    def publish_idempotent(
+        self,
+        working_id: str,
+        event_type: str,
+        payload: dict[str, Any],
+        *,
+        source: str,
+        event_id: str,
+    ) -> dict[str, Any]:
+        """Persiste une seule fois un événement identifié de manière stable.
+
+        Une répétition avec le même identifiant et le même contenu retourne
+        l'événement déjà journalisé, sans réécriture ni seconde notification.
+        Le même identifiant associé à un contenu différent est une erreur.
+        """
+        if not isinstance(event_id, str):
+            raise EventSystemError("L'identifiant d'un événement idempotent est requis.")
+        return self._publish(
+            working_id, event_type, payload, source=source,
+            event_id=event_id, idempotent=True,
+        )
+
+    def _publish(
+        self,
+        working_id: str,
+        event_type: str,
+        payload: dict[str, Any],
+        *,
+        source: str,
+        event_id: str | None,
+        idempotent: bool,
+    ) -> dict[str, Any]:
+        """Implémentation commune de publication sous verrou de journal."""
         self._path_for(working_id)
         if not isinstance(event_type, str) or not _EVENT_TYPE_RE.fullmatch(event_type):
             raise EventSystemError("Type d'événement invalide.")
@@ -115,8 +153,26 @@ class DAREventSystem:
 
         with self._lock:
             events = self._load_locked(working_id)
-            if any(item["event_id"] == event_id for item in events):
-                raise EventSystemError("Identifiant d'événement déjà utilisé pour ce Working.")
+            existing = next((item for item in events if item["event_id"] == event_id), None)
+            if existing is not None:
+                if not idempotent:
+                    raise EventSystemError("Identifiant d'événement déjà utilisé pour ce Working.")
+                same_content = (
+                    existing.get("working_id") == working_id
+                    and existing.get("event_type") == event_type
+                    and existing.get("source") == source
+                    and existing.get("payload") == safe_payload
+                )
+                if not same_content:
+                    raise EventSystemError(
+                        "Identifiant d'événement réutilisé avec un contenu différent."
+                    )
+                return {
+                    "event": _json_copy(existing),
+                    "delivery_errors": [],
+                    "duplicate": True,
+                }
+
             event = {
                 "event_protocol": EVENT_PROTOCOL,
                 "event_id": event_id,
@@ -130,9 +186,9 @@ class DAREventSystem:
             self.storage_directory.mkdir(parents=True, exist_ok=True)
             path = self._path_for(working_id)
             try:
-                with path.open("a", encoding="utf-8", newline="\n") as handle:
+                with path.open("a", encoding="utf-8", newline="\\n") as handle:
                     handle.write(json.dumps(event, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
-                    handle.write("\n")
+                    handle.write("\\n")
                     handle.flush()
                     import os
                     os.fsync(handle.fileno())
@@ -147,9 +203,12 @@ class DAREventSystem:
         for callback in handlers:
             try:
                 callback(_json_copy(event))
-            except Exception as exc:  # Un abonné défaillant ne doit pas annuler un événement déjà persisté.
+            except Exception as exc:  # L'événement persiste reste lisible même si un abonné échoue.
                 delivery_errors.append(type(exc).__name__)
-        return {"event": event, "delivery_errors": delivery_errors}
+        result = {"event": event, "delivery_errors": delivery_errors}
+        if idempotent:
+            result["duplicate"] = False
+        return result
 
     def read_events(
         self,
