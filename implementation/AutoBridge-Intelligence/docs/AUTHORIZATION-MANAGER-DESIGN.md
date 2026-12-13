@@ -417,7 +417,7 @@ Si l'intégrité d'un binding ne peut pas être établie, le composant doit rest
 
 Le DES actuel reste adapté à la traçabilité du cycle de vie des Workings, mais ne doit pas être considéré tel quel comme la source de vérité des décisions d'autorisation.
 
-Un Authorization Audit Store distinct est proposé avec les propriétés suivantes :
+Un Authorization Audit Store **distinct sur le plan logique** est proposé avec les propriétés suivantes. Cette séparation logique ne doit pas imposer un stockage physique séparé : le reçu ALLOW faisant autorité doit participer à la même transaction ACID que la consommation du ticket et l'état INVOCATION_COMMITTED. Le DES reste un journal de cycle de vie/projection, alimenté après commit (par outbox transactionnelle si retenue), et ne constitue pas cette preuve de sécurité :
 
 - indépendant d'un working_id ; une décision peut précéder la création d'un Working ou ne jamais en avoir ;
 - schéma d'événement strict et versionné ;
@@ -443,7 +443,7 @@ Les cas de test doivent inclure chemins relatifs et traversée, répertoires fr�
 
 ### 18.7 Atomicité, concurrence et révocation
 
-Le choix de concurrence doit être explicite avant tout grant ponctuel. Recommandation proposée pour le premier incrément : un seul processus DARA actif par répertoire de données, imposé par un mécanisme d'exclusion inter-processus réel au démarrage. Plusieurs clients peuvent utiliser ce processus, mais ils ne doivent pas ouvrir simultanément le même stockage via plusieurs écrivains non coordonnés. Si cette garantie n'est pas mise en œuvre et testée, il faut interdire le partage concurrent du répertoire ; un RLock Python ou os.replace() ne suffit pas.
+Le choix de concurrence doit être explicite avant tout grant ponctuel. **Ne pas confondre** un singleton résident (un seul processus DARA vivant) avec un écrivain unique à un instant donné (plusieurs processus CLI peuvent vivre, mais les transactions d'écriture sont sérialisées). Le CLI actuel est process-per-request : imposer un verrou conservé pendant toute la vie du processus bloquerait les lancements simultanés, sauf à introduire un broker résident et une IPC authentifiée. L'autre option est une autorité transactionnelle locale commune qui sérialise chaque opération sensible entre processus. Un RLock Python ou os.replace() ne suffit pas.
 
 Une approbation ponctuelle suit un état à consommation unique. Sa consommation doit être atomique et liée à une décision précise : principal authentifié, capacité, permissions, scope canonique, empreinte des paramètres pertinents, révision de politique, échéance et identifiant de consommation. Deux demandes concurrentes ne peuvent pas consommer le même ticket.
 
@@ -576,7 +576,7 @@ Les choix suivants sont des recommandations de départ, pas des décisions déj�
 7. **Working et délégation :** propriétaire injecté depuis le principal authentifié, stockage protégé contre l'altération et accès limité au propriétaire par défaut. IPOS reçoit uniquement une délégation explicite, étroite et à usage unique.
 8. **Révocation et crashs :** introduire les états PENDING → AUTHORIZED_AND_RESERVED → INVOCATION_COMMITTED → STARTED → COMPLETED/FAILED. L'architecture doit définir la transition atomique qui linéarise révocation et invocation. Après INVOCATION_COMMITTED, le ticket ne peut être rejoué ; toute récupération ambiguë est bloquée et signalée, sans relancer automatiquement l'opération.
 9. **Stockage et audit :** séparer grants, checkpoints anti-rollback, propriétaires Working, bindings approuvés et Authorization Audit Store. Les clés d'intégrité doivent être protégées indépendamment des fichiers qu'elles authentifient. Définir les garanties de durabilité natives Windows/Linux avant d'émettre un reçu.
-10. **Concurrence :** un seul processus écrivain par répertoire en v1, imposé par verrou OS commun à toutes les surfaces. Refuser les répertoires partagés/réseau/synchronisés tant que leur sémantique n'est pas conçue et testée.
+10. **Concurrence :** choisir entre (a) plusieurs processus CLI coopératifs utilisant une même autorité transactionnelle qui sérialise chaque transaction d'écriture, ou (b) un broker résident unique recevant les requêtes via IPC authentifiée. Un verrou singleton conservé pendant toute la vie du CLI n'est pas compatible avec plusieurs lancements process-per-request. D11 reste ouvert ; le choix doit couvrir toutes les surfaces et être testé entre processus.
 11. **Temps :** durée maximale des grants, horloge UTC et détection de recul doivent être définies. Après redémarrage, si le high-water mark ou la source de temps ne permet pas de prouver que le grant n'est pas redevenu valide, refuser.
 12. **Empreintes :** HMAC pour les identifiants de ressources sensibles dans les journaux, clé hors du journal et rotation définie.
 
@@ -637,7 +637,7 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 - les objets PrincipalContext, InvocationTicket, BindingSnapshot, DelegationContext et AuditReceipt auront un contrat cohérent ;
 - le point de linéarisation révocation/invocation et la récupération après crash seront définis ;
 - les primitives Windows/Linux et les versions minimales seront documentées ;
-- la matrice AUTH-01 à AUTH-68 sera attribuée à des tests concrets ;
+- la matrice AUTH-01 à AUTH-74 sera attribuée à des tests concrets ;
 - la revue statique finale ne laissera pas de contradiction entre le design et la carte d'enforcement.
 
 **Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
@@ -686,8 +686,9 @@ Cela tranche explicitement la fenêtre « ALLOW durable, mais agent pas encore d
 | --- | --- | --- |
 | PENDING | Requête reçue, aucune autorisation réservée | Refus ou AUTHORIZED_AND_RESERVED |
 | AUTHORIZED_AND_RESERVED | Ticket réservé mais pas encore engagé ; révocation encore prioritaire | INVOCATION_COMMITTED ou ABORTED |
-| INVOCATION_COMMITTED | Ticket consommé, ALLOW durable ; dispatch engagé une seule fois | STARTED ou OUTCOME_UNKNOWN |
-| STARTED | Appel remis à l'adaptateur exact | COMPLETED, FAILED ou OUTCOME_UNKNOWN |
+| INVOCATION_COMMITTED | Ticket consommé, ALLOW durable ; aucune remise adaptateur encore réclamée | DISPATCH_CLAIMED ou OUTCOME_UNKNOWN |
+| DISPATCH_CLAIMED | Droit de tenter une remise réclamé atomiquement par un seul processus | STARTED ou OUTCOME_UNKNOWN |
+| STARTED | L'adaptateur exact a accusé réception de l'appel, si ce signal existe | COMPLETED, FAILED ou OUTCOME_UNKNOWN |
 | COMPLETED | Résultat terminal confirmé | Aucune |
 | FAILED | Échec terminal confirmé | Aucune |
 | ABORTED | Tentative abandonnée avant commit | Aucune ; nouvelle demande nécessaire |
@@ -698,14 +699,17 @@ La réservation intermédiaire n'accorde pas encore le droit de lancer : une ré
 Après redémarrage :
 - PENDING peut être abandonné sans effet ;
 - AUTHORIZED_AND_RESERVED est annulé et son ticket brûlé si sa reprise ne peut pas prouver que la révocation n'a pas gagné ;
-- INVOCATION_COMMITTED ou STARTED sans résultat terminal devient OUTCOME_UNKNOWN ;
+- INVOCATION_COMMITTED ou DISPATCH_CLAIMED sans preuve fiable de remise/résultat devient OUTCOME_UNKNOWN ;
+- aucun processus ne peut réclamer deux fois la même invocation : la transition INVOCATION_COMMITTED vers DISPATCH_CLAIMED est un compare-and-set/UPDATE conditionnel dans l'autorité transactionnelle ;
 - OUTCOME_UNKNOWN n'est jamais redispatché automatiquement ; une nouvelle demande et une nouvelle autorisation sont nécessaires.
 
 Le système privilégie ainsi l'absence de double dispatch, même au prix d'une approbation consommée sans effet observable. Il ne prétend pas garantir l'exécution exactement une fois d'un effet externe.
 
 ### 21.4 Contraintes sur l'adaptateur
 
-Après le commit, le point d'application ne peut invoquer que la BindingSnapshot et les paramètres dont les empreintes ont été engagées. L'adaptateur ne doit ni refaire une résolution par nom, ni reconstruire un chemin, ni accepter un nouveau payload. Pour les fichiers, le handle vérifié doit rester celui effectivement consommé.
+La résolution produit une BindingSnapshot unique contenant au minimum la capacité, la route exacte, la révision du binding, l'état, le digest de l'implémentation approuvée et la référence d'invocation de l'adaptateur déjà résolu. Cette même snapshot est incluse dans le ticket, revalidée avant le commit et remise à l'invoker. Après le commit, l'invoker appelle la référence d'adaptateur liée à cette snapshot ; il ne refait ni AgentRegistry.get() à partir de chaînes, ni résolution Capability Index, ni sélection d'une autre route. Une différence de révision/digest annule la tentative avant remise.
+
+Les paramètres doivent être représentés par un snapshot canonique immuable en profondeur (ou des octets canoniques conservés et consommés tels quels). frozen=True sur une dataclass contenant des dictionnaires mutables ne suffit pas. L'adaptateur ne reçoit pas un dictionnaire mutable partagé avec le demandeur : il consomme la représentation liée au fingerprint, avec validation finale au point d'invocation. Pour les fichiers, le handle vérifié doit rester celui effectivement consommé.
 
 Si la vérification finale du binding, du handle ou des paramètres échoue avant le dispatch, l'état devient terminalement ABORTED/FAILED selon que l'appel a été remis ou non ; le ticket n'est jamais réutilisable. Toute ambiguïté après remise à l'adaptateur devient OUTCOME_UNKNOWN.
 
@@ -714,10 +718,11 @@ Si la vérification finale du binding, du handle ou des paramètres échoue avan
 Le choix concret (base transactionnelle, journal spécialisé ou autre) reste ouvert, mais il doit fournir :
 - sérialisation entre révocation et commit d'invocation, y compris entre processus ;
 - unicité atomique de la consommation du ticket ;
-- atomicité entre consommation, reçu ALLOW et état INVOCATION_COMMITTED ;
+- atomicité physique entre consommation, reçu ALLOW faisant autorité et état INVOCATION_COMMITTED, dans une seule transaction de la même autorité de stockage ; la séparation de l'Audit Store est logique, pas une transaction distribuée implicite ;
 - durabilité après panne selon les garanties natives Windows/Linux documentées ;
 - récupération qui détecte les états incomplets sans rejouer une invocation ;
-- checkpoint anti-rollback protégé indépendamment des données restaurables.
+- checkpoint anti-rollback protégé indépendamment des données restaurables ;
+- transition conditionnelle atomique INVOCATION_COMMITTED vers DISPATCH_CLAIMED, gagnée par un seul processus ; après claim, crash ou perte de réponse entraîne OUTCOME_UNKNOWN et aucun redispatch automatique.
 
 Si ces propriétés ne peuvent pas être démontrées sur une plateforme, les invocations protégées doivent y rester désactivées. DES demeure le journal de cycle de vie ; il ne remplace pas l'autorité transactionnelle de sécurité.
 
@@ -840,3 +845,87 @@ Le chemin normal du CLI appelle `create_coordinator()` avant de lire la requête
 La carte d'enforcement section 20 et le contrat AUTH-68 décrivent le risque de classification : décider si cette récupération peut rester automatique avant l'authentification de la requête, ou si elle doit être isolée dans une opération de maintenance explicite. Une erreur de reprise ne doit jamais provoquer de fallback vers une exécution ni être confondue avec un état d'invocation.
 
 AUTH-68 est proposé, non exécuté. 0.9B demeure bloqué.
+
+## 30. Réconciliation de la troisième revue indépendante
+
+**Statut :** clarification documentaire issue de la revue au commit de référence a8eaeabc693ee5bc4d3a65238817b21d89d80773. Elle ne constitue pas l'acceptation utilisateur de D3–D14 et ne débloque pas 0.9B.
+
+### 30.1 D11 — processus vivant et écrivain transactionnel
+
+Les formulations antérieures « un seul processus DARA actif » et « un seul processus écrivain » ne décrivent pas la même propriété. La première conserve un verrou pendant toute la vie du processus ; la seconde sérialise seulement les transactions qui modifient l'état protégé.
+
+Le CLI normal traite une requête par processus. La conception doit donc retenir explicitement l'une de ces topologies, sans les mélanger :
+
+- **CLI multi-processus + autorité transactionnelle commune :** plusieurs processus peuvent vivre ; chaque mutation de sécurité prend une transaction d'écriture dans la même base locale. La transaction relit l'état courant après acquisition du verrou d'écriture. Aucun état chargé avant le verrou ne peut être réécrit comme s'il était encore courant.
+- **Broker résident :** un processus détient le stockage et reçoit les requêtes des CLI par IPC authentifiée. Le broker doit authentifier chaque pair ; son propre compte OS ne devient pas automatiquement le principal du demandeur.
+- **Singleton à vie sans broker :** les processus supplémentaires doivent attendre ou échouer. Ce choix n'est pas compatible avec des lancements CLI simultanés et doit être annoncé comme une limitation fonctionnelle.
+
+L'étude AUTHORIZATION-STORAGE-OPTIONS-0.9A.md recommande d'évaluer SQLite local WAL comme candidat pour la première topologie, mais cette technologie n'est pas acceptée. D11 reste ouvert jusqu'au choix explicite et aux tests multiprocessus.
+
+### 30.2 R02 — audit distinct logiquement, transaction commune physiquement
+
+« Audit Store distinct » signifie que l'audit d'autorisation a un schéma, une finalité, des règles d'accès et une autorité logique séparés du DES de cycle de vie. Cela ne signifie pas que le reçu ALLOW peut être écrit dans un fichier ou une base indépendante après la consommation du ticket.
+
+L'autorité transactionnelle doit engager atomiquement :
+- la vérification/révision du grant et de sa révocation ;
+- la consommation unique du ticket ;
+- l'état INVOCATION_COMMITTED ;
+- le reçu ALLOW faisant autorité ;
+- éventuellement une entrée d'outbox destinée à projeter ensuite l'événement vers DES.
+
+Le DES peut être alimenté après commit. Il ne peut pas remplacer le reçu transactionnel, et une copie d'audit séparée ne peut pas être présentée comme atomique sans protocole distribué explicitement conçu, testé et documenté. La voie préférée à étudier est donc une séparation logique des tables/services dans une même autorité transactionnelle physique.
+
+### 30.3 R03 — identité exacte entre capacité, route, binding et adaptateur
+
+La chaîne d'invocation doit être résolue une seule fois depuis une source de confiance. La BindingSnapshot doit représenter le résultat complet de cette résolution, pas seulement un digest descriptif. Elle lie :
+- capability_id et route exacte ;
+- agent/action réellement enregistrés ;
+- révision et état du binding ;
+- version et digest de l'implémentation approuvée ;
+- référence de l'adaptateur résolu pour cette invocation.
+
+Le ticket référence le digest de cette snapshot. L'invoker reçoit cette même snapshot et l'adaptateur déjà résolu ; il n'effectue aucune nouvelle résolution de route à partir du payload après le commit. Si l'architecture ne peut pas conserver une référence d'adaptateur sûre jusqu'à la remise, elle doit revalider la révision et prouver que le dispatch utilise exactement le même mapping. Une différence entraîne un refus avant l'appel.
+
+### 30.4 Claim du dispatch et limite de garantie
+
+La transition INVOCATION_COMMITTED vers DISPATCH_CLAIMED doit être atomique et conditionnelle à l'état courant. Un seul processus peut la gagner. Seul le gagnant peut effectuer l'unique tentative de remise à l'adaptateur.
+
+Un crash après DISPATCH_CLAIMED, ou une perte de réponse qui empêche de savoir si la remise a eu lieu, conduit à OUTCOME_UNKNOWN. Aucun autre processus ni mécanisme de récupération ne réessaie l'appel. La garantie visée est **au plus une tentative de dispatch**, pas une exécution exactement une fois de l'effet externe. Le prix accepté peut être une invocation consommée sans effet observable.
+
+### 30.5 Paramètres et ressources effectivement consommés
+
+Le fingerprint doit porter sur une représentation canonique déterministe et immuable en profondeur. Les dictionnaires/listes mutables ne deviennent pas immuables parce qu'ils sont contenus dans une dataclass gelée. Le même snapshot canonique doit être la source des paramètres consommés par l'adaptateur.
+
+Pour les ressources fichiers, il faut distinguer l'identité de l'objet référencé par le handle et la stabilité de son contenu pendant la lecture. La V1 ne doit pas annoncer une photographie stable du contenu si un autre processus peut modifier le même objet pendant l'opération. Tant que les primitives natives et cette sémantique ne sont pas définies, les scopes fichiers concernés restent désactivés.
+
+### 30.6 Tests complémentaires — identifiants réservés
+
+Les identifiants AUTH-55 à AUTH-68 sont déjà attribués dans les contrats existants. Les cas de la troisième revue sont donc renumérotés ici sans écraser cette traçabilité :
+
+| ID | Cas complémentaire | Résultat requis |
+| --- | --- | --- |
+| AUTH-69 | Deux processus CLI démarrent et modifient l'autorité de sécurité simultanément | Transactions sérialisées ; aucun blocage singleton implicite ni mise à jour perdue |
+| AUTH-70 | Crash entre consommation du ticket, reçu ALLOW et état d'invocation | Un seul commit physique ou aucun ; aucun état partiellement autorisé |
+| AUTH-71 | Route autorisée puis binding/référence d'adaptateur remplacé avant dispatch | Aucun appel à une cible différente de la snapshot engagée |
+| AUTH-72 | Deux processus réclament le même dispatch | Un seul gagne DISPATCH_CLAIMED et une seule tentative de remise est possible |
+| AUTH-73 | Mutation d'un objet imbriqué après calcul du fingerprint | L'adaptateur ne reçoit jamais des paramètres différents du snapshot engagé |
+| AUTH-74 | Contenu du fichier modifié pendant sa lecture via un autre handle | Résultat conforme à la sémantique de stabilité explicitement retenue ; sinon scope refusé |
+
+Ces tests sont proposés et non exécutés. Ils doivent compléter, et non remplacer, AUTH-01 à AUTH-68.
+
+### 30.7 Décisions encore ouvertes et statut
+
+Cette réconciliation ne choisit pas à la place de l'utilisateur :
+- D3 : approbation ponctuelle ou grants persistants, identité opérateur et canal ;
+- D4 : autorité de la politique minimale de permissions ;
+- D5 : format et stockage du ticket ;
+- D6/D7 : activation, périmètre et sémantique des scopes fichiers ;
+- D8 : propriété Working et délégation ;
+- D9 : racine de confiance anti-rollback ;
+- D10 : contrat final de crash, révocation et dispatch ;
+- D11 : multi-processus transactionnel ou broker résident ;
+- D12 : emplacement et périmètre de stockage ;
+- D13 : expiration et recul de l'horloge ;
+- D14 : isolation des composants tiers.
+
+**Verdict maintenu : 0.9B BLOQUÉ.** Aucun runtime d'autorisation n'est implémenté par cette clarification. Aucun test n'est déclaré exécuté.
