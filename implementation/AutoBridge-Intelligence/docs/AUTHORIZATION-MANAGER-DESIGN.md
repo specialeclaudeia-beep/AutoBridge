@@ -639,7 +639,7 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 - les objets PrincipalContext, InvocationTicket, BindingSnapshot, DelegationContext et AuditReceipt auront un contrat cohérent ;
 - le point de linéarisation révocation/invocation et la récupération après crash seront définis ;
 - les primitives Windows/Linux et les versions minimales seront documentées ;
-- la matrice AUTH-01 à AUTH-100 sera attribuée à des tests concrets ;
+- la matrice AUTH-01 à AUTH-111 sera attribuée à des tests concrets ;
 - la revue statique finale ne laissera pas de contradiction entre le design et la carte d'enforcement.
 
 **Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
@@ -945,3 +945,14 @@ Il clarifie en particulier :
 - les limites du protocole lorsqu'un effet métier ou externe se trouve hors de la base transactionnelle.
 
 Ce document est un contrat proposé et complémentaire, pas une décision technologique. SQLite WAL reste un candidat d'étude. D3–D14 restent ouverts, et 0.9B demeure bloqué.
+
+ 
+## 32. Résultats de l'audit technique adversarial G1
+
+La revue G1 a vérifié la base `DARA-INTEGRATION-TEST-2026-12` au commit `6484ca5f4c0ec7cee84b2678e63690de9afbda17` et la documentation au HEAD historique `b90113057480ff432c0a1dbd05151be6b129e463`. La branche documentaire a depuis avancé avec le protocole transactionnel, sans changement de la base de code examinée.
+
+Les constats à intégrer avant toute implémentation sont détaillés dans la section 24 de [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md) : le binding n'est pas consommé par le dispatch réel ; les routes Working présentées comme lectures peuvent publier DES et sauvegarder le Working ; IPOS reçoit un WorkingManager complet sans DelegationContext ; AAVP contrôle un chemin séparément du handle ouvert ; l'import de manifestes n'est pas strict sur les clés répétées ni borné sur le handle contrôlé ; les verrous Capability Index, Working et DES ne sérialisent pas des processus indépendants.
+
+Le protocole attribue AUTH-101 à AUTH-111 aux tests complémentaires de G1, car AUTH-75 à AUTH-100 avaient déjà été réservés par la mission C1. La correspondance avec les identifiants historiques G1 est conservée dans la section 24.10.
+
+Ces écarts sont des exigences de conception/refactorisation, pas des preuves d'exécution non autorisée par un DPG existant. Aucun test n'a été exécuté par cette revue. **0.9B reste bloqué.**
