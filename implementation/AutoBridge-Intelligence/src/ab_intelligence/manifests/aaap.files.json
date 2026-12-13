@@ -3,7 +3,7 @@
   "component_id": "aaap.files",
   "name": "File Search",
   "category": "AAAP",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Recherche des noms de fichiers et de dossiers dans un répertoire explicitement fourni.",
   "capabilities": [
     {
@@ -25,7 +25,19 @@
         "properties": {
           "root": {"type": "string"},
           "query": {"type": "string"},
-          "matches": {"type": "array"},
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string", "description": "Nom du fichier ou du dossier."},
+                "path": {"type": "string", "description": "Chemin du résultat."},
+                "type": {"type": "string", "description": "Type de résultat produit : file ou directory."}
+              },
+              "required": ["name", "path", "type"],
+              "additionalProperties": false
+            }
+          },
           "count": {"type": "integer"}
         },
         "required": ["root", "query", "matches", "count"],

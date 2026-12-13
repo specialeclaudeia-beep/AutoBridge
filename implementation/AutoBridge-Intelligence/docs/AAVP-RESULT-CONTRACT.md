@@ -30,3 +30,16 @@ Les mots-clés inconnus ou non pris en charge ne sont pas ignorés : le résulta
 Cette validation confirme la structure, pas la véracité métier du contenu. Par exemple, une réponse de recherche peut respecter le contrat tout en contenant une mauvaise sélection de fichiers.
 
 Le composant est en lecture seule : il ne modifie pas le résultat.
+
+
+## Contrat de sortie `files.search`
+
+La capacité `files.search` déclare maintenant `matches` comme un tableau d'objets. Chaque élément doit contenir exactement :
+
+- `name` : chaîne non vide au niveau métier, représentant le nom du fichier ou dossier ;
+- `path` : chaîne contenant le chemin du résultat ;
+- `type` : chaîne décrivant le type de résultat.
+
+Les trois champs sont obligatoires et les propriétés supplémentaires sont interdites. L'implémentation actuelle produit `type` avec les valeurs `file` ou `directory`. Le sous-ensemble de schéma pris en charge par AAVP valide actuellement le type chaîne, mais ne contraint pas encore cette propriété à une énumération.
+
+AAVP vérifie désormais chaque élément de `matches`, y compris les résultats d'un tableau non vide. Un tableau vide reste valide. Un élément auquel il manque un champ, contenant une valeur d'un type incorrect ou une propriété supplémentaire produit `FAILED / CONTRACT_INVALID`. Cette vérification reste structurelle : elle ne démontre ni l'existence réelle du chemin ni la pertinence métier du résultat.

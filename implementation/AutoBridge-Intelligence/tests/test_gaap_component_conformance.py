@@ -325,5 +325,59 @@ class GAAPBuiltinOutputConformanceTests(unittest.TestCase):
         self.assertEqual(invalid["result_code"], "CONTRACT_INVALID")
 
 
+
+    def test_files_search_contract_validates_match_items_and_empty_results(self):
+        valid_match = {
+            "name": "report.pdf",
+            "path": str(self.root / "report.pdf"),
+            "type": "file",
+        }
+        cases = [
+            {"root": str(self.root), "query": "report", "matches": [valid_match], "count": 1},
+            {"root": str(self.root), "query": "missing", "matches": [], "count": 0},
+        ]
+
+        for result in cases:
+            with self.subTest(matches=result["matches"]):
+                checked = self.aavp.validate_contract({
+                    "capability_id": "files.search",
+                    "result": result,
+                })
+                self.assertEqual(checked["status"], "PASSED")
+                self.assertEqual(checked["result_code"], "CONTRACT_VALID")
+                self.assertTrue(checked["valid"])
+
+    def test_files_search_contract_rejects_malformed_match_items(self):
+        valid_base = {
+            "name": "report.pdf",
+            "path": str(self.root / "report.pdf"),
+            "type": "file",
+        }
+        malformed_matches = [
+            {"name": "report.pdf", "path": str(self.root / "report.pdf")},
+            {**valid_base, "type": 42},
+            {**valid_base, "unexpected": True},
+        ]
+
+        for match in malformed_matches:
+            result = {
+                "root": str(self.root),
+                "query": "report",
+                "matches": [match],
+                "count": 1,
+            }
+            with self.subTest(match=match):
+                checked = self.aavp.validate_contract({
+                    "capability_id": "files.search",
+                    "result": result,
+                })
+                self.assertEqual(checked["status"], "FAILED")
+                self.assertEqual(checked["result_code"], "CONTRACT_INVALID")
+                self.assertFalse(checked["valid"])
+                self.assertTrue(any(
+                    error["path"].startswith("$.matches[0]")
+                    for error in checked["errors"]
+                ))
+
 if __name__ == "__main__":
     unittest.main()
