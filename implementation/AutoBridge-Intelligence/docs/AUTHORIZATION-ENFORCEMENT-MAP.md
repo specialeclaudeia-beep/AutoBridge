@@ -571,3 +571,52 @@ Ce comportement est une récupération de livraison d'événements, pas une exé
 **AUTH-68 (proposé, non exécuté) :** créer un Working avec un événement en attente, puis lancer le CLI normal avec une requête invalide ou non authentifiée. Observer les écritures DES et l'acquittement Working. Le résultat attendu doit correspondre à la politique explicitement retenue ; aucune tâche ni aucun adaptateur d'exécution ne doit être lancé. Répéter avec outbox corrompue et erreur de publication DES.
 
 Le constat est statique sur la base `6484ca5f4c0ec7cee84b2678e63690de9afbda17`. Il ne prouve pas une exploitation ni une exécution de tâche.
+
+## 21. Réconciliation de la troisième revue indépendante
+
+Cette section complète les sections 11, 13 et 19–20 à la suite de la troisième revue statique. Elle ne modifie pas le code de base et ne transforme aucune proposition D3–D14 en décision acceptée.
+
+### 21.1 D11 — sérialisation des transactions, pas verrou singleton implicite
+
+Le CLI normal est lancé par processus et traite une requête avant de terminer. Plusieurs processus peuvent donc exister simultanément. Un verrou conservé pendant toute la durée de vie du CLI n'est pas équivalent à un verrou d'écriture pris par transaction : il bloquerait les autres lancements, sauf si un broker résident est introduit.
+
+Deux topologies restent ouvertes :
+- CLI multi-processus coopératifs utilisant une autorité transactionnelle locale commune ; les opérations sensibles relisent l'état courant après acquisition du writer lock et committent dans une transaction unique ;
+- broker résident unique, avec IPC authentifiée par connexion et stockage possédé par le broker.
+
+Un RLock Python ne coordonne pas des processus indépendants. Les commandes admin, bootstrap, maintenance, récupération, index, Working, DES et DPG ne doivent pas contourner l'autorité commune. D11 reste à arbitrer ; l'étude SQLite n'est qu'une recommandation provisoire.
+
+### 21.2 Audit d'autorisation : séparation logique et transaction physique
+
+L'Authorization Audit Store est distinct du DES par sa finalité, son schéma, son accès et son autorité logique. Pour un ALLOW, le reçu faisant autorité doit toutefois être écrit dans la même transaction physique que la consommation du ticket et l'état INVOCATION_COMMITTED. Un fichier ou une base séparée écrite après coup n'est qu'une projection, sauf protocole distribué explicitement conçu et démontré.
+
+Le DES peut recevoir ensuite une projection/outbox. Il ne prouve pas à lui seul que l'autorisation a été correctement engagée. En cas d'échec de l'autorité transactionnelle, zéro appel adaptateur.
+
+### 21.3 BindingSnapshot réellement consommée
+
+Le flux actuel résout une route agent/action depuis AgentRegistry et ne consomme pas le runtime_binding du Capability Index. Le futur Invocation Boundary doit donc résoudre une fois, depuis une source de confiance, la capacité et sa cible effective. La même BindingSnapshot doit lier capability_id, agent/action exacts, révision/état du binding, digest de l'implémentation approuvée et référence de l'adaptateur résolu.
+
+Le ticket doit référencer cette snapshot. Le commit revalide sa révision et son digest. L'invoker appelle la référence d'adaptateur issue de cette résolution ; il ne refait pas une sélection AgentRegistry ou Capability Index à partir des chaînes du payload après le commit. Si l'implémentation ne peut pas conserver la référence exacte, elle doit démontrer une revalidation atomique qui garantit le même mapping. Toute différence entraîne zéro appel.
+
+### 21.4 Claim du dispatch et paramètres immuables
+
+La transition INVOCATION_COMMITTED vers DISPATCH_CLAIMED doit être un changement d'état conditionnel atomique dans l'autorité transactionnelle. Un seul processus gagne le claim et peut tenter une seule remise. Après claim, crash ou réponse ambiguë signifie OUTCOME_UNKNOWN et aucun redispatch automatique.
+
+Les paramètres doivent être canonisés en une représentation déterministe et immuable en profondeur. Une dataclass gelée contenant des dictionnaires ou listes mutables ne suffit pas. Le fingerprint, le ticket et l'adaptateur doivent consommer le même snapshot de paramètres ; aucune mutation après autorisation ne doit changer les données remises.
+
+Pour les fichiers, identité du handle et stabilité du contenu sont deux garanties différentes. Le handle vérifié doit être celui consommé, mais si un autre processus peut modifier le même objet pendant la lecture, la conception ne doit pas revendiquer une photographie immuable du contenu. D6/D7 restent désactivées tant que les primitives et la sémantique ne sont pas définies.
+
+### 21.5 Tests complémentaires
+
+Les identifiants AUTH-55 à AUTH-68 sont déjà attribués dans les contrats existants. Les nouveaux cas utilisent AUTH-69 à AUTH-74 :
+
+| ID | Scénario | Résultat requis |
+| --- | --- | --- |
+| AUTH-69 | Deux processus CLI concurrents écrivent l'état de sécurité | Sérialisation transactionnelle, aucune mise à jour perdue |
+| AUTH-70 | Crash entre ticket, reçu ALLOW et état d'invocation | Atomicité physique ; aucun état partiellement autorisé |
+| AUTH-71 | Binding remplacé après autorisation | Zéro appel à une cible différente de la BindingSnapshot engagée |
+| AUTH-72 | Deux processus réclament le même dispatch | Un seul claim et une seule tentative de remise |
+| AUTH-73 | Mutation d'un objet imbriqué après fingerprint | Paramètres consommés identiques au snapshot autorisé |
+| AUTH-74 | Modification concurrente du contenu d'un fichier lu | Résultat conforme à la sémantique de stabilité ; sinon refus du scope |
+
+Tous ces tests sont proposés, non exécutés. Ils doivent utiliser de vrais processus distincts lorsque la concurrence est en jeu, un adaptateur espion pour compter les remises et des tests natifs sur les plateformes prises en charge.
