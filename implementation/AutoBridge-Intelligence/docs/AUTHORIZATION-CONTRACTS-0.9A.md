@@ -346,7 +346,7 @@ La conception est prête à être soumise à une décision 0.9B uniquement quand
 - D3–D14 sont décidées ou reportées avec leurs conséquences exactes ;
 - une technologie de stockage transactionnel est choisie et ses garanties Windows/Linux sont démontrables ;
 - les surfaces CLI, admin, catalogue et appels internes sont toutes affectées à une politique explicite ;
-- les tests AUTH-01 à AUTH-54 sont associés à des tests exécutables réels, comprenant des tests natifs et des injections de panne ;
+- les tests AUTH-01 à AUTH-67 sont associés à des tests exécutables réels, comprenant des tests natifs, des injections de panne, des scénarios opérateur et des cas de concurrence inter-processus ;
 - la revue indépendante n'identifie plus de contradiction bloquante.
 
 **Statut actuel : 0.9B BLOQUÉ.** Ce document ne constitue pas une autorisation d'implémenter des grants, un DPG ou un moteur d'exécution.
