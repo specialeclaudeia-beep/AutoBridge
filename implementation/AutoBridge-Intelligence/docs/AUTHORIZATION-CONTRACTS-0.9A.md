@@ -317,6 +317,7 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-40 à AUTH-42 | DelegationContext, Working, stockage | Propriété, frontière same-account documentée, délégation exacte à usage unique |
 | AUTH-43 à AUTH-48 | Scope et handles natifs | TOCTOU, namespaces, ADS, magic links, montages et hardlinks testés sur OS réel |
 | AUTH-49 à AUTH-54 | AuditReceipt, transaction, verrou, horloge | Anti-rollback, crash, révocation concurrente, durabilité, concurrence admin et recul temporel |
+| AUTH-55 à AUTH-57 | Entrée JSON, ingestion Capability Index, initialisation CLI/catalogue | Rejet des clés dupliquées et champs d'autorité, aucune ingestion implicite non documentée avant requête ; aucun grant/binding depuis un manifeste externe |
 
 Les tests d'intégration critiques doivent avoir un adaptateur espion qui incrémente un compteur seulement lorsqu'une invocation est réellement remise. Tout cas DENY doit se terminer avec compteur égal à zéro.
 
