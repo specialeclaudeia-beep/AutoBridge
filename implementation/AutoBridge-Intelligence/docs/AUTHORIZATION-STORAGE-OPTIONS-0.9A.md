@@ -190,3 +190,29 @@ Pourquoi ce n'est pas encore une décision :
 Aucune de ces décisions n'est prise par ce document.
 
 **Statut : 0.9B BLOQUÉ.** Étude et proposition seulement ; aucun code ni test runtime modifié ou exécuté.
+
+## 10. Réconciliation de la troisième revue indépendante
+
+### 10.1 Audit distinct logiquement, même transaction physiquement
+
+L'Authorization Audit Store doit rester distinct du DES sur le plan logique : finalité, schéma, accès et autorité de preuve propres aux décisions de sécurité. Cette séparation ne doit pas créer un deuxième commit physique pour le reçu ALLOW. Si SQLite est retenu, les tables grants/révocations, tickets, invocations, reçus d'audit et outbox de projection DES doivent appartenir à la même base et être modifiées dans la transaction de sécurité correspondante.
+
+Un fichier audit séparé, même écrit immédiatement après, ne satisfait pas l'atomicité ticket + reçu + INVOCATION_COMMITTED. L'outbox ne rend pas atomiques des écritures déjà séparées ; elle sert uniquement à publier une projection après un commit autoritaire.
+
+### 10.2 D11 — clarifier la propriété recherchée
+
+Le modèle privilégié à évaluer pour le CLI actuel est : plusieurs processus CLI peuvent vivre, mais un seul écrivain transactionnel agit à la fois sur la base locale commune. Chaque transaction prend le verrou d'écriture, relit les états déterminants sous ce verrou, applique les changements conditionnels et commit. Il ne faut jamais charger un état en mémoire avant le verrou puis le réécrire comme s'il était encore actuel.
+
+Le broker résident reste une alternative valide si l'on souhaite que lui seul possède le stockage, mais il ajoute une couche de cycle de vie et exige l'authentification de chaque connexion IPC. Le verrou singleton à vie directement dans chaque CLI n'est pas le même modèle et bloquerait les lancements simultanés.
+
+Cette préférence pour l'étude de SQLite local WAL reste une recommandation technique, pas une décision D11 acceptée par l'utilisateur. Il faut encore tester les vrais processus concurrents, les erreurs SQLITE_BUSY/IOERR, les arrêts brutaux et les plateformes/systèmes de fichiers retenus.
+
+### 10.3 Claim du dispatch hors de la transaction d'autorisation
+
+La transaction qui engage INVOCATION_COMMITTED ne doit pas être confondue avec la remise effective à l'adaptateur. Une seconde transition conditionnelle atomique INVOCATION_COMMITTED vers DISPATCH_CLAIMED doit permettre à un seul processus de gagner le droit d'effectuer une tentative de remise. Après ce claim, tout crash ou résultat ambigu devient OUTCOME_UNKNOWN et ne doit pas être redispatché automatiquement.
+
+Le stockage ne garantit pas l'effet externe exactement une fois. Il garantit au plus une tentative de dispatch si l'état DISPATCH_CLAIMED est durable et consommé de manière conditionnelle. Un crash peut donc brûler une autorisation sans effet visible ; cette conséquence doit être explicitement acceptée dans D10.
+
+### 10.4 État
+
+Cette section aligne l'étude de stockage sur les clarifications documentaires du rapport tiers. Elle ne choisit pas SQLite, ne ferme pas D9–D12 et n'autorise pas 0.9B.
