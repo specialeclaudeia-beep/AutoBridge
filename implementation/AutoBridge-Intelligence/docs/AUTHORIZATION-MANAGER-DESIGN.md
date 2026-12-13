@@ -639,7 +639,7 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 - les objets PrincipalContext, InvocationTicket, BindingSnapshot, DelegationContext et AuditReceipt auront un contrat cohérent ;
 - le point de linéarisation révocation/invocation et la récupération après crash seront définis ;
 - les primitives Windows/Linux et les versions minimales seront documentées ;
-- la matrice AUTH-01 à AUTH-74 sera attribuée à des tests concrets ;
+- la matrice AUTH-01 à AUTH-100 sera attribuée à des tests concrets ;
 - la revue statique finale ne laissera pas de contradiction entre le design et la carte d'enforcement.
 
 **Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
@@ -931,3 +931,17 @@ Cette réconciliation ne choisit pas à la place de l'utilisateur :
 - D14 : isolation des composants tiers.
 
 **Verdict maintenu : 0.9B BLOQUÉ.** Aucun runtime d'autorisation n'est implémenté par cette clarification. Aucun test n'est déclaré exécuté.
+
+## 31. Protocole transactionnel approfondi
+
+Le document [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md) développe les exigences de la section 21 en séquences transactionnelles, modèle de données, machine d'état, courses, politique d'erreur, matrice de crash et tests AUTH-75 à AUTH-100.
+
+Il clarifie en particulier :
+- la distinction entre réservation, commit INVOCATION_COMMITTED et claim DISPATCH_CLAIMED ;
+- l'atomicité physique du ticket, du reçu ALLOW et de l'état d'invocation, avec un Audit Store distinct logiquement du DES ;
+- la sérialisation des écrivains sans imposer nécessairement un processus unique vivant ;
+- la cohérence requise entre BindingSnapshot, route exacte et adaptateur réellement appelé ;
+- l'absence de récupération automatique ou de redispatch après une invocation engagée ou réclamée ;
+- les limites du protocole lorsqu'un effet métier ou externe se trouve hors de la base transactionnelle.
+
+Ce document est un contrat proposé et complémentaire, pas une décision technologique. SQLite WAL reste un candidat d'étude. D3–D14 restent ouverts, et 0.9B demeure bloqué.
