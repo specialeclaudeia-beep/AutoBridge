@@ -319,7 +319,14 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-49 à AUTH-54 | AuditReceipt, transaction, verrou, horloge | Anti-rollback, crash, révocation concurrente, durabilité, concurrence admin et recul temporel |
 | AUTH-55 à AUTH-57 | Entrée JSON, ingestion Capability Index, initialisation CLI/catalogue | Rejet des clés dupliquées et champs d'autorité, aucune ingestion implicite non documentée avant requête ; aucun grant/binding depuis un manifeste externe |
 | AUTH-58 à AUTH-60 | OperatorContext, ApprovalRecord, InvocationTicket | Aucun grant sans approbation opérateur authentifiée ; preuve liée à la demande exacte, non rejouable et expirante |
-| AUTH-61 à AUTH-67 | Autorité transactionnelle, AuditReceipt, verrou, sauvegarde | Sérialisation inter-processus, crash, durabilité, refus sur erreur et restauration anti-rollback sur OS réels | AUTH-68 | Bootstrap Working, outbox DES, récupération au démarrage | Effets persistants de reprise avant lecture/authentification de la requête ; aucune relance de tâche |
+| AUTH-61 à AUTH-67 | Autorité transactionnelle, AuditReceipt, verrou, sauvegarde | Sérialisation inter-processus, crash, durabilité, refus sur erreur et restauration anti-rollback sur OS réels |
+| AUTH-68 | Bootstrap Working, outbox DES, récupération au démarrage | Effets persistants de reprise avant lecture/authentification de la requête ; aucune relance de tâche |
+| AUTH-69 à AUTH-74 | Concurrence multiprocessus, atomicité ALLOW, BindingSnapshot, claim, paramètres immuables et stabilité fichiers | Une seule transaction/target/dispatch/representation ; refus si les garanties ne peuvent être prouvées |
+| AUTH-75 à AUTH-80 | Réservation, consommation de ticket, relecture sous writer lock, révocation, claim et atomicité | Aucun ticket réutilisé ; une seule transition gagnante ; ordre défini par les commits |
+| AUTH-81 à AUTH-86 | Crash après commit/claim, erreurs SQLite et configuration des connexions | Aucun redispatch ; fail closed ; paramètres de stockage vérifiés |
+| AUTH-87 à AUTH-91 | Binding, politique, administration et projection DES | La cible et la politique exactes sont revalidées ; les projections n'autorisent jamais |
+| AUTH-92 à AUTH-96 | Working, sauvegarde WAL, migrations et portabilité | Résultat ambigu non rejoué ; sauvegarde cohérente ; migration sérialisée ; plateforme testée |
+| AUTH-97 à AUTH-100 | Durabilité crash système, récupération multiprocessus, PID et effets externes | Aucun faux succès durable ni déduplication revendiquée sans preuve distante |
 | AUTH-69 | Concurrence CLI inter-processus | Transactions sérialisées, aucune mise à jour perdue |
 | AUTH-70 | Atomicité ticket/reçu/invocation sous crash | Tout ou rien dans l'autorité transactionnelle |
 | AUTH-71 | Substitution de binding/adaptateur après autorisation | Zéro invocation d'une cible différente |
@@ -352,7 +359,7 @@ La conception est prête à être soumise à une décision 0.9B uniquement quand
 - D3–D14 sont décidées ou reportées avec leurs conséquences exactes ;
 - une technologie de stockage transactionnel est choisie et ses garanties Windows/Linux sont démontrables ;
 - les surfaces CLI, admin, catalogue et appels internes sont toutes affectées à une politique explicite ;
-- les tests AUTH-01 à AUTH-74 sont associés à des tests exécutables réels, comprenant des tests natifs, des injections de panne, des scénarios opérateur et des cas de concurrence inter-processus ;
+- les tests AUTH-01 à AUTH-100 sont associés à des tests exécutables réels, comprenant des tests natifs, des injections de panne, des scénarios opérateur et des cas de concurrence inter-processus ;
 - la revue indépendante n'identifie plus de contradiction bloquante.
 
 **Statut actuel : 0.9B BLOQUÉ.** Ce document ne constitue pas une autorisation d'implémenter des grants, un DPG ou un moteur d'exécution.
@@ -500,3 +507,11 @@ La transition INVOCATION_COMMITTED vers DISPATCH_CLAIMED doit être atomique et 
 Le handle vérifié doit être celui consommé par l'adaptateur. Cette propriété ne prouve pas que le contenu reste immuable pendant la lecture si un autre processus peut modifier le même objet via un autre handle. La sémantique de lecture concurrente doit être spécifiée avant l'activation des scopes fichiers ; sinon, le scope concerné reste désactivé.
 
 AUTH-69 à AUTH-74 complètent la matrice. Ils sont proposés et non exécutés.
+
+## 15. Protocole transactionnel détaillé
+
+Le document [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md) est le développement opérationnel proposé des contrats InvocationTicket, BindingSnapshot et AuditReceipt. Il fixe les séquences T1 à T4, les conditions d'écriture, la distinction entre le commit ALLOW et le claim de dispatch, les cas de crash et les erreurs de stockage.
+
+Les identifiants AUTH-75 à AUTH-100 sont réservés aux tests de ce protocole. Ils sont proposés, non exécutés. Le document autonome ne remplace pas les contrats d'objets de ce fichier ; il précise comment ils doivent coopérer dans une autorité transactionnelle.
+
+Aucune implémentation, technologie de stockage ou décision D3–D14 n'est adoptée par ce renvoi. 0.9B reste bloqué.
