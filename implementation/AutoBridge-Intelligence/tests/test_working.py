@@ -290,6 +290,39 @@ class WorkingAgentAndIPOSTests(unittest.TestCase):
         self.assertEqual(working["status"], "READY_FOR_REVIEW")
         self.assertFalse(working["execution_started"])
 
+    def test_coordinator_startup_recovers_pending_outbox_events(self):
+        storage = Path(self.temp.name) / "workings"
+        event_directory = Path(self.temp.name) / "events"
+
+        class FailingPublisher:
+            def publish_idempotent(self, *_args, **_kwargs):
+                raise OSError("simulated DES outage")
+
+        original_manager = WorkingManager(
+            create_capability_index(), storage, event_system=FailingPublisher()
+        )
+        analysis = {"intent": "test", "parameters": {}, "missing_information": []}
+        pending = original_manager.create_from_plan(
+            request_id="REQ-BOOTSTRAP-RECOVERY",
+            goal="Test startup recovery",
+            original_request="Test",
+            analysis=analysis,
+            plan=_plan([_task("T01", "files.search")]),
+        )
+        self.assertEqual(pending["event_delivery_status"], "PENDING")
+
+        coordinator = create_coordinator(working_directory=storage)
+        events = DAREventSystem(event_directory)
+        journal = events.read_events(pending["working_id"])
+        self.assertEqual([event["event_type"] for event in journal], ["working.created"])
+
+        loaded = coordinator.dispatch(AgentRequest(
+            "working", "get_working", {"working_id": pending["working_id"]}
+        ))
+        self.assertTrue(loaded.ok, loaded.error)
+        self.assertEqual(loaded.result["event_outbox"], [])
+        self.assertEqual(loaded.result["event_delivery_status"], "DELIVERED")
+
     def test_working_agent_lists_and_reads_schedule(self):
         response = self.coordinator.dispatch(AgentRequest("ipos", "create_working", {
             "text": r"Find files named report.pdf in C:\Docs",
