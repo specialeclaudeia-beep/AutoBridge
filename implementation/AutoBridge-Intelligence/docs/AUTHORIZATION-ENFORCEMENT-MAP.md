@@ -494,3 +494,40 @@ Les actions d'administration doivent avoir une politique opérateur distincte. L
 Les contrats détaillés des objets `PrincipalContext`, `BindingSnapshot`, `InvocationTicket`, `DelegationContext` et `AuditReceipt`, leurs sources de confiance, invariants et tests associés sont décrits dans [AUTHORIZATION-CONTRACTS-0.9A.md](AUTHORIZATION-CONTRACTS-0.9A.md).
 
 **Statut :** proposition documentaire ; aucune classe correspondante n'est implémentée. Les contrats doivent être confrontés à la troisième revue indépendante avant d'être figés.
+
+## 17. Décodage JSON et import implicite à l'initialisation
+
+**Base examinée :** `DARA-INTEGRATION-TEST-2026-12`, commit `6484ca5f4c0ec7cee84b2678e63690de9afbda17`.
+
+### 17.1 Clés JSON dupliquées
+
+- `cli.main()` utilise `json.loads(raw)` sans hook de détection des clés dupliquées.
+- `transport/catalog_stdio.py` utilise `object_pairs_hook=_reject_duplicate_keys` et renvoie `INVALID_JSON` lorsqu'une clé est répétée.
+- Le futur point d'entrée de sécurité doit imposer le rejet récursif des clés dupliquées avant validation, canonicalisation, calcul d'empreinte et dispatch. Sinon, deux parseurs peuvent ne pas être d'accord sur la valeur effective d'un champ lié à l'invocation.
+- Le payload principal doit aussi avoir un schéma racine fermé : `agent`, `action`, `input` et les seuls champs optionnels explicitement versionnés. Un champ `principal_id`, `operator_id`, `role` ou `approved` envoyé par l'IA ne devient jamais une preuve d'identité ou d'approbation.
+
+### 17.2 Effets de bord avant lecture/traitement de la requête
+
+Le chemin actuel présente cet ordre :
+
+`cli.main() → create_coordinator() → create_capability_index() → sync_builtin_manifests() + scan_inbox() → lecture JSON stdin → Coordinator.dispatch()`
+
+Le lancement `--serve-catalog-stdio` appelle également `create_capability_index()` avant de traiter les messages. `scan_inbox()` parcourt les manifestes JSON déposés par l'utilisateur et les enregistre dans le Capability Index.
+
+Limites confirmées : `register_manifest()` valide les données ; un manifeste externe sans binding est enregistré en `NOT_BOUND`. Le code du manifeste n'est pas chargé ni exécuté par cette opération. L'effet observé est une mutation du registre et une possible modification des résultats catalogue/IPOS, pas une exécution de composant.
+
+### 17.3 Classification à retenir
+
+- Les six actions du protocole catalogue restent des opérations RPC de consultation.
+- Le processus qui les sert peut néanmoins effectuer une synchronisation et une ingestion au démarrage ; il n'est donc pas entièrement sans effet de bord.
+- Le lancement CLI JSON ordinaire peut aussi déclencher le scan avant même d'avoir lu ou authentifié la requête.
+- Cette ingestion doit être séparée du chemin de lecture ou documentée comme une opération autonome, avec origine, validation, audit et limites explicites. Elle ne peut pas attribuer de binding, de permission ni de grant.
+- Les commandes d'administration du Capability Index doivent rester distinctes de la route agent et disposer d'une frontière opérateur explicite avant qu'un contrôle d'accès soit revendiqué.
+
+### 17.4 Tests complémentaires proposés
+
+- **AUTH-55 :** clés JSON dupliquées à la racine et dans `input` ; rejet avant dispatch ; compteur agent = 0.
+- **AUTH-56 :** champs racine inconnus/réservés ; aucun ne peut modifier PrincipalContext/OperatorContext ni créer un grant.
+- **AUTH-57 :** démarrage du CLI et du catalogue avec manifeste dans inbox ; aucun import silencieux non attribué à une opération explicite ; l'élément externe reste NOT_BOUND et ne peut pas être invoqué.
+
+Aucun de ces tests n'est déclaré exécuté. Les constats ci-dessus sont des faits statiques sur la base de référence ; la séparation d'ingestion est une exigence de conception à arbitrer.
