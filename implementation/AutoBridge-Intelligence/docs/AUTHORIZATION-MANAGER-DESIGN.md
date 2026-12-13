@@ -633,7 +633,7 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 ### 20.6 Porte de sortie 0.9A
 
 0.9A ne sera considéré comme suffisamment spécifié que lorsque :
-- les décisions D1–D14 auront été arbitrées ou explicitement reportées avec leurs conséquences ;
+- D1 et D2, déjà acceptées pour la V1, seront respectées ; les décisions D3–D14 auront été arbitrées ou explicitement reportées avec leurs conséquences ;
 - les objets PrincipalContext, InvocationTicket, BindingSnapshot, DelegationContext et AuditReceipt auront un contrat cohérent ;
 - le point de linéarisation révocation/invocation et la récupération après crash seront définis ;
 - les primitives Windows/Linux et les versions minimales seront documentées ;
