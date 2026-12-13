@@ -804,3 +804,14 @@ L'identité du processus qui exécute AutoBridge représente le compte demandeur
 Les contrats détaillés des objets `PrincipalContext`, `BindingSnapshot`, `InvocationTicket`, `DelegationContext` et `AuditReceipt`, leurs sources de confiance, invariants et tests associés sont décrits dans [AUTHORIZATION-CONTRACTS-0.9A.md](AUTHORIZATION-CONTRACTS-0.9A.md).
 
 **Statut :** proposition documentaire ; aucune classe correspondante n'est implémentée. Les contrats doivent être confrontés à la troisième revue indépendante avant d'être figés.
+
+## 26. Entrée JSON stricte et import de manifestes au démarrage
+
+La vérification de la base au commit `6484ca5...` a fait apparaître deux exigences supplémentaires, détaillées dans [AUTHORIZATION-CONTRACTS-0.9A.md](AUTHORIZATION-CONTRACTS-0.9A.md), section 11, et dans [AUTHORIZATION-ENFORCEMENT-MAP.md](AUTHORIZATION-ENFORCEMENT-MAP.md), section 17.
+
+1. Le CLI JSON normal n'a pas le rejet récursif des clés JSON dupliquées déjà présent dans le parseur `catalog_stdio`. Le futur point d'entrée de sécurité doit rejeter ces messages avant fingerprint et dispatch, et définir une enveloppe racine fermée.
+2. `create_coordinator()` initialise le Capability Index et déclenche la synchronisation des manifestes intégrés ainsi que le scan de l'inbox avant que `cli.main()` lise la requête JSON. Le serveur catalogue déclenche lui aussi cette initialisation. Les actions catalogue restent des consultations, mais le démarrage du processus n'est pas entièrement sans effet de bord.
+
+Le scan ne charge ni n'exécute les manifestes déposés ; les manifestes externes sans binding restent `NOT_BOUND`. Il modifie néanmoins l'index persistant et peut changer les données de catalogue/planning. Il faut donc distinguer explicitement ingestion de manifestes, lecture de catalogue et invocation protégée. Aucune ingestion ne peut accorder un binding, une permission ou un grant.
+
+**Tests complémentaires proposés :** AUTH-55 (clés dupliquées), AUTH-56 (champs racine réservés/inconnus) et AUTH-57 (ingestion inbox implicite au démarrage). Aucun n'a été exécuté. 0.9B demeure bloqué.
