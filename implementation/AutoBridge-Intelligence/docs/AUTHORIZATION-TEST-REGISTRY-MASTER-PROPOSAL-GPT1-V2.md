@@ -2678,9 +2678,6 @@ Les références source sont conservées depuis V1 et les contenus des champs so
 - **14. Spy adapter :** YES — spy adapter requis ; compter les remises et capturer invocation_id, claim_id, binding/route, callable/build identity, params digest réellement consommé et résultat simulé.
 - **15. Tests connexes / crosswalk :** AUTH-33 — principal par compte OS ; ne couvre pas EUID/FSUID ni UID réattribué.
 - **16. Inconnues, maturité, phase et conditions de report :** PENDING_OWNER_DECISION(D7) pour AUTH-114-EUID-FSUID ; PENDING_OWNER_DECISION(D9) si AUTH-114-UID-LIFECYCLE suppose des grants persistants. Maturité M1 : sous-cas documentaires, credentials/fixtures exacts à préciser. Phase cible : 0.9C/Linux avant activation des opérations fichiers/grants persistants. Report : UID lifecycle NOT_APPLICABLE_WHILE_DISABLED uniquement si persistence grants est effectivement désactivée ; EUID/FSUID reste à qualifier avant contrôle fichier protégé.
-  Maturité M1 : scénario spécifié à un niveau documentaire ; aucune preuve M3/M4.
-  Phase cible : 0.9C pour grants persistants/anti-rollback ; si persistence désactivée, NOT_APPLICABLE_WHILE_DISABLED.
-  Report : grants persistants désactivés ; pas de revendication anti-rollback, NOT_APPLICABLE_WHILE_DISABLED.
 
 ### AUTH-115 — FilesAgent reçoit scope validé mais tente chemin reconstruit au lieu du handle
 
