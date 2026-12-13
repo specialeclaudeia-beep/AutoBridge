@@ -799,3 +799,8 @@ L'identité du processus qui exécute AutoBridge représente le compte demandeur
 - Tester séparément les chemins CLI d'administration, le transport catalogue lecture seule et le chemin JSON agent : leurs frontières ne doivent pas être confondues.
 - Aucune de ces garanties n'est implémentée ni testée à ce stade ; il s'agit d'exigences pour 0.9B/0.9C.
 
+## 25. Contrats de données détaillés
+
+Les contrats détaillés des objets `PrincipalContext`, `BindingSnapshot`, `InvocationTicket`, `DelegationContext` et `AuditReceipt`, leurs sources de confiance, invariants et tests associés sont décrits dans [AUTHORIZATION-CONTRACTS-0.9A.md](AUTHORIZATION-CONTRACTS-0.9A.md).
+
+**Statut :** proposition documentaire ; aucune classe correspondante n'est implémentée. Les contrats doivent être confrontés à la troisième revue indépendante avant d'être figés.
