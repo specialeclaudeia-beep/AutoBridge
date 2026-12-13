@@ -613,22 +613,22 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 
 ### 20.5 Décisions utilisateur requises avant de figer le contrat
 
-| Décision | Options | Recommandation de départ |
-| --- | --- | --- |
-| D1 — Identité | Par compte OS / par application IA | Par compte OS pour un premier incrément honnête ; par application seulement avec enrôlement/isolation réelle |
-| D2 — Clients du même compte | Même principal / isolation stricte | Même principal explicitement, si l'utilisateur accepte cette limite |
-| D3 — Consentement | Ponctuel / grants persistants | Ponctuel à usage unique d'abord |
-| D4 — Permissions | Manifeste seul / politique minimale de confiance + manifeste | Politique de confiance obligatoire |
-| D5 — Ticket d'invocation | Booléen / ticket lié et consommable | Ticket opaque à usage unique |
-| D6 — Scope fichier | Chemin logique / handle natif vérifié | Handle réellement utilisé ; lecture seule |
-| D7 — Périmètre fichiers v1 | UNC/ADS/namespaces device acceptés ou refusés | Les refuser |
-| D8 — Working | Partage implicite / propriétaire par défaut | Propriétaire uniquement, aucun partage implicite |
-| D9 — Anti-rollback | Non / checkpoint protégé | Requis avant grants persistants présentés comme résistants au rollback |
-| D10 — Crash et révocation | Reprise automatique / blocage conservateur | Aucun rejeu automatique après état ambigu |
-| D11 — Concurrence | Multi-processus / écrivain unique | Écrivain unique imposé par verrou OS |
-| D12 — Stockage | Fichiers locaux / réseau-synchronisé | Fichiers locaux uniquement au premier incrément |
-| D13 — Horloge | Horloge murale seule / politique anti-recul | High-water mark et refus si incohérence |
-| D14 — Isolation de code tiers | Même processus / processus isolé | Pas de code tiers non fiable dans le processus privilégié |
+| Décision | Options | Recommandation de départ | Statut |
+| --- | --- | --- | --- |
+| D1 — Identité | Par compte OS / par application IA | Par compte OS ; par application seulement avec enrôlement/isolation réelle | **Accepté par l'utilisateur — V1** |
+| D2 — Clients du même compte | Même principal / isolation stricte | Même principal pour les clients exécutés sous le même compte | **Accepté par l'utilisateur — V1** |
+| D3 — Consentement | Ponctuel / grants persistants | Ponctuel à usage unique d'abord | À arbitrer |
+| D4 — Permissions | Manifeste seul / politique minimale de confiance + manifeste | Politique de confiance obligatoire | À arbitrer |
+| D5 — Ticket d'invocation | Booléen / ticket lié et consommable | Ticket opaque à usage unique | À arbitrer |
+| D6 — Scope fichier | Chemin logique / handle natif vérifié | Handle réellement utilisé ; lecture seule | À arbitrer |
+| D7 — Périmètre fichiers v1 | UNC/ADS/namespaces device acceptés ou refusés | Les refuser | À arbitrer |
+| D8 — Working | Partage implicite / propriétaire par défaut | Propriétaire uniquement, aucun partage implicite | À arbitrer |
+| D9 — Anti-rollback | Non / checkpoint protégé | Requis avant grants persistants présentés comme résistants au rollback | À arbitrer |
+| D10 — Crash et révocation | Reprise automatique / blocage conservateur | Aucun rejeu automatique après état ambigu | À arbitrer |
+| D11 — Concurrence | Multi-processus / écrivain unique | Écrivain unique imposé par verrou OS | À arbitrer |
+| D12 — Stockage | Fichiers locaux / réseau-synchronisé | Fichiers locaux uniquement au premier incrément | À arbitrer |
+| D13 — Horloge | Horloge murale seule / politique anti-recul | High-water mark et refus si incohérence | À arbitrer |
+| D14 — Isolation de code tiers | Même processus / processus isolé | Pas de code tiers non fiable dans le processus privilégié | À arbitrer |
 
 ### 20.6 Porte de sortie 0.9A
 
