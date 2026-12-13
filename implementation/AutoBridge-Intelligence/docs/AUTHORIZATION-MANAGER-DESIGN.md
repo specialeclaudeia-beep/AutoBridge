@@ -815,3 +815,11 @@ La vérification de la base au commit `6484ca5...` a fait apparaître deux exige
 Le scan ne charge ni n'exécute les manifestes déposés ; les manifestes externes sans binding restent `NOT_BOUND`. Il modifie néanmoins l'index persistant et peut changer les données de catalogue/planning. Il faut donc distinguer explicitement ingestion de manifestes, lecture de catalogue et invocation protégée. Aucune ingestion ne peut accorder un binding, une permission ou un grant.
 
 **Tests complémentaires proposés :** AUTH-55 (clés dupliquées), AUTH-56 (champs racine réservés/inconnus) et AUTH-57 (ingestion inbox implicite au démarrage). Aucun n'a été exécuté. 0.9B demeure bloqué.
+
+## 27. Séparation principal demandeur / opérateur approbateur
+
+La décision D1/D2 identifie le compte OS demandeur ; elle ne prouve pas qu'un humain a approuvé un grant. Une IA lancée sous le même compte partage le principal et peut donc accéder aux mêmes ressources OS que l'utilisateur. En conséquence, **le SID/UID seul ne peut pas être utilisé comme preuve qu'une demande d'approbation vient d'un humain**.
+
+Le document [AUTHORIZATION-CONTRACTS-0.9A.md](AUTHORIZATION-CONTRACTS-0.9A.md), section 12, propose un `OperatorContext` et un `ApprovalRecord` liés à un canal de contrôle distinct, une action humaine explicite et un digest exact de la demande. Ce modèle est une proposition ; D3 reste ouvert et aucun canal d'approbation n'est implémenté.
+
+Sans preuve opérateur valide, l'émission ou la révocation d'un grant doit être refusée. Une approbation rejouée, expirée ou liée à une autre route, un autre scope, un autre principal ou un autre binding ne peut pas autoriser l'invocation. AUTH-58 à AUTH-60 couvrent ces invariants ; ils ne sont pas exécutés.
