@@ -18,6 +18,8 @@ Une capacité déclarée, enregistrée, liée ou READY n'est jamais autorisée p
 
 L'Authorization Manager n'est ni un planificateur, ni un moteur d'exécution, ni un agent. Il ne choisit pas les objectifs à poursuivre et n'exécute aucune action.
 
+Le carnet d'architecture DARA utilise déjà le nom **DPG — DARA Permission Gate** pour la couche de contrôle des autorisations. Dans cette proposition, « Authorization Manager » désigne le service logique qui calcule et gère les décisions/grants ; le nom de module et l'articulation exacte avec le DPG restent à harmoniser avant de figer les API.
+
 ## 2. Situation observée dans la base d'intégration
 
 Dans le commit de référence :
