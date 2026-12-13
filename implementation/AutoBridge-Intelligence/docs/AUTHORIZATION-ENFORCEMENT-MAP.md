@@ -1,0 +1,306 @@
+# Authorization Enforcement Map — DARA 0.9A
+
+**Statut :** analyse de conception basée sur le code intégré ; à confronter à l'audit indépendant.  
+**Base examinée :** DARA-INTEGRATION-TEST-2026-12, commit 6484ca5f4c0ec7cee84b2678e63690de9afbda17.  
+**Document associé :** AUTHORIZATION-MANAGER-DESIGN.md.  
+**Aucun contrôle runtime n'est implémenté dans cette note.**
+
+## 1. Résumé du constat
+
+La base dispose de déclarations de permissions dans les manifestes et de l'information authorization_required dans le Capability Index. Elle ne dispose pas encore d'une identité de principal transportée par la requête ni d'un point d'application des permissions.
+
+Le chemin principal actuel est :
+
+stdin JSON → cli.main() → AgentRequest(agent, action, input) → Coordinator.dispatch() → AgentRegistry.get() → agent.handle(action, input)
+
+Le Coordinateur ne consulte actuellement ni un principal authentifié, ni un moteur de politique, ni un registre de grants avant l'appel à l'agent.
+
+Il existe également deux surfaces distinctes qui doivent être traitées explicitement :
+- catalog-stdio : transport local autonome et explicitement en lecture seule, sans accès aux actions d'exécution ;
+- les commandes d'administration CLI du Capability Index : elles permettent notamment l'inscription de manifestes et le scan de l'inbox, mais ne créent pas de runtime binding ni de permission.
+
+Un futur DPG ne doit pas être ajouté seulement au chemin CLI principal puis présenté comme une barrière universelle. Il faut définir pour chaque surface si elle est protégée, volontairement publique en lecture seule, ou réservée à l'administration de confiance.
+
+## 2. Inventaire des surfaces
+
+### 2.1 Requête JSON du CLI
+
+**Fichiers :** src/ab_intelligence/cli.py, src/ab_intelligence/core/contracts.py, src/ab_intelligence/core/coordinator.py.
+
+- cli.main() lit une requête JSON sur stdin.
+- Les clés de la requête sont actuellement agent, action et input.
+- AgentRequest transporte exactement ces trois valeurs.
+- Aucun champ principal_id, identité de session, client authentifié ou preuve d'approbation n'est transporté.
+- Coordinator.dispatch() recherche l'agent dans le registre puis appelle directement agent.handle().
+
+**Conséquence de conception :** le principal ne peut pas être accepté comme une chaîne fournie dans le JSON d'une IA. Il doit être créé par une frontière de confiance avant l'appel à dispatch, puis injecté dans un contexte non contrôlé par le payload.
+
+Le schéma de requête utilisateur et le contexte d'identité doivent être séparés. Ajouter principal_id à input ne résout pas l'authentification.
+
+### 2.2 Coordinateur et registre d'agents
+
+**Fichiers :** src/ab_intelligence/bootstrap.py, src/ab_intelligence/core/coordinator.py, src/ab_intelligence/core/registry.py.
+
+Le bootstrap enregistre actuellement les agents suivants :
+- system ;
+- files ;
+- aavp ;
+- catalog ;
+- ipos ;
+- working.
+
+Le Coordinateur fait un dispatch générique sur agent et action. Il ne résout pas lui-même le contrat d'une capacité du Capability Index et ne compare pas ses required_permissions à une autorisation.
+
+**Conséquence de conception :** le routage actuel mélange des capacités GAAP déclarées dans les manifestes et des services de plateforme qui ne sont pas déclarés comme composants Capability Index. Une politique future doit connaître les deux catégories, sans accepter une politique fournie par le manifeste externe.
+
+Deux types d'invocation sont à distinguer :
+
+1. **Invocation de capacité GAAP** : résolution exacte du capability_id et de la liaison locale de confiance ; exigences de permission obtenues depuis le manifeste validé du Capability Index, jamais depuis le payload.
+2. **Opération de plateforme** : agent.action protégé par une table de politiques intégrée et contrôlée par le code de DARA, indépendante des manifestes déposés dans l'inbox.
+
+Une route sans règle de politique explicite ne doit pas être considérée implicitement publique. Toute exception publique doit être déclarée et limitée à une action effectivement en lecture seule.
+
+### 2.3 Transport catalogue JSON Lines
+
+**Fichiers :** src/ab_intelligence/transport/catalog_stdio.py, src/ab_intelligence/agents/catalog_agent.py, src/ab_intelligence/cli.py.
+
+Le transport AB_CATALOG_STDIO_1.0 :
+- communique par stdin/stdout d'un processus local ;
+- expose un ensemble fixe de six actions de consultation ;
+- refuse les actions inconnues et les paramètres supplémentaires ;
+- ne propose aucune action d'inscription, de grant, de permission ou d'exécution.
+
+**Conséquence de conception :** il peut rester une surface de consultation volontairement publique à l'intérieur du périmètre de confiance local, à condition que l'information exposée reste non sensible. Il faut le documenter comme exception explicite et conserver les tests garantissant l'absence de mutation du Capability Index. Si le catalogue doit devenir privé par utilisateur, le transport devra recevoir un contexte authentifié via son hôte ; il ne peut pas inventer ce contexte depuis le JSON de catalogue.
+
+Le catalogue public ne doit jamais exposer runtime_binding, chemins de stockage, secrets, grants ou identités privées.
+
+### 2.4 Commandes d'administration du CLI
+
+**Fichier :** src/ab_intelligence/cli.py.
+
+Les commandes comprennent notamment :
+- --index-register <manifest.json> ;
+- --index-scan-inbox ;
+- --index-status, --index-list, --index-search, --index-show, --index-export.
+
+Les commandes d'inscription et de scan modifient l'état du registre. Toutefois, register_manifest_file() inscrit les manifestes externes sans runtime binding : ils passent à NOT_BOUND et ne deviennent pas disponibles à l'exécution par la seule inscription.
+
+**Conséquence de conception :** ces commandes appartiennent au plan de contrôle administratif, pas au plan d'appel normal des composants. Elles nécessitent une politique d'administration et une frontière opérateur explicites. Leur séparation dans la CLI ne constitue pas, à elle seule, une authentification. Le système d'autorisations des appels GAAP ne doit pas être confondu avec la protection des commandes de maintenance du registre.
+
+### 2.5 Agents et services de plateforme
+
+| Route | Type | Effet observé | Protection à spécifier |
+| --- | --- | --- | --- |
+| files.search | Capacité GAAP | Parcourt les noms dans un dossier explicite, sans lire les contenus | Permission filesystem.read et scope de dossier |
+| system.info | Capacité GAAP | Lit des métadonnées système de base | Permission system.read, scope d'action |
+| system.list_actions | Capacité GAAP | Liste les actions System exposées | Permission system.read, scope d'action |
+| aavp.file_integrity | Capacité AAVP | Lit un fichier explicite et calcule une empreinte | Permission filesystem.read et scope fichier/racine |
+| aavp.contract.validate | Capacité AAVP | Lit un contrat depuis le Capability Index et valide un résultat fourni | Permission capability.read |
+| catalog.* | Service plateforme | Consultation du catalogue et des métadonnées | Politique plateforme explicite ; lecture publique locale éventuelle |
+| ipos.supported_intents | Service plateforme | Expose les intentions supportées | Politique plateforme explicite ; lecture publique locale éventuelle |
+| ipos.analyze_request | Service plateforme | Analyse déterministe et produit un plan, sans exécution | Politique de requête/planification |
+| ipos.create_working | Service plateforme | Crée et persiste un Working | Politique de création de Working |
+| working.list_workings, get_working, get_schedule | Service plateforme | Lit les Workings et leur planification | Politique de lecture du Working |
+| working.pause_working, resume_working, cancel_working | Service plateforme | Modifie l'état de gestion d'un Working | Politique de gestion du Working |
+
+La table ci-dessus est un inventaire d'effets et une proposition de couverture, pas une liste de permissions déjà implémentées. Les identifiants de permission de plateforme restent à valider.
+
+### 2.6 Services internes et appels directs
+
+- IPOSAgent.create_working() appelle directement WorkingManager.create_from_plan().
+- WorkingAgent appelle directement les méthodes du Working Manager.
+- AAVPAgent lit le contrat de sortie dans le Capability Index.
+- WorkingManager publie des événements via DES.
+
+Ces appels internes ne doivent pas déclencher des demandes d'autorisation artificielles à chaque appel de méthode si une seule opération de haut niveau est déjà autorisée. En revanche, aucun chemin qui réalise un effet externe ou une mutation protégée ne doit pouvoir atteindre l'implémentation sans passer par le point d'application défini.
+
+Une décision prise par le Coordinateur ne doit pas être réutilisée pour une opération différente, une nouvelle ressource ou des paramètres modifiés.
+
+## 3. Limite de sécurité du processus Python
+
+Un contrôle placé dans Coordinator.dispatch() peut protéger les requêtes qui passent par le protocole CLI actuel. Il ne constitue pas une sandbox contre du code Python arbitraire exécuté dans le même processus.
+
+Si un composant non fiable est chargé comme du code Python dans le processus privilégié, il peut potentiellement appeler des objets internes, ouvrir ses propres fichiers ou contourner une classe de contrôle. Une vérification au niveau des méthodes Python n'est pas une frontière de sécurité contre du code arbitraire qui partage les mêmes privilèges OS.
+
+**Principe proposé :**
+- les composants intégrés et explicitement approuvés peuvent rester dans le domaine de confiance du processus principal, sous réserve d'un point d'invocation central ;
+- les composants tiers ou non fiables ne doivent pas être considérés sûrs parce qu'ils possèdent un manifeste valide ou une runtime binding ;
+- avant de permettre l'exécution de code tiers, il faut un domaine d'exécution isolé et des restrictions OS effectives (identité de processus dédiée, ACL, limites de ressources et IPC authentifié). Le DPG applicatif seul ne suffit pas contre un code malveillant qui partage le même compte et le même processus.
+
+La portée exacte de l'isolation (processus distinct, compte distinct, service Windows, conteneur ou autre) est une décision ultérieure ; aucune technologie n'est imposée par cette carte.
+
+## 4. Architecture cible candidate
+
+### 4.1 Contexte principal
+
+Créer un objet immuable PrincipalContext à la frontière de confiance. Champs conceptuels :
+
+- principal_id ;
+- principal_type (par exemple operator, local_client, service) ;
+- authn_method ;
+- session_id ;
+- issued_at ;
+- authenticated ;
+- issuer_id.
+
+Il est interdit de construire cet objet à partir d'une simple clé JSON envoyée par l'agent. Si l'hôte ne peut pas authentifier le client, le principal est UNKNOWN et les routes protégées sont refusées.
+
+### 4.2 Contexte d'invocation
+
+Séparer la requête fonctionnelle des métadonnées d'identité :
+
+- AgentRequest : agent, action, input (contrat fonctionnel actuel) ;
+- InvocationContext : PrincipalContext, request_id, working_id facultatif, source transport, corrélation et informations de politique.
+
+L'hôte de transport construit InvocationContext. Un agent ne peut pas modifier le principal pendant l'exécution.
+
+### 4.3 Résolution des exigences
+
+La politique doit déterminer les exigences depuis une source de confiance :
+
+- capacité manifestée : capability_id résolu dans le Capability Index ; required_permissions lues depuis le manifeste validé et conservé dans l'index ;
+- opération de plateforme : règle intégrée, versionnée et testée, indexée par route exacte agent.action ;
+- champ de permission absent, vide alors qu'une permission est requise, inconnu ou non pris en charge : refus ou statut non pris en charge explicite, jamais autorisation implicite.
+
+Un manifeste externe n'a pas le droit de créer une nouvelle catégorie d'autorité, d'enregistrer un rôle opérateur ou de déclarer qu'une route est publique. Le manifeste décrit les besoins de la capacité ; seule la politique de plateforme décide comment ces besoins sont mappés aux grants.
+
+### 4.4 Résolution du scope
+
+Le scope doit être produit par un résolveur de ressources typé et approuvé pour chaque capability/permission. Ne pas faire confiance à une chaîne libre envoyée par l'appelant comme preuve de scope.
+
+Pour filesystem.read, la décision doit lier au minimum :
+- le dossier racine autorisé par le grant ;
+- le dossier effectif demandé par files.search, ou le fichier effectif demandé par aavp.file_integrity ;
+- la méthode de normalisation et les règles de traversée ;
+- l'identité de la ressource évaluée.
+
+Les comparaisons de chemin par préfixe de chaîne sont interdites. La canonicalisation doit tenir compte des séparateurs et casses Windows, chemins UNC, liens symboliques, jonctions et reparse points. Une solution qui valide le chemin puis ouvre plus tard un objet différent doit traiter le risque TOCTOU. Des tests Windows spécifiques sont requis avant d'autoriser une lecture par scope de dossier.
+
+Pour system.read, un scope par action explicite peut suffire. Pour capability.read, un scope limité aux métadonnées publiques de capacité est envisageable ; il ne doit jamais donner accès aux runtime bindings internes.
+
+### 4.5 Décision et invocation
+
+Séquence proposée pour une future invocation protégée :
+
+1. recevoir l'appel depuis un transport identifié ;
+2. obtenir un InvocationContext dont le principal est authentifié par l'hôte ;
+3. résoudre l'action exacte et le composant lié de confiance ;
+4. obtenir les permissions requises depuis le manifeste validé ou la politique de plateforme ;
+5. valider les entrées, puis calculer les scopes effectifs avec un résolveur dédié ;
+6. demander une décision au DPG/Authorization Manager ;
+7. si la décision est DENY, retourner un refus sans appeler l'agent ;
+8. si la décision est ALLOW, persister l'événement d'audit requis avant l'appel ; si cette persistance échoue, refuser ;
+9. appeler le composant via un invoker contrôlé ;
+10. enregistrer séparément le résultat/échec de l'opération et conserver la corrélation avec la décision.
+
+Une décision ALLOW n'est pas un ordre d'exécuter, ne contourne pas l'état READY du composant et ne remplace pas les vérifications AAVP. L'ordonnanceur, l'autorisation et le moteur d'exécution restent des responsabilités séparées.
+
+### 4.6 Invocation de plateforme
+
+Le premier incrément doit définir une table explicite et fermée des opérations plateforme :
+
+- chaque entrée nomme une route agent/action exacte ;
+- chaque entrée indique si elle est publique, protégée ou réservée au contrôle d'administration ;
+- les exigences et le type de scope sont définis dans le code de DARA, pas fournis dans le payload ;
+- une route inconnue ou absente de la table est refusée par défaut.
+
+Les permissions possibles dara.request.analyze, dara.working.create, dara.working.read, dara.working.manage, dara.catalog.read sont des identifiants candidats à discuter, non des permissions déjà adoptées.
+
+## 5. Contrats Python conceptuels
+
+Ces formes illustrent les frontières de données, sans figer les noms définitifs :
+
+~~~python
+@dataclass(frozen=True)
+class PrincipalContext:
+    principal_id: str
+    principal_type: str
+    authn_method: str
+    session_id: str
+    authenticated: bool
+    issuer_id: str
+
+@dataclass(frozen=True)
+class InvocationContext:
+    principal: PrincipalContext
+    request_id: str
+    transport_id: str
+    working_id: str | None = None
+
+@dataclass(frozen=True)
+class AuthorizationRequest:
+    principal: PrincipalContext
+    capability_id: str
+    required_permissions: tuple[str, ...]
+    resource_scope: dict[str, object]
+    request_fingerprint: str
+    policy_revision: int
+
+@dataclass(frozen=True)
+class AuthorizationDecision:
+    decision_id: str
+    allowed: bool
+    code: str
+    evaluated_grant_ids: tuple[str, ...]
+    policy_revision: int
+    decided_at: str
+~~~
+
+Règles :
+- les types immuables réduisent les mutations accidentelles, mais ne remplacent pas une frontière de confiance OS ;
+- le code d'appel ne peut pas choisir arbitrairement required_permissions ou policy_revision ;
+- un fingerprint doit être calculé depuis une représentation canonique des paramètres pertinents et du scope, pas reçu de l'IA ;
+- les secrets et jetons d'approbation ne doivent jamais être inclus dans le DES ;
+- les types et noms définitifs doivent être décidés avec l'audit indépendant avant implémentation.
+
+## 6. Répartition des opérations protégées
+
+| Domaine | Autorité de politique | Exemple de route |
+| --- | --- | --- |
+| Capacité GAAP/AAVP | Manifeste validé + règles DPG | files.search |
+| Services IPOS | Politique plateforme intégrée | ipos.create_working |
+| Services Working | Politique plateforme intégrée + scope par Working | working.cancel_working |
+| Catalogue public | Exception lecture seule explicite | catalog.list_components |
+| Catalogue administration | Canal opérateur distinct | --index-register |
+| Gestion des grants | Canal opérateur distinct et authentifié | grant / revoke |
+| Journal DES | Service interne, non source d'autorisation | authorization.allowed |
+
+Le nom d'une route, un event_id ou un request_id ne constitue pas une identité ou une preuve d'autorisation.
+
+## 7. Tests d'acceptation spécifiques à la carte d'invocation
+
+1. Requête CLI avec principal_id injecté dans input : la valeur est ignorée comme identité et la vraie identité vient uniquement du contexte hôte.
+2. Requête via CLI protégée sans principal authentifié : refus avant tout appel à Agent.handle.
+3. Route agent/action inconnue de la table de politique : refus par défaut.
+4. Appel à files.search avec grant pour system.info : refus.
+5. Capacité READY et runtime binding valide mais aucun grant : refus.
+6. Manifeste externe valide mais NOT_BOUND : aucune invocation, même avec grant.
+7. Appel à un agent via un chemin externe ne passant pas par l'invoker : inaccessible depuis les surfaces client prises en charge ou bloqué par l'isolation.
+8. Transport catalogue : reste limité aux six actions de lecture, refuse l'inscription et ne modifie pas la révision du Capability Index.
+9. Commande d'administration du registre : n'est accessible qu'à une frontière opérateur explicitement désignée ; elle ne crée pas de grant.
+10. files.search et aavp.file_integrity : chemins Windows hors scope, UNC, traversée, junction/reparse et changements de cible ne doivent pas permettre de lire une ressource hors scope.
+11. Échec de persistance de l'événement ALLOW : aucun appel d'agent.
+12. Grant révoqué ou périmé : refus même après redémarrage ou après une décision précédente.
+13. Mutation des paramètres après approbation : nouvelle décision exigée.
+14. Échec AAVP FAILED ou INCONCLUSIVE : ne doit jamais être interprété comme une autorisation.
+
+## 8. Questions à confronter à l'audit indépendant
+
+- Le Coordinateur doit-il devenir l'unique point d'invocation pour les routes de service, ou faut-il un Execution Broker séparé qui possède les runtime bindings ?
+- Les opérations Working doivent-elles exiger des permissions distinctes dans le premier incrément, ou relèvent-elles d'un contrôle de session opérateur ?
+- Le transport catalogue doit-il rester volontairement public en lecture seule ?
+- Les commandes de modification du Capability Index doivent-elles être séparées du CLI normal et protégées par une frontière opérateur locale ?
+- Quel mécanisme d'identité authentifiée existe réellement pour les clients locaux ? Le contrat actuel ne permet pas de le déduire.
+- Quel niveau d'isolation est nécessaire avant de charger un composant externe comme du code exécutable ?
+
+## 9. Conclusion provisoire
+
+Le premier obstacle n'est pas la structure d'un fichier de grants : c'est l'absence d'une identité de principal et d'un point d'application couvrant les différentes surfaces.
+
+Le travail 0.9A doit donc décider en priorité :
+1. de la frontière d'authentification ;
+2. de la classification des routes (GAAP/AAVP, plateforme, catalogue public, administration) ;
+3. du point central d'invocation ;
+4. de la stratégie d'isolation des composants non fiables.
+
+Un registre de grants ou une API authorize() ajoutée sans ces quatre décisions créerait une impression de sécurité sans garantie suffisante.
