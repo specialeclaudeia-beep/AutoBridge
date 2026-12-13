@@ -224,3 +224,36 @@ Le document [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTI
 Il précise notamment que l'Authorization Audit Store est distinct du DES logiquement, mais que le reçu ALLOW faisant autorité doit partager la transaction physique avec le ticket consommé et INVOCATION_COMMITTED. Il distingue le singleton résident du writer lock transactionnel, traite le binding extérieur au stockage et définit le comportement conservateur après crash.
 
 La matrice AUTH-75 à AUTH-100 complète les tests de stockage et de transaction existants. Aucun de ces tests n'est déclaré exécuté. SQLite local WAL reste une option à évaluer, pas un choix accepté ; D9 à D12 demeurent ouverts.
+
+ 
+## 12. Stockages auxiliaires et cohérence inter-processus révélés par G1
+
+Le choix d'une autorité transactionnelle pour le DPG ne rend pas transactionnels les autres stockages existants. La base de code de référence conserve trois domaines persistants séparés : Capability Index JSON, Workings JSON individuels et journal DES JSONL. Chacun utilise un `threading.RLock` local à son instance Python.
+
+### 12.1 Capability Index
+
+Chaque processus peut charger son propre état d'index en mémoire puis réécrire le fichier complet. Le verrou `RLock` ne sérialise pas deux processus. Une mise à jour concurrente peut être perdue par le dernier remplacement. La future autorité doit contenir les bindings réellement approuvés et leurs révisions ; le Capability Index peut demeurer un catalogue descriptif, mais son JSON ne doit pas être la racine d'autorité pour la sélection d'un adaptateur.
+
+### 12.2 Working
+
+Les opérations de Working suivent un cycle lecture/modification/remplacement de fichier avec verrou local. Deux processus peuvent charger des versions divergentes d'un même Working. Le protocole d'autorisation ne couvre pas la mutation métier Working simplement parce qu'il a consommé un ticket. Si les Workings restent en JSON, leur cycle lecture-modification-écriture doit acquérir un verrou inter-processus commun avant la relecture et la sauvegarde, avec détection de révision ; sinon il faut envisager leur déplacement vers une autorité de stockage commune.
+
+Les routes qui semblent consultatives peuvent également écrire : get_working/list_workings/get_schedule appellent la livraison d'outbox et sauvegardent l'acquittement ; get_schedule peut en outre mettre à jour le planning persisté. Les fonctions de lecture pures doivent être séparées des opérations de réconciliation/maintenance. Cette séparation est nécessaire quelle que soit la technologie de stockage retenue.
+
+### 12.3 DES
+
+Le DES append son journal après avoir chargé les événements et calculé `sequence = len(events) + 1`, sous un RLock local. Le test de concurrence existant utilise des threads ; il ne démontre pas l'unicité de séquence entre processus. Deux processus peuvent calculer la même prochaine séquence avant leurs append.
+
+Si DES reste une projection externe, son writer doit avoir une sérialisation inter-processus réelle ou être remplacé/adossé à une table d'événements transactionnelle. L'idempotence `event_id` actuelle protège un scénario répétitif dans une instance, mais ne suffit pas à rendre atomiques les vérifications et append entre plusieurs processus. Les champs `source` et `payload` reçus de l'outbox restent des données, pas une authentification de producteur.
+
+### 12.4 Maintenance et limites de l'autorité SQLite
+
+Le bootstrap importe/synchronise les manifestes et récupère les outboxes avant la lecture JSON. Les commandes admin modifient l'index en dehors de Coordinator. Tous ces chemins doivent être classifiés et coordonnés ; ils ne sont pas protégés par une transaction SQLite du DPG s'ils continuent à écrire des fichiers indépendants.
+
+Deux architectures cohérentes restent possibles : déplacer dans la même autorité transactionnelle toute donnée qui détermine une décision de sécurité, et maintenir les autres données métier/projection avec leurs propres transactions/verrous correctement bornés ; ou mettre en place un protocole coordonné inter-stores avec révisions, verrous communs, récupération et refus fail-closed. Un simple digest du Capability Index extérieur ne rend pas les commits atomiques.
+
+Les mutations Working et DES ne doivent pas nécessairement être fusionnées dans la base DPG si elles ne constituent pas la preuve d'autorisation. Mais leur concurrence et leurs effets doivent rester corrects indépendamment, et aucun événement DES ne peut devenir une preuve ALLOW.
+
+### 12.5 Tests de stockage ajoutés
+
+Les cas AUTH-108 et AUTH-109 du protocole sont requis pour la concurrence Working/DES et les effets de bootstrap. AUTH-105 couvre le lien entre binding approuvé et transaction. Ils sont proposés, non exécutés. D11/D12 restent ouverts.
