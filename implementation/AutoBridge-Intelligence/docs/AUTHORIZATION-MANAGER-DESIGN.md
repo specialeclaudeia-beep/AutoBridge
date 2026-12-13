@@ -507,22 +507,22 @@ Les tests de Working doivent également couvrir list, get_schedule, pause et res
 
 La revue indépendante valide la direction générale, mais ne peut pas prendre les décisions à la place de l'utilisateur. Les propositions de départ sont :
 
-| Sujet | Proposition technique | Statut |
-| --- | --- | --- |
-| D1 — Identité | Principal authentifié au niveau du compte OS ; les applications sous ce compte partagent les grants. Aucun principal depuis le payload IA. | **Accepté par l'utilisateur — V1** |
-| D2 — Clients du même compte | Même principal et mêmes grants ; pas d'isolation par application en V1. | **Accepté par l'utilisateur — V1** |
-| D3 — Identité opérateur | Canal de contrôle distinct du flux de requêtes IA ; preuve d'approbation issue du canal authentifié. | À arbitrer |
-| D4 — Point d'application | Un seul Invocation Boundary logique ; DPG décide et impose le refus ; Coordinator et appels internes passent par ce point. | À arbitrer |
-| D5 — Permissions minimales | Politique de confiance versionnée par capacité/implémentation ; le manifeste peut ajouter des besoins, jamais réduire le minimum. | Recommandation — à arbitrer |
-| D6 — Ticket | Ticket opaque à usage unique, lié à l'invocation exacte ; aucun booléen ALLOW réutilisable. | Recommandation — à arbitrer |
-| D7 — Consentement | Approbation ponctuelle à usage unique d'abord ; grants persistants reportés. | Recommandation — à arbitrer |
-| D8 — Scope fichier | Handle vérifié réellement consommé ; lecture seule dans le premier périmètre. | Recommandation — à arbitrer |
-| D9 — Périmètre fichiers | Refuser UNC, ADS et namespaces device Windows ; refuser les primitives Linux dont la résolution sûre n'est pas démontrée. | Recommandation — à arbitrer |
-| D10 — Working | Propriétaire issu du principal authentifié ; accès propriétaire uniquement par défaut ; aucune délégation implicite. | Recommandation — à arbitrer |
-| D11 — Anti-rollback et stockage | Registre local uniquement en V1 ; checkpoint monotone protégé indépendamment des données restaurables. | Recommandation — à arbitrer |
-| D12 — Crash et révocation | Pas de rejeu automatique après état ambigu ; appliquer le point de linéarisation proposé en section 21. | Proposition — à arbitrer |
-| D13 — Concurrence et temps | Un seul processus écrivain par répertoire avec verrou OS commun ; high-water mark temporel et refus si incohérence. | Recommandation — à arbitrer |
-| D14 — Isolation de code tiers | Aucun composant tiers non fiable dans le processus privilégié avant isolation OS/processus et IPC authentifiée. | Recommandation — à arbitrer |
+| Décision | Options | Recommandation de départ | Statut |
+| --- | --- | --- | --- |
+| D1 — Identité | Par compte OS / par application IA | Par compte OS ; aucun principal depuis le payload IA | **Accepté par l'utilisateur — V1** |
+| D2 — Clients du même compte | Même principal / isolation stricte | Même principal et mêmes grants en V1 ; aucune fausse distinction par PID/nom | **Accepté par l'utilisateur — V1** |
+| D3 — Consentement / identité opérateur | Ponctuel / grants persistants ; canal d'approbation intégré ou séparé | Approbation ponctuelle à usage unique d'abord ; opérateur authentifié par un canal de contrôle distinct du flux IA | À arbitrer |
+| D4 — Permissions | Manifeste seul / politique minimale de confiance + manifeste | Politique de confiance versionnée obligatoire ; le manifeste peut ajouter, jamais réduire les permissions minimales | À arbitrer |
+| D5 — Ticket d'invocation | Booléen / ticket lié et consommable | Ticket opaque à usage unique, lié à l'invocation exacte | À arbitrer |
+| D6 — Scope fichier | Chemin logique / handle natif vérifié | Handle réellement utilisé ; lecture seule | À arbitrer |
+| D7 — Périmètre fichiers v1 | UNC/ADS/namespaces device acceptés ou refusés | Les refuser ; aucune primitive alternative moins sûre | À arbitrer |
+| D8 — Working | Partage implicite / propriétaire par défaut | Propriétaire issu du principal authentifié ; propriétaire uniquement, aucun partage implicite | À arbitrer |
+| D9 — Anti-rollback | Non / checkpoint protégé | Checkpoint protégé indépendant des données restaurables | À arbitrer |
+| D10 — Crash et révocation | Reprise automatique / blocage conservateur | Aucun rejeu automatique après état ambigu ; point de linéarisation à démontrer | À arbitrer |
+| D11 — Concurrence | Multi-processus / écrivain unique | Écrivain unique imposé par verrou OS commun à toutes les surfaces | À arbitrer |
+| D12 — Stockage | Fichiers locaux / réseau-synchronisé | Fichiers locaux uniquement au premier incrément ; aucun stockage partagé/synchronisé | À arbitrer |
+| D13 — Horloge | Horloge murale seule / politique anti-recul | High-water mark et refus si incohérence | À arbitrer |
+| D14 — Isolation de code tiers | Même processus / processus isolé | Pas de code tiers non fiable dans le processus privilégié | À arbitrer |
 
 ## 21. Statut après revue croisée
 
