@@ -386,3 +386,75 @@ Ajouter aux tests de la section 7 :
 9. Substituer une jonction ou une entrée de répertoire entre la vérification et l'ouverture ; aucun objet hors scope ne doit être lu.
 10. Vérifier qu'un grant valide ne rend pas READY un binding modifié, absent ou non fiable.
 
+## 13. Compléments de la seconde revue indépendante — contrats d'invocation
+
+La seconde revue confirme que la carte des chemins d'entrée est utile, mais que plusieurs liaisons doivent être rendues vérifiables de bout en bout. Les points ci-dessous complètent les sections 4–12 ; ils ne décrivent pas des mécanismes déjà implémentés.
+
+### 13.1 Identité du transport
+
+- Le principal vient exclusivement d'une frontière d'authentification du transport, jamais de `AgentRequest.input`, d'un PID fourni par l'appelant, d'un nom de processus ou d'un champ DES.
+- Un SID/UID authentifie un compte, pas une application distincte exécutée sous ce compte.
+- Si DARA choisit un principal par compte OS, tous les clients de ce compte partagent volontairement les mêmes grants. Cette limite doit être visible dans l'interface et la documentation.
+- Si DARA exige un principal par application, il faut un broker d'enrôlement et des credentials distincts protégés ou une isolation OS réelle. PID/nom d'exécutable seuls ne suffisent pas.
+- Toute erreur d'impersonation, de récupération des credentials ou de validation de session entraîne un refus ; aucun fallback sur le compte du service.
+
+### 13.2 InvocationTicket et paramètres immuables
+
+Un booléen `allowed` ne doit jamais être transmis comme une autorisation réutilisable. Le futur point d'application consomme un ticket opaque à usage unique, lié au minimum à :
+
+- principal authentifié et session ;
+- route exacte agent/action et capability_id ;
+- permissions minimales issues de la politique de confiance ;
+- scope canonique ;
+- fingerprint calculé par le service depuis les paramètres réellement transmis ;
+- policy_revision, grant_revision ;
+- binding_revision et implementation_digest ;
+- expiration courte ;
+- audit_receipt_id et one_time_invocation_id.
+
+Le ticket doit être vérifié et consommé au même point d'invocation. Toute mutation des paramètres, du scope, du binding ou de la route invalide le ticket. Les objets imbriqués ne doivent pas être supposés immuables au seul motif qu'un dataclass est frozen.
+
+### 13.3 Politique minimale et snapshot du binding
+
+Le manifeste validé ne peut pas réduire les permissions minimales imposées par une politique de sécurité de confiance. Cette politique associe au minimum composant, capacité, digest d'implémentation et permissions minimales. Un composant sans entrée approuvée ne peut pas être activé pour une invocation protégée.
+
+La résolution du binding produit une BindingSnapshot immuable : route, capability, binding revision, état, version et digest de l'implémentation approuvée. La même snapshot est vérifiée par le ticket puis utilisée par l'invoker. Si elle change avant l'invocation, la tentative est annulée et doit être réautorisée.
+
+### 13.4 Handles de fichiers et scopes natifs
+
+Le contrôle doit porter sur l'objet effectivement consommé par l'agent. Le futur contrat doit transmettre le handle validé ou une référence opaque équivalente ; l'agent ne doit pas rouvrir le chemin par nom après validation.
+
+Pour la première version, recommandation de refus explicite :
+- Windows : namespaces device (`\\.\`, `GLOBALROOT`), Alternate Data Streams et UNC, sauf politique dédiée ;
+- Linux : magic links, montages/bind mounts non autorisés et tout chemin dont la résolution sûre n'est pas démontrée.
+
+Les versions Windows, noyaux Linux et systèmes de fichiers supportés doivent être nommés. `openat2()` n'est pas universel ; absence de la primitive retenue signifie refus, pas fallback permissif. La sémantique des hardlinks doit être choisie : scope par entrée de chemin ou par objet. Le test doit remplacer la cible entre autorisation et invocation et vérifier que le même handle initial est utilisé.
+
+### 13.5 Working, délégation et intégrité des données
+
+Le propriétaire du Working est injecté depuis le principal authentifié. Comme le JSON peut être modifié, son champ propriétaire ne constitue pas seul une preuve. Il faut stockage privé réellement isolé ou intégrité authentifiée avec clé protégée hors du fichier. Le modèle par compte OS ne sépare pas les processus du même compte.
+
+IPOS → WorkingManager exige un DelegationContext non forgeable et à usage unique, limité à une opération exacte, un Working/requête, un scope, un principal d'origine, un délégataire, une décision parent et une échéance. Une délégation create ne donne aucun droit de pause, reprise, lecture ou annulation.
+
+### 13.6 Transactions, révocation, anti-rollback et récupération
+
+Définir explicitement les états PENDING, AUTHORIZED_AND_RESERVED, INVOCATION_COMMITTED, STARTED, COMPLETED et FAILED. La transition qui linéarise révocation et invocation doit être atomique et durable. Une révocation validée avant INVOCATION_COMMITTED entraîne un refus ; après commit, elle bloque les tentatives suivantes mais ne révoque pas rétroactivement l'invocation déjà engagée selon la politique v1 retenue.
+
+Après crash, une réservation consommée ne doit jamais être rejouée automatiquement si l'état du lancement est ambigu. Les tests doivent injecter un crash entre chaque transition.
+
+Une signature/MAC ne protège pas contre la restauration d'une ancienne copie authentique. Un checkpoint monotone indépendant du registre est requis si le système promet qu'une révocation ne peut pas être annulée par rollback.
+
+### 13.7 Audit, verrouillage et temps
+
+- Le reçu d'audit ALLOW doit être émis uniquement après la garantie de durabilité définie pour le système de fichiers et l'OS. Création, flush, remplacement, entrée du répertoire, rotation et récupération doivent être couverts.
+- Un seul processus écrivain par répertoire est recommandé en v1, avec un verrou OS acquis par le moteur, bootstrap, CLI admin, scan, transport de consultation, maintenance et récupération.
+- Les répertoires réseau ou synchronisés sont refusés tant que leur cohérence et leur verrouillage ne sont pas conçus.
+- L'expiration exige une politique UTC, durée maximale, high-water mark temporel et détection de recul après redémarrage. Horloge incohérente = refus.
+- Les empreintes de ressources dans l'audit doivent être des HMAC avec clé protégée si la corrélation stable est nécessaire ; un hash public facilite les attaques par dictionnaire.
+
+### 13.8 Matrice complémentaire
+
+Les cas AUTH-33 à AUTH-54 décrits dans le document principal doivent être ajoutés à la matrice de tests de cette carte. En particulier : échec d'impersonation, mutation de paramètres, rejeu d'ALLOW, manifeste sous-déclarant, substitution de binding, falsification du propriétaire Working, délégation rejouée, remplacement de cible fichier, namespaces device/ADS/magic links/montages, rollback de registre, crashs, révocation concurrente, durabilité du journal, concurrence CLI administrative et rollback d'horloge.
+
+**Aucun de ces tests n'est déclaré exécuté.** La présente section est un contrat de conception à valider avant toute implémentation.
+
