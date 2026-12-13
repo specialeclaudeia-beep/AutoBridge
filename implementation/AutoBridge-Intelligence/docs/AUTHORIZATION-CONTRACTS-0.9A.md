@@ -319,7 +319,13 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-49 à AUTH-54 | AuditReceipt, transaction, verrou, horloge | Anti-rollback, crash, révocation concurrente, durabilité, concurrence admin et recul temporel |
 | AUTH-55 à AUTH-57 | Entrée JSON, ingestion Capability Index, initialisation CLI/catalogue | Rejet des clés dupliquées et champs d'autorité, aucune ingestion implicite non documentée avant requête ; aucun grant/binding depuis un manifeste externe |
 | AUTH-58 à AUTH-60 | OperatorContext, ApprovalRecord, InvocationTicket | Aucun grant sans approbation opérateur authentifiée ; preuve liée à la demande exacte, non rejouable et expirante |
-| AUTH-61 à AUTH-67 | Autorité transactionnelle, AuditReceipt, verrou, sauvegarde | Sérialisation inter-processus, crash, durabilité, refus sur erreur et restauration anti-rollback sur OS réels |\n| AUTH-68 | Bootstrap Working, outbox DES, récupération au démarrage | Effets persistants de reprise avant lecture/authentification de la requête ; aucune relance de tâche |
+| AUTH-61 à AUTH-67 | Autorité transactionnelle, AuditReceipt, verrou, sauvegarde | Sérialisation inter-processus, crash, durabilité, refus sur erreur et restauration anti-rollback sur OS réels | AUTH-68 | Bootstrap Working, outbox DES, récupération au démarrage | Effets persistants de reprise avant lecture/authentification de la requête ; aucune relance de tâche |
+| AUTH-69 | Concurrence CLI inter-processus | Transactions sérialisées, aucune mise à jour perdue |
+| AUTH-70 | Atomicité ticket/reçu/invocation sous crash | Tout ou rien dans l'autorité transactionnelle |
+| AUTH-71 | Substitution de binding/adaptateur après autorisation | Zéro invocation d'une cible différente |
+| AUTH-72 | Réclamation concurrente du dispatch | Un seul processus obtient DISPATCH_CLAIMED |
+| AUTH-73 | Mutation d'un objet imbriqué après fingerprint | Paramètres consommés identiques au snapshot autorisé |
+| AUTH-74 | Modification concurrente du contenu fichier pendant lecture | Résultat conforme à la sémantique choisie ou scope refusé |
 
 Les tests d'intégration critiques doivent avoir un adaptateur espion qui incrémente un compteur seulement lorsqu'une invocation est réellement remise. Tout cas DENY doit se terminer avec compteur égal à zéro.
 
@@ -346,7 +352,7 @@ La conception est prête à être soumise à une décision 0.9B uniquement quand
 - D3–D14 sont décidées ou reportées avec leurs conséquences exactes ;
 - une technologie de stockage transactionnel est choisie et ses garanties Windows/Linux sont démontrables ;
 - les surfaces CLI, admin, catalogue et appels internes sont toutes affectées à une politique explicite ;
-- les tests AUTH-01 à AUTH-67 sont associés à des tests exécutables réels, comprenant des tests natifs, des injections de panne, des scénarios opérateur et des cas de concurrence inter-processus ;
+- les tests AUTH-01 à AUTH-74 sont associés à des tests exécutables réels, comprenant des tests natifs, des injections de panne, des scénarios opérateur et des cas de concurrence inter-processus ;
 - la revue indépendante n'identifie plus de contradiction bloquante.
 
 **Statut actuel : 0.9B BLOQUÉ.** Ce document ne constitue pas une autorisation d'implémenter des grants, un DPG ou un moteur d'exécution.
@@ -466,3 +472,31 @@ Le chemin `create_coordinator()` appelle `WorkingManager.recover_pending_events(
 AUTH-68 doit vérifier le comportement avec une outbox en attente lorsque le CLI reçoit une requête invalide/non authentifiée, ainsi que les cas de corruption et d'échec de publication. La politique attendue (récupération automatique ou maintenance explicite) reste à arbitrer. Ce test ne doit pas confondre livraison d'événements avec dispatch ou reprise d'exécution.
 
 Aucun test AUTH-68 n'a été exécuté.
+
+## 14. Liaison normative entre BindingSnapshot, paramètres et dispatch
+
+Cette section précise le contrat d'invocation ; elle ne prétend pas qu'il est implémenté dans le code actuel.
+
+### 14.1 Snapshot de route et adaptateur
+
+La résolution de la capacité doit produire une seule BindingSnapshot à partir des registres de confiance. Elle lie capability_id, agent/action exacts, révision et état du binding, version et digest de l'implémentation approuvée, ainsi que la référence de l'adaptateur résolu pour cette invocation. Le ticket référence le digest de cette snapshot.
+
+Le commit revalide les révisions et le digest. Après commit, l'invoker utilise la référence de l'adaptateur issue de cette résolution ; il ne relance pas une recherche AgentRegistry ou Capability Index à partir des chaînes du payload. Si l'architecture ne peut conserver la référence, elle doit démontrer une revalidation atomique qui garantit exactement le même mapping. Une différence provoque un refus avant remise.
+
+### 14.2 Snapshot canonique des paramètres
+
+Une dataclass frozen ne rend pas immuables les dictionnaires/listes qu'elle contient. Le contrat exige une représentation canonique déterministe et immuable en profondeur, ou des octets canoniques dont le digest est engagé et que l'adaptateur consomme tels quels. Le fingerprint, le ticket et l'adaptateur doivent porter sur la même représentation. Aucune structure mutable partagée avec le demandeur ne doit pouvoir changer les paramètres après l'autorisation.
+
+### 14.3 Transaction d'audit et de consommation
+
+AuditReceipt est distinct du DES par sa finalité et son schéma, mais le reçu ALLOW faisant autorité doit être persisté dans la même transaction physique que la consommation du ticket et l'état INVOCATION_COMMITTED. Une projection vers un autre journal peut suivre le commit ; elle n'est pas la preuve qui autorise la remise à l'adaptateur.
+
+### 14.4 Claim du dispatch
+
+La transition INVOCATION_COMMITTED vers DISPATCH_CLAIMED doit être atomique et conditionnelle à l'état courant. Un seul processus peut gagner ce claim et effectuer l'unique tentative de remise. Après le claim, un crash ou une réponse ambiguë conduit à OUTCOME_UNKNOWN ; aucun redémarrage ne redispatche automatiquement. La garantie est au plus une tentative de dispatch, jamais exactement une fois pour un effet externe.
+
+### 14.5 Limite de stabilité des fichiers
+
+Le handle vérifié doit être celui consommé par l'adaptateur. Cette propriété ne prouve pas que le contenu reste immuable pendant la lecture si un autre processus peut modifier le même objet via un autre handle. La sémantique de lecture concurrente doit être spécifiée avant l'activation des scopes fichiers ; sinon, le scope concerné reste désactivé.
+
+AUTH-69 à AUTH-74 complètent la matrice. Ils sont proposés et non exécutés.
