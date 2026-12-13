@@ -640,3 +640,76 @@ Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests 
 
 **Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
 
+## 21. Contrat transactionnel proposé — révocation, consommation et lancement
+
+**Statut : proposition de clarification, non encore arbitrée.** Cette section précise le comportement attendu ; elle ne choisit pas encore le moteur de stockage ni ses primitives natives.
+
+### 21.1 Point de linéarisation
+
+Le point de linéarisation est la transition durable et atomique vers `INVOCATION_COMMITTED`. Cette transition signifie que DARA a réservé une invocation exacte et consommé définitivement son ticket. Elle ne signifie pas que l'agent a terminé, ni même qu'il a déjà commencé à produire un effet.
+
+La transition doit, dans une seule transaction sérialisée par l'autorité de stockage :
+
+1. relire et valider l'état courant du grant (non révoqué, non expiré, scope toujours applicable) ;
+2. vérifier les révisions de politique, grant et binding ainsi que le digest de l'implémentation ;
+3. recalculer ou vérifier le fingerprint depuis les paramètres qui seront effectivement transmis ;
+4. vérifier que le ticket est encore disponible, exact et non expiré ;
+5. consommer le ticket de façon irréversible ;
+6. inscrire le reçu d'audit ALLOW et l'état `INVOCATION_COMMITTED` avec le même identifiant d'invocation.
+
+Une implémentation ne peut pas annoncer cette transition comme réussie si l'une de ces écritures n'est pas durable. Un simple booléen `allowed`, un événement DES de cycle de vie ou deux fichiers écrits séparément sans protocole de récupération ne satisfont pas ce contrat.
+
+### 21.2 Ordre avec la révocation
+
+La révocation et la transition vers `INVOCATION_COMMITTED` doivent être sérialisées par la même autorité transactionnelle :
+
+- si la révocation est validée en premier, la transition vers `INVOCATION_COMMITTED` échoue et aucun appel agent n'a lieu ;
+- si `INVOCATION_COMMITTED` est validé en premier, cette invocation exacte est engagée ; une révocation ultérieure bloque les nouvelles invocations mais n'annule pas rétroactivement celle-ci ;
+- aucune décision antérieure non consommée ne survit à une modification de grant, de politique ou de binding ;
+- une invocation engagée ne peut être redirigée vers une autre route, un autre binding ou d'autres paramètres.
+
+Cela tranche explicitement la fenêtre « ALLOW durable, mais agent pas encore démarré » : le commit d'invocation, et non le premier effet observable de l'agent, est le point d'ordre. Ce choix favorise une sémantique à usage unique et à au plus une tentative de dispatch.
+
+### 21.3 Machine d'état et récupération
+
+| État | Signification | Transition permise |
+| --- | --- | --- |
+| PENDING | Requête reçue, aucune autorisation réservée | Refus ou AUTHORIZED_AND_RESERVED |
+| AUTHORIZED_AND_RESERVED | Ticket réservé mais pas encore engagé ; révocation encore prioritaire | INVOCATION_COMMITTED ou ABORTED |
+| INVOCATION_COMMITTED | Ticket consommé, ALLOW durable ; dispatch engagé une seule fois | STARTED ou OUTCOME_UNKNOWN |
+| STARTED | Appel remis à l'adaptateur exact | COMPLETED, FAILED ou OUTCOME_UNKNOWN |
+| COMPLETED | Résultat terminal confirmé | Aucune |
+| FAILED | Échec terminal confirmé | Aucune |
+| ABORTED | Tentative abandonnée avant commit | Aucune ; nouvelle demande nécessaire |
+| OUTCOME_UNKNOWN | Crash ou perte de réponse après commit, effet réel indéterminé | Aucune relance automatique |
+
+La réservation intermédiaire n'accorde pas encore le droit de lancer : une révocation peut encore la faire passer à `ABORTED`. Le commit final consomme le ticket et écrit le reçu ALLOW dans la transaction définie en 21.1.
+
+Après redémarrage :
+- PENDING peut être abandonné sans effet ;
+- AUTHORIZED_AND_RESERVED est annulé et son ticket brûlé si sa reprise ne peut pas prouver que la révocation n'a pas gagné ;
+- INVOCATION_COMMITTED ou STARTED sans résultat terminal devient OUTCOME_UNKNOWN ;
+- OUTCOME_UNKNOWN n'est jamais redispatché automatiquement ; une nouvelle demande et une nouvelle autorisation sont nécessaires.
+
+Le système privilégie ainsi l'absence de double dispatch, même au prix d'une approbation consommée sans effet observable. Il ne prétend pas garantir l'exécution exactement une fois d'un effet externe.
+
+### 21.4 Contraintes sur l'adaptateur
+
+Après le commit, le point d'application ne peut invoquer que la BindingSnapshot et les paramètres dont les empreintes ont été engagées. L'adaptateur ne doit ni refaire une résolution par nom, ni reconstruire un chemin, ni accepter un nouveau payload. Pour les fichiers, le handle vérifié doit rester celui effectivement consommé.
+
+Si la vérification finale du binding, du handle ou des paramètres échoue avant le dispatch, l'état devient terminalement ABORTED/FAILED selon que l'appel a été remis ou non ; le ticket n'est jamais réutilisable. Toute ambiguïté après remise à l'adaptateur devient OUTCOME_UNKNOWN.
+
+### 21.5 Exigences de stockage à démontrer
+
+Le choix concret (base transactionnelle, journal spécialisé ou autre) reste ouvert, mais il doit fournir :
+- sérialisation entre révocation et commit d'invocation, y compris entre processus ;
+- unicité atomique de la consommation du ticket ;
+- atomicité entre consommation, reçu ALLOW et état INVOCATION_COMMITTED ;
+- durabilité après panne selon les garanties natives Windows/Linux documentées ;
+- récupération qui détecte les états incomplets sans rejouer une invocation ;
+- checkpoint anti-rollback protégé indépendamment des données restaurables.
+
+Si ces propriétés ne peuvent pas être démontrées sur une plateforme, les invocations protégées doivent y rester désactivées. DES demeure le journal de cycle de vie ; il ne remplace pas l'autorité transactionnelle de sécurité.
+
+**Tests à ajouter :** révocation gagnant/perdant la course au commit ; crash avant et après chaque transition ; ticket consommé mais reçu non durable ; reçu durable sans dispatch ; crash après remise à l'adaptateur ; mutation de BindingSnapshot/paramètres avant dispatch ; redémarrage avec OUTCOME_UNKNOWN. Les tests doivent prouver qu'aucun ticket n'est rejoué et qu'aucune invocation n'est redirigée.
+
