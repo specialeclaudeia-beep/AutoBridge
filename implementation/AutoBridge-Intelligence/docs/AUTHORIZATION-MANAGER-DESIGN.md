@@ -26,6 +26,7 @@ Dans le commit de référence :
 - le Capability Index conserve séparément le manifeste et une runtime_binding locale de confiance ;
 - les vues publiques exposent runtime_ready et authorization_required ;
 - la réponse du Capability Index indique actuellement authorization_required à true, mais ne consulte aucun registre de grants ;
+- AgentRequest contient seulement agent, action et input : aucun principal authentifié n'est transporté par le contrat actuel ;
 - Coordinator.dispatch() récupère l'agent puis appelle directement agent.handle(action, input), sans décision d'autorisation centrale ;
 - le Working Manager reste PLAN_ONLY ; les événements DES du premier incrément concernent le cycle de vie du Working, pas un protocole d'exécution autorisée.
 
