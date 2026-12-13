@@ -633,3 +633,20 @@ Le contrat approfondi est décrit dans [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.
 - les données Working et les effets externes non présents dans la base transactionnelle restent hors de l'atomicité SQL et doivent conserver un résultat ambigu lorsqu'il est impossible de le prouver.
 
 AUTH-75 à AUTH-100 décrivent les tests transactionnels complémentaires. Ils sont proposés et non exécutés. Ce renvoi ne signifie pas que le DPG ou l'Invocation Boundary sont implémentés.
+
+ 
+## 23. Constats G1 — raccordement aux chemins réels
+
+L'audit adversarial G1 a confirmé que les contrats proposés ne sont pas encore appliqués par les chemins actuels. Le détail et les tests canoniques AUTH-101 à AUTH-111 sont enregistrés dans la section 24 de [AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md](AUTHORIZATION-TRANSACTION-PROTOCOL-0.9A.md).
+
+Points à ne pas perdre lors du futur découpage d'implémentation :
+- Le `runtime_binding` du Capability Index n'est pas consommé par `Coordinator.dispatch()`, qui sélectionne aujourd'hui l'agent et l'action depuis `AgentRequest`. L'Invocation Boundary doit fournir une cible déjà résolue et interdire une seconde sélection libre.
+- Les opérations `working.get_working`, `working.list_workings` et `working.get_schedule` ne sont pas toutes pures : elles peuvent vider l'outbox, écrire les fichiers Working et publier DES. Une permission `working.read` ne peut pas autoriser ces effets non déclarés.
+- IPOS reçoit aujourd'hui un WorkingManager complet ; la future délégation doit avoir un point d'application concret et un accès limité à la création.
+- AAVP contrôle un chemin puis l'ouvre ultérieurement par nom ; son indicateur `unchanged_during_read` repose sur des statistiques de chemin et ne prouve pas l'identité du handle ni une photographie immuable du contenu.
+- Les manifestes externes sont parsés sans rejet des clés dupliquées et la taille est vérifiée par un accès chemin distinct de l'ouverture.
+- Capability Index, Working et DES restent des stockages persistants séparés avec des verrous `RLock` locaux ; ils ne sont pas coordonnés par une future transaction DPG tant qu'un protocole explicite n'est pas conçu.
+
+Le bootstrap effectue aussi des mutations de maintenance avant la lecture de la requête. Les routes admin et la récupération DES doivent rester des surfaces classifiées, sans les confondre avec l'invocation.
+
+Ces constats statiques ne démontrent pas un contournement d'un DPG existant : aucun DPG d'exécution n'est présent à la base auditée. Ils empêchent cependant de considérer les contrats comme intégrés au runtime.
