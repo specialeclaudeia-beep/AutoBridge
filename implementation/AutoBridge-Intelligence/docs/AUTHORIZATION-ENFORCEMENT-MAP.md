@@ -531,3 +531,13 @@ Limites confirmées : `register_manifest()` valide les données ; un manifeste e
 - **AUTH-57 :** démarrage du CLI et du catalogue avec manifeste dans inbox ; aucun import silencieux non attribué à une opération explicite ; l'élément externe reste NOT_BOUND et ne peut pas être invoqué.
 
 Aucun de ces tests n'est déclaré exécuté. Les constats ci-dessus sont des faits statiques sur la base de référence ; la séparation d'ingestion est une exigence de conception à arbitrer.
+
+## 18. Frontière opérateur et authentification d'une approbation
+
+La frontière D1/D2 par compte OS authentifie le demandeur local mais ne prouve pas la présence humaine. Un processus IA exécuté sous le même SID/UID partage ce principal. Il ne peut donc pas s'accorder le rôle opérateur par un champ `operator_id`, `role` ou `approved=true`.
+
+La future gestion des grants doit exiger un `OperatorContext` issu d'un canal de contrôle distinct et authentifié, ainsi qu'une `ApprovalRecord` à usage unique liée au digest exact de la demande. Le mécanisme concret reste D3 (ouvert) ; voir [AUTHORIZATION-CONTRACTS-0.9A.md](AUTHORIZATION-CONTRACTS-0.9A.md), section 12.
+
+Les commandes locales de gestion du Capability Index (`--index-register`, `--index-scan-inbox`) ne sont pas des grants. Elles constituent néanmoins une surface de mutation distincte du dispatch agent et doivent avoir une politique administrative explicite. Ne pas les présenter comme protégées par le futur DPG tant qu'elles n'ont pas réellement traversé cette frontière.
+
+**Tests proposés :** AUTH-58 à AUTH-60. Aucun test runtime n'a été exécuté.
