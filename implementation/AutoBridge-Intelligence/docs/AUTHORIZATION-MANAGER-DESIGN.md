@@ -531,3 +531,112 @@ La revue indépendante valide la direction générale, mais ne peut pas prendre 
 - 0.9B reste suspendu à la décision sur l'identité, le point d'application, le stockage et la concurrence.
 - 0.9C reste suspendu à la fermeture démontrée de tous les chemins de contournement.
 - 0.9D reste interdit tant que les tests négatifs d'enforcement ne sont pas concluants.
+
+## 20. Seconde revue indépendante — compléments et arbitrages préalables (13 décembre 2026)
+
+### 20.1 Portée et statut
+
+La seconde revue indépendante a examiné statiquement la branche documentaire au commit `aa4989856e0ee28c01bba751cbf8ee0529986af1`, comparée à la base d'intégration `6484ca5f4c0ec7cee84b2678e63690de9afbda17`. Elle rapporte que les huit commits documentaires ne modifient aucun code runtime et qu'aucun test n'a été exécuté pendant cette revue.
+
+Cette revue confirme les fondations de 0.9A, mais recommande de ne pas commencer 0.9B avant arbitrage des contrats ci-dessous. Les constats N01–N14 sont des lacunes de conception, exigences non démontrées ou risques conditionnels ; ils ne doivent pas être présentés comme quatorze vulnérabilités exploitées dans le code actuel.
+
+Le périmètre actuel reste limité : Working est non exécutable, aucun gestionnaire d'autorisations n'existe et aucune autorisation utilisable n'est créée.
+
+### 20.2 Registre des nouveaux constats
+
+| ID | Sujet | Nature | Décision ou exigence à ajouter |
+| --- | --- | --- | --- |
+| N01 | Identité des clients locaux | Contrat d'identité incomplet | Choisir explicitement principal par compte OS ou principal par application. SID/UID seuls ne distinguent pas deux applications sous le même compte. PID/nom de processus ne sont pas une identité cryptographique. Échec d'impersonation ou d'authentification = refus, sans fallback sur l'identité du service. |
+| N02 | Liaison ALLOW → invocation | Contrat de décision incomplet | L'ALLOW doit être un ticket à usage unique, lié à la route, capacité, principal, permissions, scope canonique, fingerprint des paramètres, révisions de politique/grant/binding, digest d'implémentation et reçu d'audit. Les paramètres évalués doivent être immuables ou revalidés au point d'appel. |
+| N03 | Sous-déclaration du manifeste | Autorité de permission insuffisante | Le manifeste ne peut pas réduire les permissions minimales. Une politique de confiance versionnée doit associer composant/capacité/empreinte d'implémentation à un minimum de permissions. Absence de politique approuvée = refus d'activation protégée. |
+| N04 | Handle de fichier | Contrat de ressource incomplet | Le handle contrôlé doit être exactement celui utilisé par l'agent. Ne pas valider un chemin, fermer l'objet, puis le rouvrir par nom. Fournir un handle ou une référence opaque contrôlée à l'adaptateur. |
+| N05 | Sémantique des scopes Windows/Linux | Garantie plateforme non définie | Définir versions supportées, primitives obligatoires, refus/fallback, UNC, namespaces device, ADS, reparse points, magic links, montages/bind mounts et sémantique des hardlinks. Primitive sûre absente = DENY/UNSUPPORTED_RESOURCE. |
+| N06 | Intégrité du propriétaire Working | Intégrité du stockage incomplète | Protéger owner_principal_id indépendamment du JSON modifiable : stockage privé isolé, MAC avec clé protégée hors du fichier, ou registre de confiance. ACL du même compte ne sépare pas deux processus de ce compte. |
+| N07 | Cohérence du binding | Course de résolution/invocation | Capturer une BindingSnapshot immuable avec capability, route, version/révision, état et digest approuvé. La décision et l'invoker doivent consommer cette même snapshot ; un changement invalide l'invocation non commencée. |
+| N08 | Révocation et lancement | Point de commit ambigu | Définir une machine d'état transactionnelle et un point de linéarisation. Une approbation consommée mais non lancée après crash ne doit jamais être rejouée silencieusement. La récupération doit privilégier l'absence de double exécution. |
+| N09 | Retour arrière du registre | Anti-rollback non résolu | Un MAC/signature ne détecte pas la restauration d'une ancienne copie authentique. Protéger une révision monotone/checkpoint hors du registre restaurable ou refuser une révision plus ancienne que le dernier checkpoint fiable. |
+| N10 | Délégation IPOS → Working | Contrat de délégation incomplet | Introduire un contexte non forgeable, limité au principal d'origine, délégataire, opération exacte, Working/requête, scope, décision parent, échéance et usage unique. Une délégation create ne vaut jamais cancel/manage. |
+| N11 | Durabilité de l'audit | Garantie de persistance non spécifiée | Définir le commit durable sur chaque OS, y compris création, flush, renommage, entrée de répertoire, rotation, corruption et reprise. Aucun reçu ALLOW avant satisfaction du contrat. |
+| N12 | Verrouillage des surfaces | Couverture inter-processus incomplète | Le verrou OS doit être acquis par tous les accès au stockage : moteur, bootstrap, CLI normale, commandes admin, scan, consultation, maintenance et récupération. RLock seul est insuffisant. |
+| N13 | Confiance temporelle | Source de temps et rollback non spécifiés | Définir UTC, durée maximale, horloge injectable, high-water mark, recul toléré, redémarrage et synchronisation. Une horloge incohérente entraîne un refus, jamais la réactivation d'un grant. |
+| N14 | Empreintes de ressources | Confidentialité de l'audit | Pour corréler sans exposer des chemins prévisibles, préférer HMAC avec clé protégée au hash déterministe public. Définir la portée de corrélation (session, utilisateur ou journal). |
+
+### 20.3 Contrats proposés avant 0.9B
+
+Les choix suivants sont des recommandations de départ, pas des décisions déjà acceptées par l'utilisateur.
+
+1. **Identité v1 :** adopter explicitement un principal par compte OS si l'isolation par application n'est pas disponible. Tous les clients du même compte partagent alors volontairement les mêmes grants. Ne jamais prétendre qu'un SID/UID distingue Claude, ChatGPT ou un autre client. Si la séparation par application est une exigence, reporter les grants multi-clients jusqu'à l'existence d'un broker d'enrôlement et de credentials distincts protégés, ou d'une isolation OS réelle.
+2. **Authentification locale :** Windows : canal local authentifié (par exemple named pipe avec ACL et impersonation), vérification stricte du résultat d'impersonation et refus en cas d'échec. Linux : socket Unix et credentials du pair (par exemple SO_PEERCRED), avec limites UID/PID documentées. Ces mécanismes authentifient une identité OS/processus, pas automatiquement l'application IA.
+3. **Ticket d'invocation :** remplacer tout booléen ALLOW par un objet opaque à usage unique. Il doit lier le principal, la route exacte, capacité, permission policy, scope canonique, fingerprint des paramètres, policy/grant/binding revisions, digest de l'implémentation, échéance et audit_receipt_id. Le point d'invocation vérifie et consomme le ticket une seule fois.
+4. **Permissions :** utiliser une politique de sécurité de confiance, versionnée, qui fixe les permissions minimales par capacité et implémentation approuvée. Le manifeste peut déclarer des exigences supplémentaires, jamais en supprimer.
+5. **Bindings :** résoudre une BindingSnapshot immuable et l'utiliser jusqu'au chargement/invocation. Si le binding, son état ou son digest change, abandonner la tentative et recommencer toute l'autorisation.
+6. **Fichiers :** transmettre le handle réellement contrôlé. Pour le premier incrément, recommander le refus des namespaces device Windows, des ADS et des chemins UNC ; Linux doit utiliser une primitive sûre disponible (openat2 si supportée et configurée, ou parcours par handles avec garanties équivalentes). Aucun fallback moins strict n'est permis. La sémantique des hardlinks doit être documentée avant d'autoriser les scopes de dossiers.
+7. **Working et délégation :** propriétaire injecté depuis le principal authentifié, stockage protégé contre l'altération et accès limité au propriétaire par défaut. IPOS reçoit uniquement une délégation explicite, étroite et à usage unique.
+8. **Révocation et crashs :** introduire les états PENDING → AUTHORIZED_AND_RESERVED → INVOCATION_COMMITTED → STARTED → COMPLETED/FAILED. L'architecture doit définir la transition atomique qui linéarise révocation et invocation. Après INVOCATION_COMMITTED, le ticket ne peut être rejoué ; toute récupération ambiguë est bloquée et signalée, sans relancer automatiquement l'opération.
+9. **Stockage et audit :** séparer grants, checkpoints anti-rollback, propriétaires Working, bindings approuvés et Authorization Audit Store. Les clés d'intégrité doivent être protégées indépendamment des fichiers qu'elles authentifient. Définir les garanties de durabilité natives Windows/Linux avant d'émettre un reçu.
+10. **Concurrence :** un seul processus écrivain par répertoire en v1, imposé par verrou OS commun à toutes les surfaces. Refuser les répertoires partagés/réseau/synchronisés tant que leur sémantique n'est pas conçue et testée.
+11. **Temps :** durée maximale des grants, horloge UTC et détection de recul doivent être définies. Après redémarrage, si le high-water mark ou la source de temps ne permet pas de prouver que le grant n'est pas redevenu valide, refuser.
+12. **Empreintes :** HMAC pour les identifiants de ressources sensibles dans les journaux, clé hors du journal et rotation définie.
+
+### 20.4 Tests négatifs à ajouter
+
+Les tests suivants complètent AUTH-01 et suivants ainsi que la matrice de la carte d'invocation. Ils sont requis avant de revendiquer les garanties correspondantes ; aucun n'est déclaré exécuté.
+
+| ID | Cas | Résultat requis |
+| --- | --- | --- |
+| AUTH-33 | Deux clients sous le même SID/UID | Principal commun explicitement assumé, ou séparation authentifiée réelle ; aucune fausse distinction |
+| AUTH-34 | Échec d'impersonation du pipe | Refus, aucun fallback sur l'identité du service |
+| AUTH-35 | Pipe/socket hérité ou transféré | Aucun changement/usurpation du principal de session |
+| AUTH-36 | Mutation du scope ou input après fingerprint | Refus avant invocation |
+| AUTH-37 | Réutilisation d'ALLOW sur une autre route/capacité/binding | Refus |
+| AUTH-38 | Manifeste sous-déclarant la politique minimale | Refus avant invocation |
+| AUTH-39 | Binding remplacé ou état modifié après résolution | Aucun appel à l'ancienne décision sur le nouveau binding |
+| AUTH-40 | Working JSON modifié pour changer son propriétaire | Altération détectée, accès refusé |
+| AUTH-41 | Accès direct au fichier Working par un autre processus du même compte | Résultat conforme au modèle d'isolation explicitement retenu |
+| AUTH-42 | Délégation IPOS réutilisée pour une autre opération | Refus |
+| AUTH-43 | Handle contrôlé puis chemin remplacé | Seul l'objet initial validé peut être utilisé |
+| AUTH-44 | Namespace device Windows / GLOBALROOT | Refus |
+| AUTH-45 | Alternate Data Stream NTFS | Refus v1, sauf permission dédiée explicitement adoptée |
+| AUTH-46 | Magic link Linux (/proc/.../fd) | Refus |
+| AUTH-47 | Traversée d'un bind mount non autorisé | Refus |
+| AUTH-48 | Hardlink dans le scope vers objet référencé ailleurs | Résultat conforme à la sémantique de scope documentée |
+| AUTH-49 | Ancienne sauvegarde authentique restaurée après révocation | Grant toujours refusé |
+| AUTH-50 | Crash entre consommation, audit et invocation | Pas de double utilisation ; récupération déterministe |
+| AUTH-51 | Révocation juste avant invocation commit | Résultat conforme au point de linéarisation |
+| AUTH-52 | Crash avant persistance de l'entrée du répertoire du journal | Aucun reçu ALLOW faussement durable |
+| AUTH-53 | CLI administrative concurrente avec le moteur | Verrou OS commun respecté |
+| AUTH-54 | Horloge reculée après expiration, y compris après redémarrage | Grant ne redevient jamais valide |
+
+Les tests Windows doivent tourner sur les versions Windows ciblées ; les tests Linux doivent préciser noyau et système de fichiers. Une simulation ne prouve pas les primitives natives.
+
+### 20.5 Décisions utilisateur requises avant de figer le contrat
+
+| Décision | Options | Recommandation de départ |
+| --- | --- | --- |
+| D1 — Identité | Par compte OS / par application IA | Par compte OS pour un premier incrément honnête ; par application seulement avec enrôlement/isolation réelle |
+| D2 — Clients du même compte | Même principal / isolation stricte | Même principal explicitement, si l'utilisateur accepte cette limite |
+| D3 — Consentement | Ponctuel / grants persistants | Ponctuel à usage unique d'abord |
+| D4 — Permissions | Manifeste seul / politique minimale de confiance + manifeste | Politique de confiance obligatoire |
+| D5 — Ticket d'invocation | Booléen / ticket lié et consommable | Ticket opaque à usage unique |
+| D6 — Scope fichier | Chemin logique / handle natif vérifié | Handle réellement utilisé ; lecture seule |
+| D7 — Périmètre fichiers v1 | UNC/ADS/namespaces device acceptés ou refusés | Les refuser |
+| D8 — Working | Partage implicite / propriétaire par défaut | Propriétaire uniquement, aucun partage implicite |
+| D9 — Anti-rollback | Non / checkpoint protégé | Requis avant grants persistants présentés comme résistants au rollback |
+| D10 — Crash et révocation | Reprise automatique / blocage conservateur | Aucun rejeu automatique après état ambigu |
+| D11 — Concurrence | Multi-processus / écrivain unique | Écrivain unique imposé par verrou OS |
+| D12 — Stockage | Fichiers locaux / réseau-synchronisé | Fichiers locaux uniquement au premier incrément |
+| D13 — Horloge | Horloge murale seule / politique anti-recul | High-water mark et refus si incohérence |
+| D14 — Isolation de code tiers | Même processus / processus isolé | Pas de code tiers non fiable dans le processus privilégié |
+
+### 20.6 Porte de sortie 0.9A
+
+0.9A ne sera considéré comme suffisamment spécifié que lorsque :
+- les décisions D1–D14 auront été arbitrées ou explicitement reportées avec leurs conséquences ;
+- les objets PrincipalContext, InvocationTicket, BindingSnapshot, DelegationContext et AuditReceipt auront un contrat cohérent ;
+- le point de linéarisation révocation/invocation et la récupération après crash seront définis ;
+- les primitives Windows/Linux et les versions minimales seront documentées ;
+- la matrice AUTH-01 à AUTH-54 sera attribuée à des tests concrets ;
+- la revue statique finale ne laissera pas de contradiction entre le design et la carte d'enforcement.
+
+**Statut : 0.9B BLOQUÉ.** Aucun runtime, grant, mécanisme d'approbation ou exécution ne doit être commencé avant cette porte de sortie et l'accord explicite sur le périmètre.
+
