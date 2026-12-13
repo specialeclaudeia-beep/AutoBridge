@@ -524,7 +524,7 @@ La revue indépendante valide la direction générale, mais ne peut pas prendre 
 | D13 — Horloge | Horloge murale seule / politique anti-recul | High-water mark et refus si incohérence | À arbitrer |
 | D14 — Isolation de code tiers | Même processus / processus isolé | Pas de code tiers non fiable dans le processus privilégié | À arbitrer |
 
-## 21. Statut après revue croisée
+## Statut après revue croisée — état initial
 
 - La revue indépendante converge avec les principes centraux du document et identifie des compléments concrets ; elle ne demande pas de rejeter l'approche 0.9A.
 - Les sections 17 à 20 constituent des addenda de conception, pas une validation par l'utilisateur.
@@ -534,7 +534,9 @@ La revue indépendante valide la direction générale, mais ne peut pas prendre 
 - 0.9C reste suspendu à la fermeture démontrée de tous les chemins de contournement.
 - 0.9D reste interdit tant que les tests négatifs d'enforcement ne sont pas concluants.
 
-## 20. Seconde revue indépendante — compléments et arbitrages préalables (13 décembre 2026)
+## Compléments de la seconde revue indépendante — 13 décembre 2026
+
+*Les sous-sections 20.1 à 20.7 conservent leurs identifiants historiques afin de préserver les renvois documentaires déjà publiés.*
 
 ### 20.1 Portée et statut
 
