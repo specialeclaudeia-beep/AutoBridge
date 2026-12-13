@@ -1,6 +1,7 @@
 from ab_intelligence.core.registry import AgentRegistry
 from ab_intelligence.core.coordinator import Coordinator
-from ab_intelligence.core.capability_index import CapabilityIndex
+from ab_intelligence.core.capability_index import CapabilityIndex, default_data_directory
+from ab_intelligence.core.event_system import DAREventSystem
 from ab_intelligence.agents.system_agent import SystemAgent
 from ab_intelligence.agents.files_agent import FilesAgent
 from ab_intelligence.agents.catalog_agent import CatalogAgent
@@ -24,7 +25,17 @@ def create_coordinator(*, working_directory: str | Path | None = None) -> Coordi
     registry.register(SystemAgent())
     registry.register(FilesAgent())
     registry.register(AAVPAgent(index))
-    working_manager = WorkingManager(index, storage_directory=working_directory)
+    if working_directory is None:
+        event_directory = default_data_directory() / "events"
+    else:
+        event_directory = Path(working_directory).parent / "events"
+    event_system = DAREventSystem(event_directory)
+    working_manager = WorkingManager(
+        index,
+        storage_directory=working_directory,
+        event_system=event_system,
+    )
+    working_manager.recover_pending_events()
     registry.register(CatalogAgent(index))
     registry.register(IPOSAgent(index, working_manager))
     registry.register(WorkingAgent(working_manager))
