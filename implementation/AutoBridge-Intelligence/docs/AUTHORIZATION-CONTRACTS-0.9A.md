@@ -347,3 +347,46 @@ La conception est prête à être soumise à une décision 0.9B uniquement quand
 - la revue indépendante n'identifie plus de contradiction bloquante.
 
 **Statut actuel : 0.9B BLOQUÉ.** Ce document ne constitue pas une autorisation d'implémenter des grants, un DPG ou un moteur d'exécution.
+
+## 11. Décodage strict et effets de bord d'initialisation
+
+### 11.1 Faits observés dans la base
+
+Au commit de référence :
+- le chemin JSON de `cli.main()` utilise `json.loads(raw)` sans `object_pairs_hook` ; les clés dupliquées d'un objet JSON ne sont donc pas rejetées par ce point d'entrée ;
+- le parseur du transport `catalog_stdio` utilise au contraire `_reject_duplicate_keys` et rejette explicitement les clés JSON dupliquées ;
+- le chemin JSON normal appelle `create_coordinator()` avant de lire le JSON stdin ;
+- `create_coordinator()` appelle `create_capability_index()` ; cette fonction lance `sync_builtin_manifests()` et `scan_inbox()` ;
+- le lancement `--serve-catalog-stdio` appelle également `create_capability_index()` ;
+- `scan_inbox()` parcourt les fichiers `*.json` du dossier d'arrivée et les enregistre dans le Capability Index ; `register_manifest()` valide le manifeste et ne lui attribue pas de runtime binding externe ; un manifeste externe reste `NOT_BOUND` et n'est pas exécutable par ce seul mécanisme.
+
+### 11.2 Conséquences de sécurité
+
+**Clés JSON dupliquées :** deux composants peuvent interpréter différemment une requête ayant des clés répétées. Le point d'entrée de sécurité doit rejeter les doublons à chaque niveau d'objet avant de calculer le digest des paramètres ou de construire le contexte d'invocation. Le parseur catalogue fournit déjà un modèle local de rejet explicite ; le CLI principal n'applique pas encore cette règle.
+
+**Champs de premier niveau inconnus :** le CLI principal extrait `agent`, `action` et `input` sans rejeter explicitement toutes les clés supplémentaires. Le futur contrat doit définir une enveloppe exacte et rejeter les champs d'autorité inconnus ou réservés (`principal_id`, `operator_id`, `role`, `approved`, etc.). Même ignoré, un champ fourni par le client ne doit jamais influencer l'identité ni l'approbation.
+
+**Initialisation et import de manifestes :** une requête ordinaire et le serveur catalogue peuvent déclencher le scan de l'inbox avant une décision d'autorisation sur la requête. Le scan ne charge ni n'exécute le code du manifeste, et les éléments externes restent NOT_BOUND ; il modifie néanmoins l'index persistant et peut changer le contenu présenté au catalogue/IPOS. Cette action doit être séparée du chemin de lecture ordinaire ou explicitement classée comme ingestion locale non privilégiée, avec limites et audit définis. Elle ne doit jamais créer de binding, de permission, de grant ou d'approbation.
+
+### 11.3 Contrat proposé
+
+1. Décoder une seule fois le message avec un parseur qui rejette les clés dupliquées de manière récursive.
+2. Rejeter les champs racine inconnus ; définir les champs optionnels dans une version de protocole explicite.
+3. Rejeter tout champ ressemblant à une identité ou une preuve d'approbation provenant du payload IA ; ne pas le recopier dans PrincipalContext ou OperatorContext.
+4. Valider les paramètres selon un schéma fermé par route, puis canonicaliser la structure validée avant fingerprint.
+5. Séparer l'initialisation lecture seule, la synchronisation des manifestes intégrés et l'import de l'inbox. Toute ingestion externe doit avoir un contrat et une politique distincts ; aucun scan implicite ne doit être confondu avec une invocation utilisateur.
+6. Conserver la règle `NOT_BOUND` : un manifeste externe importé ne peut pas déclarer lui-même son propre invoker, sa confiance, sa politique minimale ou un grant.
+
+### 11.4 Tests complémentaires proposés
+
+| ID | Cas | Résultat requis |
+| --- | --- | --- |
+| AUTH-55 | Clés JSON dupliquées au niveau racine ou imbriqué | Requête rejetée avant dispatch ; compteur d'appels agent à zéro |
+| AUTH-56 | Champs racine inconnus ou réservés (`principal_id`, `operator_id`, `approved`) | Rejet ou traitement explicitement non autoritaire ; le PrincipalContext OS reste inchangé et aucun droit n'est accordé |
+| AUTH-57 | Démarrage du CLI/serveur catalogue déclenchant `scan_inbox()` avant la requête | Aucune ingestion implicite non documentée ; le chemin d'ingestion est explicite et ne crée ni binding ni grant |
+
+Ces cas complètent AUTH-01 à AUTH-54. Ils n'ont pas été exécutés.
+
+### 11.5 Précision sur le catalogue « lecture seule »
+
+Les six actions du protocole `catalog_stdio` sont des actions de consultation. Toutefois, le chemin de démarrage actuel construit le Capability Index et lance son synchroniseur ainsi que le scan d'inbox avant de servir la première requête. Il est donc exact de dire que **les actions RPC catalogue sont en lecture seule**, mais inexact de présenter l'ensemble du démarrage du processus comme sans aucun effet de bord. La carte d'enforcement doit conserver cette distinction.
