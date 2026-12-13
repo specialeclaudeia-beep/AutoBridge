@@ -319,6 +319,7 @@ Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérif
 | AUTH-49 à AUTH-54 | AuditReceipt, transaction, verrou, horloge | Anti-rollback, crash, révocation concurrente, durabilité, concurrence admin et recul temporel |
 | AUTH-55 à AUTH-57 | Entrée JSON, ingestion Capability Index, initialisation CLI/catalogue | Rejet des clés dupliquées et champs d'autorité, aucune ingestion implicite non documentée avant requête ; aucun grant/binding depuis un manifeste externe |
 | AUTH-58 à AUTH-60 | OperatorContext, ApprovalRecord, InvocationTicket | Aucun grant sans approbation opérateur authentifiée ; preuve liée à la demande exacte, non rejouable et expirante |
+| AUTH-61 à AUTH-67 | Autorité transactionnelle, AuditReceipt, verrou, sauvegarde | Sérialisation inter-processus, crash, durabilité, refus sur erreur et restauration anti-rollback sur OS réels |
 
 Les tests d'intégration critiques doivent avoir un adaptateur espion qui incrémente un compteur seulement lorsqu'une invocation est réellement remise. Tout cas DENY doit se terminer avec compteur égal à zéro.
 
