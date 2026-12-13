@@ -96,6 +96,25 @@ class DAREventSystemTests(unittest.TestCase):
                 event_id="stable-event-0002",
             )
 
+    def test_idempotent_retry_discards_an_incomplete_final_jsonl_line(self):
+        self.events.publish(WORKING_ID, "working.created", {"request_id": "REQ-1"}, source="working")
+        journal_path = Path(self.temp.name) / "events" / f"{WORKING_ID}.jsonl"
+        with journal_path.open("ab") as handle:
+            handle.write(b'{"event_protocol":"DARA_EVENT_1.0","event_id":"partial')
+
+        self.events.publish_idempotent(
+            WORKING_ID,
+            "working.paused",
+            {"request_id": "REQ-1"},
+            source="working.manager",
+            event_id="stable-replay-0001",
+        )
+        events = self.events.read_events(WORKING_ID)
+        self.assertEqual([event["sequence"] for event in events], [1, 2])
+        self.assertEqual([event["event_type"] for event in events], [
+            "working.created", "working.paused"
+        ])
+
     def test_invalid_working_id_and_event_type_are_rejected(self):
         with self.assertRaises(EventSystemError):
             self.events.publish("../escape", "working.created", {}, source="working")
