@@ -12,8 +12,12 @@
 - **0.5 — IPOS (prototype livré)** : deux intentions déterministes (`software.install`, `files.search`), extraction de paramètres, clarification, sélection par activation exacte et planification en graphe non exécutable.
 - **0.6 — Premier AAVP (livré)** : `aavp.file_integrity`, contrôle d'un fichier en lecture seule dans une racine explicite, calcul SHA-256, comparaison à une empreinte de référence et statuts `PASSED`, `FAILED`, `INCONCLUSIVE`.
 - **0.7 — Working Manager (livré)** : espaces persistants isolés par requête, validation de graphes, dépendances, vagues parallèles, états de gestion et consultation des candidats disponibles. Aucun code de composant n'est exécuté.
-- **0.8 — Intégration DES / Working (premier incrément)** : outbox persistante dans l'enregistrement Working, publication idempotente, événements du cycle de vie, actualisation du planning et récupération au démarrage. Les événements d'exécution, résultats de tâches, reprise d'exécution et barrières AAVP actives restent à développer ; aucune tâche n'est encore exécutée.
-- **0.9 — Gestionnaire d'autorisations et exécution** : contrôle indépendant des permissions et exécution encadrée des composants.
+- **0.8 — Intégration DES / Working (premier incrément intégré sur la branche de test)** : outbox persistante dans l'enregistrement Working, publication idempotente, événements du cycle de vie, actualisation du planning et récupération au démarrage. Les événements d'exécution, résultats de tâches, reprise d'exécution et barrières AAVP actives restent à développer ; aucune tâche n'est encore exécutée.
+- **0.9 — Gestionnaire d'autorisations et exécution encadrée (chantier en préparation)** :
+  - **0.9A — Conception** : modèle de menace, identités, grants, scopes, décisions, consentement humain, audit DES et tests d'acceptation. Proposition en revue, non encore validée.
+  - **0.9B — Implémentation de l'Authorization Manager** : stockage, validation, décision, expiration, révocation et tests, après validation du contrat.
+  - **0.9C — Enforcement centralisé** : fermeture de tous les chemins d'invocation qui contournent le contrôle, tests négatifs obligatoires.
+  - **0.9D — Exécution contrôlée** : conception puis implémentation du moteur d'exécution et intégration des barrières AAVP, uniquement après preuve de l'enforcement.
 - **0.10 — Premier PASA Vision** : acquisition contrôlée d’images, jeu de données et classificateur de champs de saisie.
 
 - **1.0 — Adaptateur de communication facultatif** : après stabilisation du protocole et uniquement avec accord explicite ; aucun changement du moteur AutoBridge ne fait partie de cette feuille de route.
