@@ -186,9 +186,9 @@ class DAREventSystem:
             self.storage_directory.mkdir(parents=True, exist_ok=True)
             path = self._path_for(working_id)
             try:
-                with path.open("a", encoding="utf-8", newline="\\n") as handle:
+                with path.open("a", encoding="utf-8", newline="\n") as handle:
                     handle.write(json.dumps(event, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
-                    handle.write("\\n")
+                    handle.write("\n")
                     handle.flush()
                     import os
                     os.fsync(handle.fileno())
