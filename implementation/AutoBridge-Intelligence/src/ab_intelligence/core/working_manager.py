@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from ab_intelligence.core.capability_index import CapabilityIndex, CapabilityIndexError, default_data_directory
+from ab_intelligence.core.event_system import DAREventSystem
 
 WORKING_PROTOCOL = "AB_WORKING_1.0"
 PLAN_PROTOCOL = "AB_IPOS_PLAN_1.0"
@@ -46,12 +47,15 @@ class WorkingManager:
         self,
         index: CapabilityIndex,
         storage_directory: str | Path | None = None,
+        *,
+        event_system: DAREventSystem | None = None,
     ) -> None:
         self.index = index
         self.storage_directory = (
             Path(storage_directory) if storage_directory is not None
             else default_data_directory() / "workings"
         )
+        self.event_system = event_system
         self._lock = threading.RLock()
 
     def _path_for(self, working_id: str) -> Path:
@@ -78,6 +82,113 @@ class WorkingManager:
             except OSError:
                 pass
             raise
+
+    def _queue_event(
+        self,
+        record: dict[str, Any],
+        event_type: str,
+        *,
+        previous_status: str | None,
+        changed_task_ids: list[str] | None = None,
+    ) -> None:
+        """Ajoute l'événement à la même sauvegarde atomique que l'état du Working."""
+        if self.event_system is None:
+            return
+        payload: dict[str, Any] = {
+            "request_id": record["request_id"],
+            "revision": record["revision"],
+            "previous_status": previous_status,
+            "status": record["status"],
+            "task_count": len(record["tasks"]),
+            "transitioned_at": record["updated_at"],
+        }
+        if changed_task_ids is not None:
+            payload["changed_task_ids"] = sorted(set(changed_task_ids))
+        outbox = record.setdefault("event_outbox", [])
+        if not isinstance(outbox, list):
+            raise WorkingError("Outbox Working invalide.")
+        outbox.append({
+            "event_id": uuid.uuid4().hex,
+            "event_type": event_type,
+            "source": "working.manager",
+            "payload": payload,
+        })
+        record["event_delivery_status"] = "PENDING"
+
+    def _flush_outbox(self, record: dict[str, Any]) -> None:
+        """Publie les événements en attente sans jamais perdre l'outbox.
+
+        Le fichier Working constitue l'outbox durable. Si le DES échoue, l'entrée
+        reste en place pour une reprise ultérieure. Si le DES a écrit l'événement
+        mais que l'acquittement Working échoue, publish_idempotent évite le doublon
+        lors de la prochaine tentative.
+        """
+        if self.event_system is None:
+            return
+        pending = record.get("event_outbox", [])
+        if not isinstance(pending, list):
+            raise WorkingError("Outbox Working invalide.")
+        while pending:
+            item = pending[0]
+            if not isinstance(item, dict):
+                raise WorkingError("Entrée Outbox Working invalide.")
+            try:
+                self.event_system.publish_idempotent(
+                    record["working_id"],
+                    item["event_type"],
+                    item["payload"],
+                    source=item["source"],
+                    event_id=item["event_id"],
+                )
+            except Exception:
+                # L'état métier et l'outbox sont déjà durables. La reprise
+                # réessaiera cette même entrée, avec le même event_id.
+                record["event_delivery_status"] = "PENDING"
+                return
+
+            record["event_outbox"] = pending[1:]
+            pending = record["event_outbox"]
+            record["event_delivery_status"] = "PENDING" if pending else "DELIVERED"
+            record.pop("event_delivery_error", None)
+            # Si cet acquittement échoue, le fichier sur disque conserve l'entrée.
+            # Une reprise la republiera de façon idempotente.
+            self._save(record)
+
+    def recover_pending_events(self) -> dict[str, int]:
+        """Rejoue les outboxes persistées ; à appeler au démarrage du processus."""
+        if self.event_system is None or not self.storage_directory.exists():
+            return {
+                "workings_scanned": 0,
+                "events_recovered": 0,
+                "events_pending": 0,
+                "workings_with_pending_events": 0,
+            }
+        scanned = recovered = pending_count = pending_workings = 0
+        with self._lock:
+            for path in sorted(self.storage_directory.glob("WORK-*.json")):
+                working_id = path.stem
+                if not _WORKING_ID_RE.fullmatch(working_id):
+                    continue
+                record = self._read(working_id)
+                scanned += 1
+                before = record.get("event_outbox", [])
+                if not isinstance(before, list):
+                    raise WorkingError(f"Outbox Working invalide : {working_id}.")
+                before_count = len(before)
+                if before_count:
+                    self._flush_outbox(record)
+                    after = record.get("event_outbox", [])
+                    remaining = len(after) if isinstance(after, list) else before_count
+                    recovered += before_count - remaining
+                    if remaining:
+                        pending_count += remaining
+                        pending_workings += 1
+        return {
+            "workings_scanned": scanned,
+            "events_recovered": recovered,
+            "events_pending": pending_count,
+            "workings_with_pending_events": pending_workings,
+        }
 
     def _read(self, working_id: str) -> dict[str, Any]:
         path = self._path_for(working_id)
@@ -297,16 +408,23 @@ class WorkingManager:
             ],
         }
         record["status"] = self._derive_status(record)
+        if self.event_system is not None:
+            record["event_outbox"] = []
+            record["event_delivery_status"] = "DELIVERED"
+            self._queue_event(record, "working.created", previous_status=None)
         with self._lock:
             path = self._path_for(working_id)
             if path.exists():
                 raise WorkingError("Collision d'identifiant Working ; réessayer la création.")
             self._save(record)
+            self._flush_outbox(record)
         return _json_copy(record)
 
     def get_working(self, working_id: str) -> dict[str, Any]:
         with self._lock:
-            return _json_copy(self._read(working_id))
+            record = self._read(working_id)
+            self._flush_outbox(record)
+            return _json_copy(record)
 
     def list_workings(self, *, status: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
@@ -325,6 +443,7 @@ class WorkingManager:
                 if not _WORKING_ID_RE.fullmatch(working_id):
                     continue
                 record = self._read(working_id)
+                self._flush_outbox(record)
                 if status is not None and record.get("status") != status:
                     continue
                 records.append({
@@ -336,6 +455,7 @@ class WorkingManager:
                     "task_count": len(record["tasks"]),
                     "created_at": record["created_at"],
                     "updated_at": record["updated_at"],
+                    "pending_event_count": len(record.get("event_outbox", [])),
                 })
             records.sort(key=lambda item: (item["created_at"], item["working_id"]), reverse=True)
             return records[:limit]
@@ -343,11 +463,29 @@ class WorkingManager:
     def get_schedule(self, working_id: str) -> dict[str, Any]:
         with self._lock:
             record = self._read(working_id)
+            self._flush_outbox(record)
             if record["status"] not in {"PAUSED", "CANCELLED"}:
+                previous_status = record["status"]
+                before_tasks = {
+                    task["task_id"]: (
+                        task.get("component"),
+                        task.get("resolution_status"),
+                        task.get("working_task_status"),
+                    )
+                    for task in record["tasks"]
+                }
                 changed = False
                 for task in record["tasks"]:
                     changed = self._refresh_task_resolution(task) or changed
                 changed = self._refresh_task_states(record) or changed
+                changed_task_ids = [
+                    task["task_id"] for task in record["tasks"]
+                    if before_tasks.get(task["task_id"]) != (
+                        task.get("component"),
+                        task.get("resolution_status"),
+                        task.get("working_task_status"),
+                    )
+                ]
                 new_status = self._derive_status(record)
                 if new_status != record["status"]:
                     record["status"] = new_status
@@ -359,7 +497,14 @@ class WorkingManager:
                 if changed:
                     record["revision"] += 1
                     record["updated_at"] = _utc_now()
+                    self._queue_event(
+                        record,
+                        "working.schedule.updated",
+                        previous_status=previous_status,
+                        changed_task_ids=changed_task_ids,
+                    )
                     self._save(record)
+                    self._flush_outbox(record)
 
             completed = set(record.get("completed_task_ids", []))
             by_id = {task["task_id"]: task for task in record["tasks"]}
@@ -420,6 +565,8 @@ class WorkingManager:
                 "execution_enabled": False,
                 "execution_started": False,
                 "execution_reason": "Le moteur d'exécution et le système d'autorisations ne sont pas encore implémentés.",
+                "event_delivery_status": record.get("event_delivery_status", "DISABLED"),
+                "pending_event_count": len(record.get("event_outbox", [])),
             }
 
     def pause(self, working_id: str) -> dict[str, Any]:
@@ -428,11 +575,14 @@ class WorkingManager:
             if record["status"] == "CANCELLED":
                 raise WorkingError("Un Working annulé ne peut pas être mis en pause.")
             if record["status"] != "PAUSED":
-                record["paused_from_status"] = record["status"]
+                previous_status = record["status"]
+                record["paused_from_status"] = previous_status
                 record["status"] = "PAUSED"
                 record["revision"] += 1
                 record["updated_at"] = _utc_now()
+                self._queue_event(record, "working.paused", previous_status=previous_status)
                 self._save(record)
+            self._flush_outbox(record)
             return _json_copy(record)
 
     def resume(self, working_id: str) -> dict[str, Any]:
@@ -441,6 +591,7 @@ class WorkingManager:
             if record["status"] == "CANCELLED":
                 raise WorkingError("Un Working annulé ne peut pas être repris.")
             if record["status"] == "PAUSED":
+                previous_status = record["status"]
                 for task in record["tasks"]:
                     self._refresh_task_resolution(task)
                 self._refresh_task_states(record)
@@ -449,15 +600,20 @@ class WorkingManager:
                 record["paused_from_status"] = None
                 record["revision"] += 1
                 record["updated_at"] = _utc_now()
+                self._queue_event(record, "working.resumed", previous_status=previous_status)
                 self._save(record)
+            self._flush_outbox(record)
             return _json_copy(record)
 
     def cancel(self, working_id: str) -> dict[str, Any]:
         with self._lock:
             record = self._read(working_id)
             if record["status"] != "CANCELLED":
+                previous_status = record["status"]
                 record["status"] = "CANCELLED"
                 record["revision"] += 1
                 record["updated_at"] = _utc_now()
+                self._queue_event(record, "working.cancelled", previous_status=previous_status)
                 self._save(record)
+            self._flush_outbox(record)
             return _json_copy(record)
