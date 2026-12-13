@@ -1,0 +1,349 @@
+# DARA 0.9A — contrats de données de sécurité
+
+**Statut :** proposition de contrat documentaire, non implémentée et non encore intégralement arbitrée.  
+**Branche :** `DARA-AUTHORIZATION-DESIGN`.  
+**Base de code de référence :** `DARA-INTEGRATION-TEST-2026-12`, commit `6484ca5f4c0ec7cee84b2678e63690de9afbda17`.  
+**Décisions utilisateur déjà acceptées :** D1 et D2 uniquement — principal par compte OS ; les clients sous le même compte partagent le principal et les grants.  
+**Hors périmètre :** aucun runtime, aucun grant réel, aucune approbation, aucun dispatch d'agent et aucune exécution.
+
+Ce document transforme les exigences des sections 4–11, 18–24 du document principal en contrats de données vérifiables. Les champs et invariants présentés sont des propositions normatives pour la conception. Ils ne doivent pas être interprétés comme des classes ou garanties existantes.
+
+## 1. Principes communs aux cinq contrats
+
+Les cinq objets concernés sont :
+
+1. `PrincipalContext` — qui demande, selon l'identité OS authentifiée ;
+2. `BindingSnapshot` — quelle route et quelle implémentation de confiance seront appelées ;
+3. `InvocationTicket` — quelle invocation exacte a été autorisée et peut être consommée une seule fois ;
+4. `DelegationContext` — quel sous-ensemble d'une autorisation peut être utilisé par un composant interne délégué ;
+5. `AuditReceipt` — quelle décision et quel engagement ont été durablement enregistrés.
+
+Invariants communs proposés :
+
+- **Source de confiance explicite :** chaque champ d'autorité est produit par une frontière identifiée. Aucun champ d'autorité n'est copié depuis le texte libre ou le payload JSON d'une IA.
+- **Versionnement :** chaque objet persistant porte un `schema_version`. Un schéma inconnu, une version future, un champ obligatoire absent ou un champ critique supplémentaire non reconnu conduit à un refus ou à une migration explicite, jamais à une interprétation permissive.
+- **Identifiants :** les identifiants de corrélation (`request_id`, `working_id`) ne confèrent aucun droit.
+- **Immutabilité :** après décision, les données qui déterminent route, paramètres, périmètre, principal ou implémentation ne peuvent pas changer. Une mutation impose une nouvelle décision.
+- **Séparation état/preuve :** un manifeste, un état READY, un événement DES, un nom de composant ou un ticket présent dans un payload ne constitue pas à lui seul une autorisation.
+- **Échec fermé :** absence, ambiguïté, corruption, changement de révision ou erreur de validation = refus, sans fallback vers une identité ou une permission plus large.
+- **Pas de promesse exactly-once :** les contrats peuvent viser au plus une tentative de dispatch et empêcher le rejeu d'un ticket ; ils ne garantissent pas qu'un effet externe a lieu exactement une fois.
+
+## 2. `PrincipalContext`
+
+### 2.1 Finalité et portée V1
+
+`PrincipalContext` décrit le compte système authentifié à la frontière locale. Il n'identifie pas l'application IA qui a lancé le client. Tous les clients exécutés sous le même compte système partagent donc le même `principal_id` et les mêmes grants.
+
+Un contexte par compte OS ne doit pas être créé à partir de `AgentRequest.input`, d'un champ JSON `principal_id`, d'un nom de client, d'un PID déclaré ou d'un nom d'exécutable.
+
+### 2.2 Champs proposés
+
+| Champ | Type conceptuel | Autorité productrice | Règle |
+| --- | --- | --- | --- |
+| `schema_version` | version entière/string | code DARA | Obligatoire ; schéma inconnu = refus |
+| `principal_id` | identifiant opaque canonique | adaptateur d'identité OS | Dérivé du SID Windows ou de l'identité UID/GID pertinente sur Linux, dans l'espace local de l'installation |
+| `principal_kind` | enum | adaptateur d'identité OS | `OS_ACCOUNT` en V1 |
+| `os_account_ref` | référence OS normalisée | API native OS | SID Windows ou UID Linux ; jamais fourni par l'IA |
+| `authentication_method` | enum contrôlé | adaptateur de transport | Méthode réellement utilisée, pas une déclaration client |
+| `authenticated_at` | timestamp UTC | hôte de confiance | Horodatage local de capture |
+| `transport_session_id` | identifiant de session | hôte/transport | Corrélation uniquement ; ne remplace pas `principal_id` |
+| `host_installation_id` | identifiant local | installation DARA | Espace de noms local ; n'est pas une preuve d'identité |
+| `context_digest` | empreinte authentifiée | service d'identité | Lie les champs fiables ; algorithme et clé restent à arbitrer |
+
+Ne pas traiter un nom d'utilisateur affiché, un chemin de profil ou un hostname comme identifiant de sécurité. Les détails d'implémentation du calcul de `principal_id` doivent être propres à chaque OS et testés ; les grants V1 ne doivent pas migrer implicitement entre installations ou comptes.
+
+### 2.3 Création et durée de vie
+
+- CLI process-per-request lancé sous le compte de l'utilisateur : l'hôte capture le contexte OS réel du processus avant de traiter la requête.
+- Service partagé : le compte du service n'identifie pas le demandeur. Le transport doit authentifier chaque pair connecté et produire le contexte du pair ; en l'absence de cette preuve, la topologie est refusée.
+- Échec de capture, token inaccessible, impersonation échouée, credentials incohérents ou absence de session authentifiée : `UNKNOWN` puis DENY.
+- Le contexte est créé par l'hôte, conservé dans le chemin interne de la requête et non sérialisé dans le payload IA.
+- Le contexte ne prouve pas l'identité de l'opérateur. `OperatorContext` est une identité distincte, issue d'un canal de contrôle à concevoir.
+
+### 2.4 Invariants et tests
+
+- AUTH-02 / AUTH-03 : principal absent, inconnu ou injecté depuis input => refus ou champ client ignoré, sans altérer le principal OS.
+- AUTH-33 : deux clients sous le même SID/UID obtiennent intentionnellement le même principal.
+- AUTH-34 / AUTH-35 : échec d'impersonation, pipe/socket transféré ou session héritée non autorisée => refus ; aucun fallback vers l'identité du processus serveur.
+- Test natif requis sur chaque OS supporté. Un test unitaire qui construit directement un `PrincipalContext` ne prouve pas que le transport capture la bonne identité.
+
+## 3. `BindingSnapshot`
+
+### 3.1 Finalité
+
+`BindingSnapshot` fixe la cible technique exacte avant l'évaluation finale de permission. Il sépare :
+- déclaration de capacité (manifeste) ;
+- politique minimale de sécurité approuvée ;
+- disponibilité technique (`READY`, binding présent) ;
+- identité/intégrité de l'implémentation réellement résolue ;
+- décision d'autorisation.
+
+Aucun de ces états ne doit être confondu avec les autres.
+
+### 3.2 Champs proposés
+
+| Champ | Type conceptuel | Autorité productrice | Règle |
+| --- | --- | --- | --- |
+| `schema_version` | version | code DARA | Obligatoire |
+| `snapshot_id` | identifiant opaque | résolveur de confiance | Unique par résolution |
+| `route_id` | agent + action normalisés | registre de routes de confiance | Exact ; jamais choisi depuis un binding arbitraire |
+| `capability_id` | identifiant de capacité | Capability Index validé + route policy | Doit correspondre à la route approuvée |
+| `component_id` | identifiant composant | Capability Index | Référence, pas preuve suffisante |
+| `manifest_digest` | digest | validateur de manifeste | Lie la déclaration exacte |
+| `policy_id` / `policy_revision` | identifiant + révision | registre de politique de confiance | Fixe les permissions minimales |
+| `binding_id` / `binding_revision` | identifiant + révision | résolveur du Capability Index | Version exacte du binding |
+| `runtime_state` | enum | Capability Index | Doit satisfaire le prérequis technique ; READY ne vaut pas ALLOW |
+| `implementation_digest` | digest | vérificateur de l'implémentation approuvée | Correspond à l'artefact réellement chargé |
+| `required_permissions` | ensemble typé | politique minimale + manifeste | Union des permissions minimales de confiance et des besoins supplémentaires du manifeste |
+| `snapshot_digest` | digest authentifié | résolveur de confiance | Lie tous les champs déterminants |
+| `invoker_ref` | référence interne non sérialisable | registre d'invokers de confiance | Pointe vers l'objet/adaptateur effectivement appelé |
+
+### 3.3 Règles de résolution
+
+1. La route agent/action vient d'un registre de routes de confiance et d'une allowlist ; ne pas déduire une route d'un manifeste déposé par un client sans validation.
+2. Les permissions minimales viennent d'une politique versionnée approuvée pour la capacité et l'implémentation. Le manifeste peut ajouter des permissions ; il ne peut pas réduire ce minimum.
+3. Le Capability Index peut établir une disponibilité et fournir un binding, mais ne peut pas à lui seul accorder un droit.
+4. Le résolveur capture une snapshot et l'Invocation Boundary vérifie que le même snapshot et le même invoker sont utilisés après la décision.
+5. Le changement de binding, digest, état, manifeste, route ou politique invalide le ticket non encore engagé.
+6. L'implémentation qui sera appelée doit être celle qui a été vérifiée. Valider un nom/path puis refaire une résolution par nom au moment de l'appel ne satisfait pas ce contrat.
+
+### 3.4 Limite Python
+
+Une référence d'invoker en mémoire n'est pas une preuve contre un attaquant qui contrôle déjà le processus Python privilégié. Le contrôle logique de l'Invocation Boundary protège le chemin pris en charge ; l'exécution de code tiers non fiable exige une frontière OS/processus distincte (D14).
+
+### 3.5 Invariants et tests
+
+- AUTH-27 à AUTH-29 : binding absent, invalide, non READY, substitué ou composant OFFLINE => aucun appel.
+- AUTH-38 : manifeste qui sous-déclare les besoins => politique minimale conservée, refus si non satisfaite.
+- AUTH-39 : binding modifié après résolution => snapshot invalidée ; aucun appel à l'ancienne décision sur la nouvelle cible.
+- AUTH-22 / AUTH-23 : routes et invokers ne peuvent pas être invoqués en dehors du point central par les interfaces prises en charge.
+
+## 4. `InvocationTicket`
+
+### 4.1 Finalité
+
+Le ticket lie une décision ALLOW à une seule invocation exacte. Il n'est ni un grant persistant, ni une preuve d'identité, ni un booléen que l'agent peut renvoyer, ni un token de session polyvalent.
+
+Un ticket est interne à l'Invocation Boundary et à l'adaptateur de confiance. Il ne doit jamais être exposé au texte, au payload ou aux sorties ordinaires d'une IA.
+
+### 4.2 Champs proposés
+
+| Champ | Type conceptuel | Autorité productrice | Règle |
+| --- | --- | --- | --- |
+| `schema_version` | version | code DARA | Obligatoire |
+| `ticket_id` | référence aléatoire opaque | gestionnaire d'autorisation | Aléatoire avec CSPRNG OS ; usage unique |
+| `invocation_id` | identifiant unique | Invocation Boundary | Une tentative exacte |
+| `principal_id` | identifiant | PrincipalContext | Copié depuis le contexte authentifié, jamais du client |
+| `route_id` | route exacte | BindingSnapshot | Agent/action exacts |
+| `capability_id` | identifiant | BindingSnapshot | Capacité exacte |
+| `permission_set` | ensemble canonique | moteur de décision | Toutes les permissions minimales et manifestes satisfaites |
+| `scope_digest` | empreinte | résolveur de scope | Lie le périmètre réellement vérifié |
+| `input_digest` | empreinte canonique | Invocation Boundary | Calculée sur les paramètres validés réellement transmis |
+| `policy_revision` | révision | registre de politique | Révision évaluée |
+| `grant_revision` | révision | registre des grants | Révision évaluée |
+| `binding_snapshot_digest` | digest | BindingSnapshot | Snapshot exacte |
+| `implementation_digest` | digest | BindingSnapshot | Implémentation exacte |
+| `audit_receipt_id` | identifiant | magasin d'audit transactionnel | Reçu ALLOW associé |
+| `issued_at` / `expires_at` | timestamps | gestionnaire d'autorisation | Durée courte, maximale à définir (D3/D5) |
+| `state` | enum | autorité transactionnelle | Réservé, engagé, consommé, annulé ou état inconnu |
+
+Le secret de présentation (s'il existe) ne doit pas être stocké en clair avec l'enregistrement. Le choix du format reste ouvert. Le ticket ne doit pas être auto-validé sur la seule base d'une signature autonome : l'usage unique et la révocation exigent une autorité de stockage à jour.
+
+### 4.3 Canonicalisation des paramètres
+
+Le digest doit être calculé par l'Invocation Boundary sur la représentation structurée et validée qui sera effectivement remise à l'adaptateur, et non sur une chaîne fournie par l'IA ni sur un simple hash du texte JSON brut.
+
+Exigences proposées :
+- schéma d'entrée exact par route ; champs inconnus refusés ;
+- règles explicites pour nombres, booléens, chaînes, chemins, encodage et valeurs nulles ;
+- structures imbriquées normalisées et non mutables après calcul ;
+- paramètres consommés par l'adaptateur exactement identiques à ceux qui ont été fingerprintés ;
+- aucune reconstruction d'un chemin ou d'une cible à partir d'une chaîne après le contrôle du scope ;
+- une mutation avant commit invalide la décision ; une mutation après commit est interdite par le contrat de l'adaptateur.
+
+La canonicalisation doit être testée avec propriétés imbriquées, caractères Unicode, clés dupliquées et cas limites numériques. Un digest stable de deux encodages ambigus n'est pas une protection.
+
+### 4.4 Consommation et cycle de vie
+
+Le ticket est consommé dans la transaction de `INVOCATION_COMMITTED` définie en section 21 du document principal. Il est lié à un seul identifiant `invocation_id` et ne peut pas être déplacé vers une autre route, un autre principal, un autre binding ou des paramètres différents.
+
+Après crash en état ambigu, le ticket reste brûlé et aucune relance automatique ne peut le réutiliser. Une nouvelle tentative nécessite une nouvelle demande et une nouvelle approbation.
+
+### 4.5 Invariants et tests
+
+- AUTH-19 / AUTH-20 : rejeu du ticket ou mutation des paramètres/scope => refus.
+- AUTH-36 / AUTH-37 : mutation après fingerprint et réutilisation sur une autre route/binding => aucun dispatch.
+- AUTH-50 / AUTH-51 : course révocation/consommation et crash => récupération conservatrice, jamais de double consommation.
+- Le test doit compter les appels réels de l'adaptateur espion : vérifier seulement le code de décision ne suffit pas.
+
+## 5. `DelegationContext`
+
+### 5.1 Finalité
+
+La délégation interne permet à un composant (par exemple IPOS) d'appeler une opération précise d'un autre service (par exemple WorkingManager) au nom d'une requête authentifiée. Elle évite que le composant délégataire devienne un confused deputy avec tous les droits du processus.
+
+La délégation n'est pas une permission globale détenue par IPOS. Elle est dérivée d'une requête parent déjà autorisée et de la politique de l'opération enfant.
+
+### 5.2 Champs proposés
+
+| Champ | Type conceptuel | Autorité productrice | Règle |
+| --- | --- | --- | --- |
+| `schema_version` | version | code DARA | Obligatoire |
+| `delegation_id` | référence opaque | Invocation Boundary | Unique |
+| `parent_invocation_id` | identifiant | Invocation Boundary | Référence l'invocation parent |
+| `origin_principal_id` | identifiant | PrincipalContext parent | Principal d'origine authentifié |
+| `delegate_component_id` | identifiant | politique interne de confiance | Composant exact autorisé à recevoir la délégation |
+| `operation_id` | enum fermé | politique interne | Opération enfant exacte, par exemple `working.create` |
+| `resource_ref` | référence Working/ressource | WorkingManager | Peut être absent à la création ; jamais choisi pour élargir le scope |
+| `request_digest` | digest | Invocation Boundary | Requête parent exacte |
+| `scope_digest` | digest | résolveur de scope | Périmètre transmis à l'enfant |
+| `parent_decision_id` | identifiant | DPG | Décision parent qui autorise la délégation |
+| `expires_at` | timestamp | Invocation Boundary | Échéance courte |
+| `use_limit` | entier | politique interne | Un usage dans le premier incrément |
+| `state` | enum | autorité transactionnelle | Disponible/consommé/révoqué/expiré |
+
+### 5.3 Règles d'usage
+
+- Une délégation `working.create` ne confère pas `working.read`, `working.pause`, `working.resume`, `working.cancel` ni `working.manage`.
+- Une délégation est liée à un appel parent et à un composant enfant nommé ; elle ne peut pas être utilisée par un autre agent.
+- L'agent enfant valide que l'opération, l'identifiant de ressource et le digest correspondent exactement au contexte délégué.
+- Toute tentative d'élargissement, de rejeu ou d'utilisation expirée est refusée.
+- Les appels directs sans contexte de délégation valide sont refusés aux frontières protégées.
+- La création d'un Working fixe son propriétaire depuis le principal d'origine authentifié, et non depuis un paramètre fourni à WorkingManager.
+- La délégation ne remplace pas l'autorisation propre d'un futur appel utilisateur sur ce Working.
+
+### 5.4 Invariants et tests
+
+- AUTH-30 / AUTH-31 : un autre principal ne peut pas lire ou annuler un Working du propriétaire.
+- AUTH-40 / AUTH-41 : altération du propriétaire et accès direct au stockage doivent respecter la limite du modèle par compte OS ; ne pas prétendre séparer deux processus sous le même compte.
+- AUTH-42 : délégation réutilisée sur une autre opération => refus et zéro appel enfant.
+- Test d'intégration IPOS → WorkingManager avec appel direct sans contexte, contexte expiré, opération changée et contexte rejoué.
+
+## 6. `AuditReceipt`
+
+### 6.1 Finalité et limites
+
+`AuditReceipt` représente une preuve interne que la décision et l'engagement correspondant ont été durablement enregistrés dans l'autorité transactionnelle.
+
+Il ne prouve pas que l'agent a terminé ni qu'un effet externe a eu lieu. Il ne doit pas être présenté comme un reçu de succès d'action.
+
+Le journal DES de cycle de vie ne devient pas automatiquement l'autorité de sécurité. Les événements DES peuvent être une projection/notification après commit ; la transaction de sécurité doit être la source de vérité pour les états de grant, ticket et invocation.
+
+### 6.2 Champs proposés
+
+| Champ | Type conceptuel | Autorité productrice | Règle |
+| --- | --- | --- | --- |
+| `schema_version` | version | code DARA | Obligatoire |
+| `audit_receipt_id` | identifiant | magasin transactionnel | Unique |
+| `decision_id` | identifiant | moteur DPG | Décision concernée |
+| `invocation_id` | identifiant | Invocation Boundary | Corrélation exacte |
+| `outcome` | enum | moteur DPG | ALLOW ou DENY ; pas de texte arbitraire |
+| `principal_id` | identifiant | PrincipalContext | Principal authentifié |
+| `route_id` / `capability_id` | identifiants | BindingSnapshot | Route et capacité exactes |
+| `permission_ids` | ensemble | moteur de décision | Évaluées individuellement |
+| `grant_ids` | ensemble | registre des grants | Grants effectivement appliqués |
+| `scope_digest` / `input_digest` | digests | résolveurs de confiance | Aucun chemin/contenu personnel en clair par défaut |
+| `policy_revision` / `grant_revision` | révisions | autorités correspondantes | Versions évaluées |
+| `binding_snapshot_digest` | digest | BindingSnapshot | Cible vérifiée |
+| `implementation_digest` | digest | BindingSnapshot | Implémentation engagée |
+| `committed_at` | timestamp | magasin transactionnel | Moment durable du commit |
+| `store_commit_ref` | référence transactionnelle | magasin transactionnel | Permet de retrouver la transaction durable |
+| `record_digest` | digest/MAC | magasin d'audit | Intégrité ; clé/protection à arbitrer |
+
+### 6.3 Règles de persistance
+
+- Pour une décision ALLOW, le reçu, la consommation du ticket et l'état `INVOCATION_COMMITTED` doivent être atomiques dans la même autorité transactionnelle (section 21).
+- Si le reçu est écrit dans un second système séparé après commit, cette copie est une projection et ne peut pas servir de condition préalable rétroactive au lancement.
+- Si l'autorité transactionnelle est indisponible, aucune invocation ALLOW n'est remise à l'adaptateur.
+- Un reçu ALLOW est immutable ; les changements ultérieurs sont enregistrés comme événements distincts (révocation, fin, état inconnu) sans réécrire l'histoire.
+- Les chemins personnels, secrets, jetons et payloads complets ne sont pas stockés en clair par défaut. Les empreintes de ressources sensibles doivent être HMAC si une corrélation est indispensable et si la clé est protégée indépendamment.
+- Un événement DES `authorization.allowed` n'est pas une preuve autonome que l'ALLOW a été correctement autorisé et engagé.
+
+### 6.4 Invariants et tests
+
+- AUTH-24 : indisponibilité du magasin d'audit => zéro appel adaptateur.
+- AUTH-25 : événement ALLOW fabriqué depuis une source client => rejet comme preuve.
+- AUTH-49 / AUTH-52 : restauration d'un état ancien ou crash avant durabilité du reçu => pas de réactivation silencieuse et aucun reçu déclaré durable à tort.
+- Le test doit tuer le processus aux points de panne documentés, redémarrer, relire l'autorité transactionnelle et démontrer le résultat sans rejouer un ticket.
+
+## 7. Ordre normatif proposé de l'Invocation Boundary
+
+Le chemin nominal futur est proposé comme suit :
+
+1. **Entrée :** recevoir le payload ; valider le schéma et rejeter les clés dupliquées/champs inconnus.
+2. **Identité :** obtenir `PrincipalContext` du transport OS authentifié ; aucun champ IA n'y contribue.
+3. **Route :** résoudre l'agent/action dans un registre de confiance ; une route inconnue ou non autorisée est refusée.
+4. **Binding :** créer et figer `BindingSnapshot` ; résoudre le composant et l'implémentation exacts.
+5. **Paramètres :** valider selon le schéma de route, canonicaliser et figer l'objet qui sera transmis.
+6. **Permissions :** former l'union des permissions minimales de la politique de confiance et des exigences manifestes additionnelles.
+7. **Scope :** résoudre le scope typé sur l'objet réellement concerné ; obtenir le handle natif lorsque requis.
+8. **Décision :** évaluer principal, capacité, permissions, grants, scopes, disponibilité, révisions et expiration.
+9. **Réservation :** préparer un ticket d'invocation opaque, non exposé à l'IA.
+10. **Commit :** transaction atomique de consommation du ticket + reçu ALLOW + état `INVOCATION_COMMITTED`.
+11. **Dispatch :** appeler uniquement l'adaptateur lié à la même `BindingSnapshot` avec les paramètres gelés et les handles vérifiés.
+12. **Résultat :** enregistrer COMPLETED/FAILED si le résultat est certain ; sinon OUTCOME_UNKNOWN. Ne jamais rejouer automatiquement un état ambigu.
+
+Le refus doit survenir avant l'étape 11. Les tests de sécurité doivent vérifier le compteur d'appels de l'adaptateur, pas seulement la réponse JSON.
+
+## 8. Matrice de provenance des champs
+
+| Donnée | Source autorisée | Sources interdites |
+| --- | --- | --- |
+| `principal_id` | Token/credentials OS authentifiés | Payload IA, nom client, PID déclaré, nom d'exécutable |
+| `operator_id` | Canal de contrôle opérateur authentifié | Agent IA, champ `approved`, rôle déclaré |
+| `route_id` | Registre de routes de confiance | Nom arbitraire fourni sans allowlist |
+| `capability_id` | BindingSnapshot résolue et politique | Paramètre libre seul |
+| Permissions minimales | Politique de confiance versionnée | Manifeste seul ou liste vide interprétée public |
+| Permissions supplémentaires | Manifeste validé | Payload IA |
+| `scope_digest` | Résolveur de scope typé | Chemin non validé, préfixe de chaîne |
+| `input_digest` | Paramètres validés que recevra l'adaptateur | Hash du texte libre seul |
+| `implementation_digest` | Vérification de l'artefact réellement chargé | Nom de fichier ou version déclarée seule |
+| `grant_ids` | Registre des grants validé | Agent demandeur, événement DES arbitraire |
+| `audit_receipt_id` | Autorité transactionnelle | Client, agent ou ID fourni par l'IA |
+| `delegation_id` | Invocation Boundary | Agent enfant ou paramètre de requête libre |
+
+## 9. Traceabilité tests → contrats → exigences
+
+| Groupe de tests | Contrats concernés | Garantie à démontrer |
+| --- | --- | --- |
+| AUTH-01 à AUTH-09 | PrincipalContext, policy, décision | Refus par défaut, identité non forgeable, permissions minimales et grants exacts |
+| AUTH-10 à AUTH-15 | Scope, BindingSnapshot, handles | Aucun accès à une ressource hors périmètre ; contrôle de l'objet effectivement consommé |
+| AUTH-16 à AUTH-20 | Grant, InvocationTicket, horloge | Expiration, révocation, usage unique et absence de mutation après autorisation |
+| AUTH-21 à AUTH-25 | InvocationTicket, AuditReceipt, Invocation Boundary | Concurrence, centralité, audit durable avant appel ; compteur d'appels nul en cas de refus |
+| AUTH-26 à AUTH-29 | BindingSnapshot, stockage, registre | Corruption/incohérence et disponibilité ne peuvent ouvrir un accès |
+| AUTH-30 à AUTH-32 | PrincipalContext, DelegationContext, Working | Isolation du Working selon la limite par compte et non-progression automatique après AAVP négatif |
+| AUTH-33 à AUTH-35 | PrincipalContext, transport | Identité OS correcte, même compte assumé, erreurs d'authentification fail-closed |
+| AUTH-36 à AUTH-39 | InvocationTicket, BindingSnapshot, canonicalisation | Mutation ou substitution après décision invalide le dispatch |
+| AUTH-40 à AUTH-42 | DelegationContext, Working, stockage | Propriété, frontière same-account documentée, délégation exacte à usage unique |
+| AUTH-43 à AUTH-48 | Scope et handles natifs | TOCTOU, namespaces, ADS, magic links, montages et hardlinks testés sur OS réel |
+| AUTH-49 à AUTH-54 | AuditReceipt, transaction, verrou, horloge | Anti-rollback, crash, révocation concurrente, durabilité, concurrence admin et recul temporel |
+
+Les tests d'intégration critiques doivent avoir un adaptateur espion qui incrémente un compteur seulement lorsqu'une invocation est réellement remise. Tout cas DENY doit se terminer avec compteur égal à zéro.
+
+## 10. Décisions restant ouvertes et dépendances
+
+Ce document ne ferme pas D3–D14. Il rend visibles les dépendances :
+
+- **D3 (consentement / opérateur)** : choisir le canal d'approbation opérateur et le cycle de vie des tickets ; nécessaire avant tout grant utilisable.
+- **D4 (permissions)** : approuver la source versionnée des minima de permission et les exceptions publiques ; nécessaire avant toute décision ALLOW.
+- **D5 (ticket)** : arbitrer le format opaque et son stockage, mais conserver les invariants de liaison, usage unique et non-exposition ; nécessaire avant commit.
+- **D6–D7 (scope/fichiers)** : définir le contrat de handle et les plateformes/objets exclus ; aucun accès fichier protégé tant que les primitives natives ne sont pas testées.
+- **D8 (Working)** : arbitrer la propriété par défaut et délégation exacte ; nécessaire avant accès protégé au Working.
+- **D9 (anti-rollback)** : définir la racine de confiance et les restaurations supportées ; nécessaire avant de promettre une révocation persistante résistante au rollback.
+- **D10 (crash/révocation)** : section 21 reste proposition ; choisir le stockage transactionnel et démontrer toutes les transitions.
+- **D11 (concurrence)** : définir le verrou OS et sa portée par opération ; un verrou « singleton à vie » et un verrou « exclusif par transaction » ne sont pas équivalents.
+- **D12 (stockage)** : décider explicitement si la V1 exclut les répertoires réseau/synchronisés ; le WAL SQLite n'est pas destiné à un fichier de base sur réseau.
+- **D13 (temps)** : définir la durée maximale, les changements d'horloge et la reprise.
+- **D14 (code tiers)** : décider si seuls les composants intégrés et approuvés dans le processus privilégié sont admis, ou exiger une isolation native avant leur invocation.
+
+### 10.1 Critère de sortie 0.9A
+
+La conception est prête à être soumise à une décision 0.9B uniquement quand :
+- les contrats sont acceptés ou explicitement ajustés ;
+- D3–D14 sont décidées ou reportées avec leurs conséquences exactes ;
+- une technologie de stockage transactionnel est choisie et ses garanties Windows/Linux sont démontrables ;
+- les surfaces CLI, admin, catalogue et appels internes sont toutes affectées à une politique explicite ;
+- les tests AUTH-01 à AUTH-54 sont associés à des tests exécutables réels, comprenant des tests natifs et des injections de panne ;
+- la revue indépendante n'identifie plus de contradiction bloquante.
+
+**Statut actuel : 0.9B BLOQUÉ.** Ce document ne constitue pas une autorisation d'implémenter des grants, un DPG ou un moteur d'exécution.
