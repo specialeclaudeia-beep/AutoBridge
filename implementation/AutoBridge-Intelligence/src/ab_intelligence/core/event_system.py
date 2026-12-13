@@ -7,6 +7,7 @@ aucune exécution de tâche et ne remplace pas encore un outbox transactionnel.
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import uuid
@@ -51,6 +52,36 @@ class DAREventSystem:
         if not isinstance(working_id, str) or not _WORKING_ID_RE.fullmatch(working_id):
             raise EventSystemError("Identifiant Working invalide.")
         return self.storage_directory / f"{working_id}.jsonl"
+
+    def _discard_incomplete_tail_locked(self, working_id: str) -> None:
+        """Retire une dernière ligne non terminée avant une reprise idempotente.
+
+        Une ligne JSONL n'est engagée qu'une fois son séparateur de fin présent.
+        Seul le suffixe après le dernier '\\n' est retiré ; toute ligne terminée
+        mais invalide reste une corruption qui doit être signalée.
+        """
+        path = self._path_for(working_id)
+        if not path.exists():
+            return
+        try:
+            with path.open("r+b") as handle:
+                handle.seek(0, os.SEEK_END)
+                size = handle.tell()
+                if size == 0:
+                    return
+                handle.seek(-1, os.SEEK_END)
+                if handle.read(1) == b"\\n":
+                    return
+                handle.seek(0)
+                data = handle.read()
+                last_complete = data.rfind(b"\\n")
+                handle.truncate(last_complete + 1)
+                handle.flush()
+                os.fsync(handle.fileno())
+        except OSError as exc:
+            raise EventSystemError(
+                f"Impossible de réparer la dernière ligne incomplète du journal : {exc}"
+            ) from exc
 
     def _load_locked(self, working_id: str) -> list[dict[str, Any]]:
         path = self._path_for(working_id)
@@ -152,6 +183,8 @@ class DAREventSystem:
             raise EventSystemError("Identifiant d'événement invalide.")
 
         with self._lock:
+            if idempotent:
+                self._discard_incomplete_tail_locked(working_id)
             events = self._load_locked(working_id)
             existing = next((item for item in events if item["event_id"] == event_id), None)
             if existing is not None:
@@ -203,7 +236,7 @@ class DAREventSystem:
         for callback in handlers:
             try:
                 callback(_json_copy(event))
-            except Exception as exc:  # L'événement persiste reste lisible même si un abonné échoue.
+            except Exception as exc:  # L'événement persisté reste lisible même si un abonné échoue.
                 delivery_errors.append(type(exc).__name__)
         result = {"event": event, "delivery_errors": delivery_errors}
         if idempotent:
