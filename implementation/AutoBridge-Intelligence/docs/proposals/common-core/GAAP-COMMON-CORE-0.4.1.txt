@@ -1,0 +1,394 @@
+CC — GAAP-COMMON-CORE/0.4.1 · Copie de lecture intégrée — PROPOSAL — NOT APPROVED
+GPT2 · DARA — Architecture et ingénierie  |  15 décembre 2026  |  PROPOSAL — NOT APPROVED
+
+Extrait de la copie de lecture intégrée de GPT2. Sections 0 à 19 incluses. Les sections 20 et 21 de coordination sont omises.
+
+Point bloquant avant publication normative. L’Option B est acquise. La référence REF-ERREURS du §0.2 reste à résoudre. Le document ne crée aucune version officielle de DARA-ERROR-CORE, aucune obligation en vigueur et aucune autorisation d’exécution.
+
+0. Base et objet
+
+0.1 Objet
+
+GAAP-COMMON-CORE définit les règles d’interopérabilité proposées pour quatre familles. Une exigence commune précise le sens des données, les responsabilités et les limites des affirmations. Les mécanismes de confiance, d’autorisation, de résolution, d’exécution et de vérification relèvent des contrats spécialisés.
+
+Famille | Objet de la spécialisation
+AAAP | Programme automatisé déterministe, dans les conditions définies par sa capacité.
+AAVP | Programme de vérification et de validation, indépendant pour les affirmations qu’il contrôle.
+PASA | Programme assisté par un agent spécialisé dans un cadre borné.
+AI_AGENT | Agent poursuivant un objectif avec raisonnement et délégation sous contraintes.
+
+0.2 Base de lecture et dépendance normative à renseigner
+
+La proposition 0.4.1 révise la qualification des valeurs, l’identité des contenus, la corrélation et la référence aux erreurs techniques. Le rattachement se fait du Common Core vers le contrat transverse autonome. Le premier définit les occasions d’usage et le second possède les types et les règles communes d’interprétation des erreurs.
+
+Entrée unique de la table des dépendances d’erreur · REF-ERREURS · NON RÉSOLUE. Toutes les mentions du §13 renvoient à cette entrée. Les six lignes suivantes décrivent une même dépendance.
+
+Dimension | Information nécessaire avant l’usage normatif
+Type | Contrat transverse d’erreurs. Le genre de publication reste à confirmer par le propriétaire.
+Autorité et identifiant | Désigner l’autorité habilitée et l’identifiant exact dans son espace. DARA-ERROR-CORE est le nom de travail.
+Version | Attribuer une version exacte dans la série propre à cette dépendance. La version 0.4.1 désigne ici le Common Core.
+Contenu | Fixer la publication et les définitions descendantes nécessaires selon les §§5 et 8.
+Schéma et profils | Identifier leur association exacte à la publication. Le modèle d’étude décrit un schéma embarqué. Aucun dialecte machine n’est ratifié.
+Usages | Pour chaque direction, préciser les rôles, versions, profils, règles de compatibilité et limites de traitement couverts.
+
+Tant que la référence requise ne se résout pas pour l’usage déclaré, le consommateur ne peut en revendiquer la conformité. Une copie de lecture, un emplacement Notion ou un identifiant fictif de scénario ne suffit pas à la résoudre.
+
+0.3 Réserves de référence
+
+Les constats de code issus des audits sont attachés à leurs révisions et branches respectives. Aucune branche canonique n’est désignée par cette proposition.
+
+AAAP-CORE v0.2 existe sous la forme d’une copie de transmission et d’une reconstitution de travail dans Notion. Leur identité octet par octet n’est pas établie. L’empreinte communiquée pour la transmission ne doit être attribuée ni à la reconstitution ni au document de rédaction d’origine.
+
+1. Langage normatif et statut
+
+Les termes suivants expriment la force qu’auraient les clauses du texte retenu après adoption. Dans la présente proposition, toutes ces règles restent candidates.
+
+Terme | Portée
+MUST ou DOIT | Obligation
+MUST NOT ou NE DOIT PAS | Interdiction
+SHOULD ou DEVRAIT | Recommandation forte
+MAY ou PEUT | Faculté permise
+
+Les mentions EXISTING, PROPOSED, FUTURE, OWNER_DECISION et NOT_VERIFIED décrivent la maturité documentaire des exigences. Elles ne définissent aucun vocabulaire commun de résultats ou de verdicts.
+
+2. Principe de séparation des responsabilités
+
+Un GAAP DOIT distinguer les neuf fonctions suivantes. Chacune peut nécessiter un fait, une règle ou une preuve particulière. Aucune étape ne découle automatiquement d’une autre.
+
+Fonction | Distinction à préserver
+Déclaration d’une capacité et de son contrat | La déclaration ne garantit pas la disponibilité. Une association déclarée doit encore être approuvée par l’autorité compétente lorsque cette approbation est requise.
+Découverte et disponibilité | La disponibilité ne démontre ni confiance ni permission.
+Résolution des références et dépendances | Une résolution positive ne confère aucun droit d’opérer.
+Confiance dans une source, une association ou un contenu | Une empreinte seule ne démontre pas l’authenticité. La confiance n’autorise pas l’opération.
+Autorisation | Une permission déclarée ou requise ne tient pas lieu de décision d’autorisation.
+Admission d’une tentative | L’acceptation d’un plan laisse ouverte l’admission de chacune de ses tentatives.
+Démarrage et exécution | Ni l’admission ni l’attribution d’un identifiant d’exécution ne prouvent un démarrage effectif.
+Résultat fonctionnel | Un résultat déclaré ne démontre pas sa propre vérification.
+Vérification et preuve | L’inscription d’un événement dans un journal ne suffit pas à prouver un reçu authentique d’exécution. La vérification ne confère aucune autorisation.
+
+Un GAAP NE DOIT PAS s’octroyer une permission, approuver son propre binding, modifier seul une association approuvée ou contourner une autorité DARA.
+
+2.1 Qualification des valeurs échangées
+
+Tout état, statut, verdict ou code qu’une famille expose, transmet, interprète ou invoque à l’appui d’une affirmation dans le périmètre du Common Core DOIT rester rattaché à son propriétaire normatif et à la version exacte du contrat, profil ou vocabulaire qui lui donne sens. Un schéma fermé et identifié sans ambiguïté peut assurer cette qualification tant que le contexte reste disponible. L’identité de l’émetteur est une dimension distincte.
+
+Un libellé isolé, un alias ou une homonymie ne permet aucune équivalence implicite. Aucune conversion, agrégation, promotion ou rétrogradation implicite entre vocabulaires distincts n’est permise. Une projection sans changement de sens conserve la valeur et sa qualification. Le contrat consommateur doit définir toute transformation ou agrégation. Chaque opération de cette nature DOIT conserver les sources qualifiées pertinentes, la règle applicable, sa version, le résultat et les pertes éventuelles. La règle de transformation permet de retrouver son auteur et le rôle de celui qui l’applique selon le profil concerné. Une valeur inconnue ou non couverte ne fournit aucun résultat positif ou permissif par défaut.
+
+Le présent invariant vise les échanges et affirmations relevant du Common Core. Les vocabulaires et états internes restent régis par leurs propriétaires.
+
+3. Frontière normative et conflits
+
+3.1 Règle de spécialisation
+
+Un contrat de famille ou de capacité PEUT préciser le Common Core. Il MUST NOT affaiblir, neutraliser ou contredire un invariant du Common Core auquel il déclare être conforme.
+
+Le Common Core ne s’attribue pas, par cette clause, une autorité générale sur les contrats DARA qui ont leurs propres propriétaires. Les responsabilités et pouvoirs d’IPOS, Working, Resolver, DPG, DEM et DES restent définis par leurs contrats respectifs.
+
+3.2 Conflits et ambiguïtés
+
+Lorsqu’un consommateur détecte une contradiction entre des références contractuelles applicables, une incompatibilité explicitement établie ou une identité cible ambiguë, il MUST NOT sélectionner silencieusement l’interprétation la plus permissive.
+
+Lorsqu’une compatibilité nécessaire n’est pas établie, le consommateur ne peut pas revendiquer une compatibilité positive. La manière de bloquer, refuser ou demander une clarification relève du contrat du consommateur ou du composant DARA concerné.
+
+Aucune priorité implicite n’est créée entre deux règles de même niveau qui se contredisent. La contradiction doit être résolue par une disposition explicite, une décision de gouvernance ou une nouvelle version du contrat applicable.
+
+4. Compatibilité avec Manifest 1.0
+
+Manifest 1.0 demeure fermé et inchangé dans cette proposition.
+
+Aucun champ de binding, trust, implementation, artifact, dependency lock, schema profile, autorisation ou runtime ne peut être ajouté implicitement à son objet JSON.
+
+Les associations externes et profils spécialisés doivent être représentés dans des contrats ou objets externes identifiés et versionnés. Une évolution de Manifest exige une version de schéma distincte et une décision explicite.
+
+La déclaration d’un dialecte JSON Schema dans Manifest ne signifie pas que tous les consommateurs prennent en charge la totalité de ce dialecte.
+
+5. Identités et références typées
+
+5.1 Dimensions distinctes
+
+Les contrats distinguent l’identifiant logique, la version de l’objet, l’identité du contenu exact dans le périmètre revendiqué, l’autorité qui le déclare ou l’approuve et la preuve de ce que le consommateur a réellement utilisé. L’identité de contenu repose sur une immutabilité garantie ou une référence de contenu vérifiable.
+
+Un identifiant logique ne prouve pas les octets d’un artefact. Une version de composant seule ne prouve pas le contenu exact d’un manifeste. Un identifiant d’implémentation ne prouve pas le build. Une empreinte ne prouve ni l’auteur, ni l’approbation, ni le chargement, ni la vérité fonctionnelle.
+
+5.2 Références de contrats
+
+Lorsqu’un contrat est nécessaire à l’interprétation d’une capacité, sa référence identifie sans ambiguïté le type, l’identifiant dans l’espace de son propriétaire et la version du contrat. Si le profil emploie une empreinte de contenu, la référence permet également de l’identifier dans le périmètre du §8.
+
+Toute référence utilisée pour désigner un contenu exact DOIT résoudre vers un contenu unique et stable pour le périmètre déclaré. Cette stabilité couvre les références normatives descendantes nécessaires à l’affirmation, par publication immuable ou par identité de contenu vérifiable. Une version logique seule ne démontre cette garantie que si l’autorité en assure l’unicité et l’immuabilité complète.
+
+Les références au Common Core, au contrat de famille, à la capacité, au contrat transverse d’erreurs, au schéma et aux vocabulaires restent distinctes. La référence du contrat d’erreurs utilisée au §13 est celle de la table des dépendances normatives. Un consommateur ne déduit aucune de ces versions d’une autre.
+
+5.3 Références de composant et de capacité
+
+Une référence transversale à une capacité doit également identifier son composant. Tant que l’unicité globale de capability_id reste ouverte, les références utilisent le couple component_id et capability_id. Cette règle de référence ne modifie pas le schéma de Manifest 1.0.
+
+5.4 Localisateurs
+
+Un chemin, une URL, un nom de fichier, un tag mutable ou un alias permet de localiser une cible. Une affirmation exigeant l’identité exacte du contenu requiert en plus la garantie décrite au §5.2.
+
+6. Compatibilité des versions
+
+Les versions du Common Core, des contrats de famille et de capacité, des profils de schéma et des autres objets référencés évoluent indépendamment.
+
+Un consommateur NE DOIT PAS déduire une compatibilité de l’égalité ou de la proximité numérique ou lexicale des versions, d’une convention SemVer dont l’application n’est pas établie, d’un identifiant logique identique, d’un alias ou d’un nom d’activation.
+
+Toute affirmation positive requiert une règle ou un profil explicite applicable au consommateur et aux versions exactes. La règle désigne les contrats concernés et le périmètre compatible. Une relation absente, inconnue ou invérifiable laisse la compatibilité non établie. Une déclaration de disponibilité ne masque aucune incompatibilité démontrée.
+
+La compatibilité revendiquée doit préciser le sens de l’échange, les rôles, les publications et profils exacts concernés, la règle applicable et les limites de prise en charge. La capacité de conserver une donnée opaque ne suffit pas à en revendiquer l’interprétation. Un ajout facultatif, un numéro identique ou un changement de version de producteur ne démontre aucune compatibilité à lui seul.
+
+Les choix de politique SemVer, de plage de migration, de rétrocompatibilité et de calendrier de dépréciation restent aux propriétaires concernés.
+
+7. Interfaces déclarées et profils de schéma
+
+7.1 Référence du schéma
+
+Lorsque l’entrée ou la sortie suit un schéma, la référence identifie sa définition exacte. Elle précise lorsque nécessaire le dialecte, sa version ou le profil et, si le profil en emploie une, son empreinte. Les règles des §§5 et 8 s’appliquent aux définitions nécessaires.
+
+Le contrat de capacité définit les contraintes métier de l’entrée et de la sortie. Le Common Core définit les obligations d’identification et de référence. Le profil de schéma définit les mots-clés applicables.
+
+7.2 Capacité réelle du consommateur
+
+Un consommateur ou vérificateur NE DOIT PAS déclarer une validation complète lorsqu’il ne prend pas en charge une contrainte obligatoire du schéma utilisé. Il doit pouvoir rendre compte de l’identité et du périmètre du profil effectivement appliqué lorsque sa validation soutient une affirmation de conformité.
+
+La validation de la définition d’un schéma et la validation d’une instance sont deux opérations différentes. Un consommateur ne doit pas les confondre. Si une validation est une précondition obligatoire, une difficulté de prise en charge ne permet pas de tenir cette précondition pour satisfaite.
+
+Une exigence obligatoire non vérifiable ne peut soutenir une validation positive complète. L’interface de contrôle indique la limite selon son propre contrat. Un consommateur ne fabrique pas un verdict lorsque le rapport lui-même n’a pu être produit, transmis ou validé.
+
+8. Digests, intégrité, authenticité et provenance
+
+8.1 Sens d’un digest
+
+Un digest, ou empreinte, soutient une affirmation d’intégrité relative à un objet, une référence de contenu, un périmètre et un profil de calcul précis. Pour son usage interopérable, identifier le type d’objet ou de contenu, le profil et sa version, l’algorithme et le périmètre exact des octets ou données soumis au calcul.
+
+Les champs inclus et exclus, l’encodage, la canonicalisation et la préimage concrète relèvent du propriétaire de l’objet ou de son profil dédié. Le Common Core ne fixe pas de préimage universelle.
+
+8.2 JSON et contenu non JSON
+
+Un profil de canonicalisation JSON ne s’applique pas automatiquement à un document texte, Markdown, une archive ou un binaire.
+
+Le producteur doit utiliser un profil adapté au type de contenu et le consommateur doit connaître exactement ce profil. Les règles de préimage ne doivent pas être ambiguës ni créer de références digérées circulaires.
+
+8.3 Aucune inférence d’authenticité
+
+Une empreinte seule n’identifie ni le producteur du contenu, ni le responsable de la valeur de référence, ni leurs habilitations. Elle ne démontre ni l’approbation, ni le chargement ou l’exécution du contenu, ni l’autorisation d’opérer, ni la vérité d’un résultat.
+
+L’authenticité relève du mécanisme de confiance approprié. La véracité du résultat demande un contrôle et un oracle adaptés. Aucun algorithme de canonicalisation, de digest ou de signature n’est ratifié par cette proposition.
+
+8.4 Limites du périmètre
+
+La version du format Manifest doit être distinguée du contenu d’une instance. Le manifeste, le contrat, le schéma, la publication, le paquet construit, le résultat, le verrou de résolution et le contenu effectivement chargé sont des objets distincts. L’identité d’un ensemble de pointeurs mutables ne garantit pas celle des contenus pointés. Une preuve portant sur un objet ne s’étend pas à un autre sans relation démontrée. Les politiques de republication, de préimage et de vérification relèvent des contrats propriétaires.
+
+9. Dépendances et résolution
+
+Une dépendance obligatoire déclarée dans Manifest 1.0 MUST NOT être supprimée, neutralisée ou rendue facultative par une déclaration de capacité.
+
+Le Common Core distingue une référence de composant d’une référence de capacité et n’affirme pas que leurs contraintes sont directement intersectables.
+
+La projection component_id ↔ capability_id, les grammaires de dépendances, les comparateurs de versions, les plateformes, les scopes, l’optionalité, la fermeture transitive, la détection des cycles, les règles de sélection fournisseur et les diagnostics appartiennent au contrat Resolver DARA.
+
+Les contraintes ne peuvent être comparées que si leur domaine, leur sujet, leur version et leur sémantique de comparaison sont compatibles. Une comparaison impossible ou un choix fournisseur ambigu ne doit pas être converti en résolution positive.
+
+Le Resolver est une responsabilité logique DARA. Cette proposition n’impose pas d’en faire un service autonome.
+
+10. Références de résolution, plans et résultats de travail
+
+Un identifiant de plan, une révision du plan, une révision Working et un identifiant de tâche sont des dimensions distinctes. Elles ne doivent pas être fusionnées.
+
+Lorsqu’une affirmation dépend d’une cible ou d’une résolution particulière, les références consommées doivent identifier cette cible sans ambiguïté. Un changement de cible, de fournisseur, de contrat ou de contenu ne peut pas être présenté comme s’il s’agissait de la même référence inchangée.
+
+Les règles opérationnelles de gel d’un plan, de création atomique d’un snapshot, de conservation des locks, de renouvellement, de re-résolution, de reprise et de persistance relèvent des contrats Resolver/IPOS/Working. Le Common Core n’impose ni le moment précis du gel ni le modèle transactionnel de Working.
+
+11. Effets, ressources et permissions
+
+Les contrats doivent distinguer les six dimensions suivantes.
+
+- Les effets déclarés ou attendus.
+- Les effets interdits.
+- Les effets effectivement observés.
+- Les ressources et périmètres concernés.
+- Les permissions requises ou demandées.
+- Les décisions d’autorisation reçues.
+
+Une déclaration d’effet ne prouve pas que l’effet s’est produit. Elle ne crée aucune permission. Une permission requise ou demandée n’est jamais un grant.
+
+Le contrat de famille définit la sémantique des effets et les limites de ses opérations. DPG et les politiques DARA définissent l’autorisation effective et les scopes. Le Common Core n’impose pas une ontologie universelle d’effets ou de ressources ni un mapping automatique entre tous les vocabulaires.
+
+12. Corrélation et séparation du contexte de contrôle
+
+Le contexte de contrôle et de corrélation doit rester distinct du payload métier transmis à une capacité.
+
+Les références de contrôle ne doivent pas être injectées silencieusement dans les données d’entrée métier ni recréées localement par une capacité comme si elles avaient été émises par DARA.
+
+Lorsque des références de corrélation sont disponibles, elles doivent être typées, conservées sans altération et associées à la cible pertinente. Elles peuvent notamment identifier une demande, une invocation, une tentative, un plan, une tâche ou une vérification selon le contrat DARA applicable.
+
+Le Common Core ne définit pas le protocole de transport externe, la cardinalité complète des identifiants DARA, le stockage du contexte ni le format complet d’une enveloppe d’exécution.
+
+Lorsqu’une erreur ou une réponse se rapporte à une opération identifiée, la frontière DOIT conserver le sujet le plus précis nécessaire à son interprétation et les liens vers sa cible d’origine. La corrélation du sujet, l’identité du constat et l’identité de livraison ont des fonctions distinctes. Les protocoles concernés définissent leurs supports, leurs cardinalités et les traitements des réponses tardives. L’absence d’une référence requise interdit de substituer l’essai courant au sujet manquant.
+
+Le protocole de restitution externe conserve la correspondance demande–réponse.
+
+La manière de transmettre les résultats relève de l’interface compétente. Aucune propriété métier universelle de transfert n’est introduite.
+
+13. Usage du contrat transverse d’erreurs
+
+13.1 Référence et obligation
+
+Toute famille DOIT utiliser le contrat technique transverse identifié par REF-ERREURS au §0.2 pour les défaillances techniques qu’elle expose, relaie ou interprète comme telles à une frontière commune d’interopérabilité GAAP. Pour chaque sens couvert, le contrat d’interface DOIT identifier ses rôles, le profil applicable et les conditions d’exposition et de consommation, en préservant les obligations héritées. Les contrats spécialisés extérieurs au périmètre GAAP déterminent eux-mêmes leur adoption directe.
+
+13.2 Interprétation et préservation
+
+Une famille qui produit une erreur couverte respecte la représentation et les conditions du contrat référencé. Un relais en conserve la qualification, le sens, les références et l’origine disponible. Un consommateur ne revendique que la prise en charge démontrée. Toute transformation relève d’une règle traçable du contrat consommateur conforme au §2.1. Une extension spécialisée ne peut affaiblir ni redéfinir un invariant du contrat référencé.
+
+13.3 Limites
+
+Les incidents internes traités localement, les résultats métier, les décisions, les états, les reçus, les événements et les verdicts restent sous leurs contrats respectifs. Une erreur technique ne suffit jamais à prouver une exécution, un effet, une absence d’effet, une autorisation ou la sécurité d’une répétition. Les §§11, 12, 14 et 15 demeurent applicables.
+
+14. Sémantique commune du cycle de vie
+
+14.1 Faits distincts
+
+L’intégration DARA distingue les faits applicables à l’usage concerné. Le tableau attribue un sens à chaque fait sans prescrire une séquence universelle.
+
+Fait | Portée de l’affirmation
+Acceptation d’un plan | Le contrat compétent accepte une révision précise du plan. Cette acceptation ne statue pas sur une tentative.
+Décision d’autorisation | L’autorité compétente statue sur une opération dans un périmètre défini. L’admission reste à établir.
+Admission d’une tentative | Le runtime a admis la tentative identifiée. Le démarrage reste à établir.
+Démarrage effectif | Une preuve conforme au contrat qui gouverne l’exécution est requise. L’identifiant d’exécution seul ne suffit pas.
+Terminaison confirmée ou issue indéterminée | Un délai de réponse dépassé ne prouve ni terminaison ni absence d’effet.
+Résultat fonctionnel | La famille qualifie sa sortie dans son contexte de production.
+Vérification du résultat | Le vérificateur limite sa conclusion à la cible, aux contrôles et aux preuves de son profil.
+
+14.2 Incertitude et partialité
+
+Une issue inconnue ne vaut ni succès, ni échec certain, ni preuve d’absence d’effet. Un résultat partiel doit rester identifiable comme partiel et lié à sa tentative ou à son contexte d’origine.
+
+Aucune conversion implicite d’un état inconnu, bloqué, non exécuté, partiel ou inconclusif vers un succès n’est permise.
+
+La complétude du résultat désigné, l’état des effets observés, la détermination de l’issue et la couverture d’un contrôle indépendant sont des dimensions distinctes. Une réponse tardive reste rattachée à sa tentative et à sa cible initiales. Une panne de restitution ou de journalisation ne suffit pas à invalider un fait déjà établi. Une réponse tardive ne peut pas réécrire silencieusement une autre tentative ou un autre résultat.
+
+14.3 Reprise, répétition et arrêt
+
+Le Common Core n’établit pas de politique universelle de retry, d’idempotence, de compensation, d’annulation ou de révocation.
+
+Il impose toutefois qu’une incertitude sur un effet ou une exécution ne soit pas effacée par une nouvelle tentative. Un composant ne doit pas déclencher ou recommander une répétition comme si aucun effet n’avait pu se produire, tant que les garanties exigées par le contrat propriétaire de l’opération et le mécanisme de réconciliation applicable ne sont pas établies.
+
+Une demande d’arrêt, un accusé de réception et une terminaison confirmée sont trois faits distincts.
+
+Les machines d’état, les transactions d’admission, les contrôles de révocation, le fencing, la réconciliation et l’arrêt effectif appartiennent à DPG/DEM. La répétabilité, l’idempotence métier, les clés d’opération et la compensation appartiennent au contrat de famille/capacité.
+
+15. Résultats, preuves et vérification indépendante
+
+15.1 Limite des affirmations
+
+Une famille ne peut pas transformer sa propre déclaration de résultat en preuve indépendante de ce résultat.
+
+Toute affirmation communiquée se limite à ce que permettent d’établir les éléments disponibles et vérifiables. Chaque preuve soutient une affirmation déterminée sur une cible et dans une portée déterminées. L’extension à une autre propriété requiert un fondement distinct.
+
+L’absence d’un élément de preuve ne démontre pas automatiquement le contraire de l’affirmation. Elle peut rendre l’affirmation non vérifiable.
+
+15.2 Propriétaires des preuves
+
+Chaque producteur conserve la responsabilité des objets et événements qui lui reviennent. Le tableau décrit une répartition contractuelle proposée. La disponibilité d’une preuve réelle doit être établie séparément.
+
+Responsable | Objet relevant de son contrat
+DPG | Décisions d’autorisation.
+DEM et runtime | Faits d’admission, de démarrage et de terminaison.
+Collecteurs | Observations, méthode et couverture déclarée de la collecte.
+Familles GAAP | Résultats fonctionnels.
+DES | Enregistrement des événements.
+Working | Références et état du dossier.
+AAVP | Vérification des affirmations de son profil à partir des éléments pertinents et production du rapport.
+
+Un événement DES n’est pas une preuve d’authenticité par défaut. Un état Working n’est pas une preuve d’exécution. Un reçu DPG n’est pas une preuve de démarrage. Un lock attendu n’est pas une preuve de chargement réel.
+
+15.3 Frontière AAVP
+
+AAVP demeure un vérificateur en lecture seule et le propriétaire de son rapport de vérification.
+
+Le Common Core impose seulement que les références de cible, de contrat, de profil et de preuve puissent être identifiées sans ambiguïté, et que les affirmations ne dépassent pas les preuves accessibles.
+
+AAVP-CORE définit les profils, oracles, dimensions de contrôle, preuves minimales par affirmation, indépendance, couverture, verdicts, agrégation et rapport.
+
+Le Common Core ne définit pas un second format de rapport AAVP, un reçu runtime concurrent, une enum universelle de verdicts ou une certification générale de collecteurs.
+
+Seul le contrat AAVP identifié pour l’usage définit ses verdicts et leur agrégation. Une défaillance du vérificateur ou de la livraison du rapport ne constitue pas une conclusion sur la cible. Une affirmation inconclusive ne peut être promue en réussite du fait d’une erreur ou d’une preuve absente. Les statuts d’une campagne restent dans le registre de conformité.
+
+16. Obligations d’extension des quatre familles
+
+Chaque contrat de famille définit les éléments qui lui sont applicables. Il identifie les références de contrat et de schéma nécessaires à son interprétation, ainsi que les frontières exposées, leurs rôles et les profils effectivement pris en charge au titre du §13.
+
+Il décrit ses entrées et sorties, contraintes métier, limites, erreurs spécialisées, résultats partiels, effets attendus et interdits, ressources concernées et comportement en cas d’incertitude. Il précise les propriétés de déterminisme, de répétabilité, d’idempotence ou de délégation qu’il revendique.
+
+Contrat | Obligations de spécialisation
+AAAP-CORE | Fonctions déterministes, préconditions, comportement, effets, limites, composition interne, erreurs et répétabilité propres aux opérations.
+AAVP-CORE | Affirmations, profils, oracles, preuves, indépendance, couverture, verdicts et rapports.
+PASA-CORE | Workflow borné, rôle de l’agent spécialisé, limites d’assistance et résultats du workflow.
+AI_AGENT-CORE | Objectif, plan adaptatif, itérations, outils et délégation sous contraintes.
+
+Ces obligations n’imposent pas de mécanisme identique à chaque famille. AAAP n’exige aucune fonction de raisonnement. AAVP vérifie en lecture seule. La présence d’un agent spécialisé dans PASA ne change pas la famille du workflow. La poursuite d’un objectif et la délégation par AI_AGENT ne confèrent aucune autorisation.
+
+17. Vérifiabilité des exigences
+
+La conformité doit être évaluée clause par clause et selon le périmètre revendiqué. La présence d’un document ou d’un schéma ne prouve pas que le mécanisme est implémenté.
+
+17.1 Périmètre du contrôle
+
+Une affirmation de conformité doit identifier la clause, la publication, la direction d’échange, le rôle et le profil examinés. Il faut distinguer la règle étudiée, les conditions qui la rendent applicable, l’attendu, la preuve et les limites de l’observation. Les contrôles d’erreurs visent la dépendance du §13 dans le rôle et le profil exacts.
+
+17.2 Portée de la preuve
+
+Une inspection de définition ou une expérience sur un modèle soutient uniquement des conclusions sur la définition ou le modèle étudiés. Une simulation ne démontre aucun fait d’exécution réelle.
+
+Les affirmations d’autorisation, d’admission, de démarrage, de terminaison, d’identité des octets chargés, d’effets externes, d’arrêt, de réconciliation ou de reprise exigent les contrats, composants, sources de preuve et observations d’exécution correspondant précisément à l’affirmation.
+
+17.3 Registre de conformité séparé
+
+Le registre distinct conserve campagnes, commandes, données d’essai, oracles, environnements, statuts et preuves d’exécution. Il distingue constat documentaire, proposition de correction, décision du propriétaire, essai effectivement exécuté, observation, preuve et limites de couverture. Une correction de texte ne clôt pas un constat qui exige une preuve d’implémentation ou d’exécution.
+
+18. Responsabilités des contrats spécialisés
+
+Le tableau attribue les mécanismes détaillés aux contrats qui les définissent. Il précise la frontière du Common Core sans conférer d’autorisation ni constater l’état d’une implémentation.
+
+Sujet | Responsable de la définition
+Publication, habilitations, signatures, clés, attestations de binding et révocation | DARA Trust et Binding, suivant les autorités désignées.
+Grammaire des dépendances, projection composant et capacité, sélection de fournisseur, fermeture transitive et cycles | Resolver DARA.
+Contenu exact, préimages et génération des verrous de résolution | Contrat Resolver et provenance.
+Octets remis au chargeur et périmètre réellement chargé | DEM, chargeur et plateforme.
+Planification, graphe du plan et acceptation de sa révision | IPOS et Working selon leurs responsabilités.
+Instantané atomique, gel, révision, conservation et reprise | Working et Resolver.
+Octroi, portée, expiration et révocation d’autorisation | DPG.
+Admission d’une tentative, démarrage, arrêt, délais, répétition technique, fencing et réconciliation de l’exécution | DEM et contrat du runtime, en articulation avec DPG selon le §14.3.
+Journal, Outbox, curseurs, rétention, callbacks et récupération | DES et Working.
+Déterminisme, effets, complétude des sorties, répétabilité, idempotence et compensation métier | Famille et capacité.
+Représentation et règles communes d’interprétation des défaillances techniques couvertes | Contrat transverse indépendant référencé au §13.
+Sens historique des codes et phases, classification et transformations spécialisées | Propriétaire du vocabulaire et contrat d’interface compétent. L’adaptateur répond de la transformation qu’il effectue.
+Profils, oracles, collecte de vérification, couverture, verdicts et rapport | AAVP-CORE.
+Objectifs, autonomie, plan adaptatif et délégation | AI_AGENT-CORE.
+Workflow d’assistance borné | PASA-CORE.
+
+Les contrats spécialisés peuvent référencer les objets communs. Chaque mécanisme conserve son propriétaire et les liens normatifs nécessaires doivent pouvoir être résolus sans définition circulaire.
+
+19. Décisions enregistrées et questions réservées au propriétaire
+
+Le point 13 enregistre une décision de placement. Les seize autres points ci-dessous demeurent ouverts. Les décisions D1 et D2 déjà enregistrées concernant le principal V1 et son partage entre clients IA d’un même compte OS demeurent inchangées.
+
+Point | Objet et décision restante
+1 | Unicité globale de capability_id ou portée limitée à component_id. Dans l’attente, conserver le couple pour les références transversales.
+2 | Immutabilité de la publication identifiée par composant, version de composant et version du format Manifest. Procédure de correction ou de republication.
+3 | Règles explicites de compatibilité entre versions du Common Core, des familles, des capacités et des profils, y compris les séries 0.x.
+4 | Profils de canonicalisation et d’empreinte pour JSON, documents non JSON et paquets. Aucun choix d’algorithme par cette copie.
+5 | Autorités d’approbation des bindings, rôles, politiques, gouvernance des clés et révocations.
+6 | Fixation de artifact_digest par le binding ou par le verrou binaire.
+7 | Niveau d’identité du chargeur, des modules chargés et des dépendances à établir pour chaque affirmation.
+8 | Dialectes et profils de schéma, avec leurs mots-clés obligatoires pour les consommateurs.
+9 | Grammaire des dépendances, projection composant et capacité, politique de sélection de fournisseur.
+10 | Moment de l’acceptation et du gel de plan_revision et traitement des dossiers Working historiques sans référence figée.
+11 | Politique après révocation sur un plan gelé, après admission et pendant l’exécution.
+12 | Fait constitutif du démarrage effectif et preuves d’exécution exigées.
+13 | Option B retenue par le propriétaire le 14 décembre 2026. Le Common Core référence un contrat transverse indépendant. Les paramètres de publication, le contenu et l’adoption restent à statuer.
+14 | Politique par opération concernant idempotence, operation_key, reprise, compensation et clôture de OUTCOME_UNKNOWN.
+15 | Modèle de récupération, rétention, curseurs et concurrence entre processus pour Working et DES.
+16 | Branche et révision qui feront autorité pour la référence DARA.
+17 | Autorité habilitée à promouvoir une proposition au statut ADOPTED et critères de cette promotion.
+
+Les décisions de périmètre, de publication, d’adoption et de mise en œuvre demeurent séparées. Toute décision doit préciser son auteur habilité, son objet, la référence couverte et ses limites.
