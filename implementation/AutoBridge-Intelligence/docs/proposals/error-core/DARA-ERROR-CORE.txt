@@ -1,0 +1,194 @@
+DARA-ERROR-CORE — Première proposition complète de GPT2
+PROPOSAL — NOT APPROVED  |  14 décembre 2026  |  DARA — Architecture et ingénierie
+
+Objet. Donner à deux interfaces un sens commun pour une défaillance technique qu’elles échangent, même quand elles ne connaissent pas les mêmes codes. Une occurrence indique ce qu’un producteur rapporte. Elle ne suffit jamais à établir une exécution, un effet, une permission ou la conformité d’une cible.
+
+Seul le placement est acquis. Le propriétaire a retenu l’Option B le 14 décembre 2026. Le présent texte soumet un contrat autonome, avec un schéma de données décrit ci-dessous. Le nom reste provisoire. Aucun identifiant officiel, numéro de version, vocabulaire de production ou profil cryptographique n’est attribué. Les références en test. servent aux exemples.
+
+C01 · Portée et langage
+
+DOIT et NE DOIT PAS expriment des obligations proposées. PEUT indique une faculté. Chaque obligation vise un rôle précis dans une interface donnée. Une même implémentation peut exercer plusieurs rôles. Une déclaration de conformité identifie le rôle, la frontière, la direction, le profil, la publication et les clauses couvertes.
+
+Test d’inclusion. Les trois conditions suivantes doivent être réunies.
+
+1. Le contrat source classe le fait comme une défaillance technique de construction, de validation d’interface, d’accès technique, de traitement, de dépendance ou de transport. Une condition métier attendue conserve sa qualification métier.
+2. Un producteur l’expose à un autre participant, un relais la conserve pour lui ou un consommateur doit en interpréter le sens. Un incident résolu localement et ses journaux privés restent locaux.
+3. Le contrat applicable à cette direction d’échange exige cette représentation, directement ou par une obligation héritée. Une interface soumise à cette obligation ne peut s’en dispenser en renommant la condition « diagnostic ».
+
+Un refus de politique, une absence normale de fournisseur, un rejet métier, un état de processus, un résultat, un événement, un reçu et une conclusion de vérification gardent leur type. Une panne empêchant de rendre cette décision ou ce résultat peut donner lieu à une occurrence distincte. Un libellé, un nom d’exception, un code de transport ou un booléen d’échec ne permet pas de décider seul de la catégorie. Si la classification manque, le consommateur signale cette limite et refuse toute prétention de conformité de l’erreur.
+
+C02 · Contrat de frontière et dépendances
+
+Le présent contrat définit ses types fondamentaux sans importer un type d’une famille, d’un manifeste, d’un journal ou d’un moteur. Les dépendances vont du consommateur normatif vers le texte qu’il utilise. Une référence opaque à une valeur externe dans une occurrence ne crée aucune dépendance normative inverse.
+
+Pour chaque sens d’échange, le propriétaire de la frontière DOIT publier un profil exact qui déclare les éléments suivants.
+
+Élément du profil | Exigence minimale
+Déclencheur et porteur | Conditions d’exposition et d’exclusion, emplacement du format et du contexte, acteur chargé de la classification.
+Rôles | Qui émet, relaie, interprète, transforme ou agrège. Préciser les limites de chaque rôle et la conduite à tenir en cas d’impossibilité.
+Références | Publication du contrat et schéma applicable, vocabulaire autorisé, phases, versions, extensions et relation de compatibilité dans le sens testé.
+Sujets | Type et précision de la corrélation primaire, sujets exacts des assertions, références supplémentaires, source de l’identité et conservation.
+Présence | Pour chaque champ conditionnel, prédicat évaluable avant lecture de sa valeur, cas d’inapplicabilité admis et preuves que le producteur peut invoquer.
+Livraison et multiplicité | Règles de provenance, d’occurrence, de livraison, de retard, de composition et bornes si ces fonctions sont revendiquées.
+Garde-fous | Limites de taille et de nombre, confidentialité, règles de refus, identité des règles de conversion, obligations de conservation et preuves attendues.
+
+Une frontière peut renforcer les obligations de présence, réduire un domaine ou interdire une extension. Elle ne peut élargir le sens d’un champ. Un profil manquant ou contradictoire empêche d’affirmer la conformité à cette frontière. La structure de base peut toujours faire l’objet d’un examen séparé.
+
+C03 · Publication et référence exacte
+
+Une publication associe autorité normative, identifiant logique, version, objet identifié et périmètre de contenu. Le modèle proposé embarque la définition du schéma C04–C07 dans la publication du contrat. Tout changement normatif du schéma impose une nouvelle publication. Un schéma machine dérivé doit identifier ce texte et son profil de validation. Une divergence bloque son usage comme référence. Une future diffusion indépendante du schéma exigera une référence de schéma distincte et une règle explicite d’association.
+
+Une référence exacte DOIT résoudre vers un contenu unique, stable et accessible dans le périmètre revendiqué. Deux voies sont admises en proposition.
+
+- Publication immuable. L’autorité garantit l’unicité de la version et l’immuabilité de la publication et des définitions normatives descendantes nécessaires.
+- Contenu épinglé. Une identité de contenu vérifiable couvre l’objet et les dépendances nécessaires, directement ou par références exactes. Un pointeur mutable seul ne fixe pas sa cible. Si un condensat est utilisé, le contrat de publication doit indiquer type d’objet, profil et version de calcul, algorithme, encodage, préimage, inclusions, exclusions et périmètre.
+
+Un profil peut combiner les deux voies. L’absence de moyen de vérifier une référence empêche d’en revendiquer l’exactitude. Une publication modifiée reçoit une nouvelle référence. Les références normatives ne peuvent se définir mutuellement par calcul circulaire. L’éditeur, l’approbateur, le propriétaire du sens, le processus émetteur et la preuve de lecture sont distincts.
+
+C04 · Schéma de données proposé
+
+Profil de représentation proposé pour les premiers échanges et les fixtures. Un document autonome est un objet JSON UTF-8. Les objets définis ci-dessous sont fermés. Une clé se présente au plus une fois, y compris après décodage des échappements. Les noms et les identifiants sont sensibles à la casse. Le lecteur ne tronque, ne normalise et ne convertit aucune valeur. Il rejette une séquence UTF-8 invalide, une chaîne Unicode invalide, une clé répétée, un type incorrect, une propriété non déclarée ou null à toute position du noyau. Aucun défaut implicite. L’ordre des propriétés n’a pas de signification. L’ordre des éléments de liste est préservé.
+
+Types locaux
+
+Type | Définition fermée
+Jeton | Chaîne de 1 à 256 caractères ASCII. Premier caractère parmi A–Z, a–z ou 0–9. Les suivants admettent aussi le point, le tiret, le souligné, la barre oblique et les deux-points. Aucun espace. Contraintes proposées pour ce profil.
+Publication | Objet contenant exactement owner, kind, id, version, publication, chacun un Jeton obligatoire. publication désigne la publication précise selon C03 et le profil. Le couple propriétaire et identifiant logique ne suffit pas.
+Référence | Objet contenant exactement owner, kind, id, chacun un Jeton obligatoire. Le propriétaire définit l’espace d’unicité et la résolution de l’identifiant opaque. Une révision nécessaire est incluse dans l’identité résolue.
+Phase | Objet contenant exactement namespace de type Publication de genre vocabulary et code de type Jeton.
+Indication | Une des quatre valeurs JSON true, false, "unknown", "not_applicable". Les chaînes "true" et "false", les nombres et la chaîne vide sont invalides.
+Portées | Objet non vide. Seules clés permises, chacune de type Référence et de cardinalité 0 ou 1, result, outcome, state et procedure. C07 en détermine la présence exacte.
+Extension | Objet à trois clés obligatoires. spec est une Publication de genre extension, critical un booléen JSON et data_ref une Référence opaque de genre extension_data. Voir C10.
+
+Les genres de Publication de ce profil sont error_contract, vocabulary et extension aux positions indiquées. Pour les Références, le profil précise les genres admissibles du sujet primaire et de l’issue. Les autres genres imposés figurent ci-dessous. Un identifiant externe qui ne respecte pas le type Jeton nécessite une référence locale stable et une correspondance sans perte définie par le propriétaire. Une réécriture approximative est interdite.
+
+Un objet représente une occurrence
+
+Propriété | Type et cardinalité | Condition et interprétation
+contract_ref | Publication, 1 effective | Genre error_contract. Obligatoire dans l’objet autonome. Seule dérogation de représentation sous C05.
+namespace | Publication, 1 effective | Genre vocabulary. Propriétaire et version exacts de la définition du code. Dérogation encadrée par C05.
+code | Jeton, 1 | Identifiant canonique du vocabulaire. Aucune valeur par défaut.
+phase | Phase, 0 ou 1 | Exigée si le profil la déclare nécessaire pour cette opération. Sinon facultative si définie. Aucune fabrication si elle est absente.
+correlation_ref | Référence, 0 ou 1 | Une référence si un sujet primaire pertinent existe ou si le profil l’exige. Sinon omise. C08 règle la granularité.
+recoverability | Indication, 0 ou 1 | Présence selon C06. Possibilité de restaurer un état selon une procédure définie.
+partiality | Indication, 0 ou 1 | Présence selon C06. Se limite au résultat exposé.
+outcome_uncertain | Indication, 0 ou 1 | Présence selon C06. Incertitude de l’issue du sujet explicitement désigné.
+scope | Portées, 0 ou 1 | Une occurrence du champ si et seulement si C07 exige au moins une portée. Aucune portée orpheline.
+diagnostic_ref | Référence, 0 ou 1 | Genre diagnostic. Seulement si la référence elle-même est communicable.
+extensions | Liste non vide d’Extension, 0 ou 1 | Autorisée seulement par le profil. Au plus une entrée par couple spec.owner et spec.id, toutes versions confondues.
+
+Il n’y a aucun champ commun de verdict, de droit à la répétition, de succès, de priorité, d’effet externe ou d’état terminal. Un objet d’erreur ne peut contenir récursivement un autre objet d’erreur.
+
+C05 · Qualification, codes et phases
+
+Forme autonome recommandée. L’objet contient directement les deux publications. Forme liée facultative. Un conteneur fermé, exact et versionné peut fournir l’une ou les deux si son profil les fixe de manière univoque pour l’emplacement concerné. Sans contexte conservé, l’objet incomplet est invalide. Si les deux supports existent, toutes les composantes DOIVENT coïncider. Le lecteur refuse le conflit avant toute interprétation. Au détachement, le producteur matérialise les références ou conserve l’ensemble typé indissociable. Le point d’accès, une habitude du lecteur ou un alias ne suffisent jamais.
+
+Le sens d’un code dépend de owner, de l’identifiant et de la version exacte du vocabulaire et du code canonique. Le contenu de la publication doit correspondre. Deux vocabulaires homonymes, deux versions ou deux autorités distinctes ne sont jamais équivalents sans règle applicable. La version d’un producteur, celle d’une famille, celle du contrat d’erreurs, le profil de sérialisation et le vocabulaire évoluent séparément.
+
+Un alias peut être accepté à l’entrée d’un adaptateur seulement si une table exacte le résout de façon unique. La forme commune porte le code canonique. L’adaptateur conserve l’alias, sa qualification et la table utilisée dans sa trace. Une ambiguïté suspend la conversion. Un vocabulaire ne réattribue jamais un code retiré à un autre sens. Un changement de sens impose un nouveau code et une publication distinguable. L’historique garde sa définition initiale.
+
+La phase appartient à son vocabulaire et à l’opération désignée par la corrélation. Si elle est présente, le profil doit identifier l’opération directement ou au moyen d’un lien unique depuis la corrélation. Un lecteur ne déduit d’une phase inconnue aucun ordre, aucune fin et aucune réussite.
+
+C06 · Présence et vérité des indications
+
+Une indication DOIT être fournie si le profil l’exige pour le cas observé. En particulier, un profil exposant le caractère complet d’un résultat exige partiality. Un profil rendant compte du degré de détermination d’une issue exige outcome_uncertain. Un profil qualifiant une capacité de restauration exige recoverability. Sinon l’indication est facultative. L’émetteur ne peut affirmer une valeur sans détenir le contexte pertinent.
+
+Indication | true | false | "unknown" | "not_applicable"
+recoverability | Procédure identifiée permettant la restauration de l’état visé. | Impossibilité établie dans le périmètre de cette procédure. | État et procédure connus, faisabilité non déterminable. | Aucune restauration ne relève de cette observation.
+partiality | Résultat précis établi incomplet. | Résultat précis établi complet dans son périmètre. | Résultat identifié, complétude non déterminable. | Aucun résultat à caractériser dans ce périmètre.
+outcome_uncertain | L’autorité a évalué l’issue et constate qu’elle reste indéterminée. | L’autorité a établi l’issue, favorable ou défavorable. | Le sujet est connu mais le producteur ne peut établir si l’autorité a déterminé l’issue. | Aucune issue d’opération ou de résultat à qualifier ici.
+
+Une omission autorisée ne transmet aucune assertion. L’inapplicabilité demande une justification dans le profil ou le scénario. L’impossibilité d’identifier un sujet requis ne se contourne pas par "not_applicable". Une valeur "unknown" présuppose une dimension applicable. Un lecteur ne remplit jamais un champ manquant avec la valeur précédente.
+
+Exemple de distinction. L’autorité d’exécution a examiné une tentative sans confirmation et la déclare indéterminée. Elle émet true pour l’incertitude. Un autre producteur qui ne dispose pas de l’évaluation de cette autorité peut déclarer "unknown" sur son propre constat. Un relais fidèle conserve la valeur reçue. Aucune de ces situations ne permet de présumer l’absence d’effet.
+
+C07 · Portées des assertions
+
+Le producteur DOIT associer chaque indication applicable, y compris "unknown", à la cible qu’elle décrit. Dans le profil proposé, ces références sont explicites, même si l’une répète la corrélation. Cette redondance limitée évite d’attribuer l’état d’un résultat à une opération entière.
+
+Lorsque l’indication est applicable et présente | Clés exigées dans scope | Contrainte
+partiality | result | Genre result. Sortie unique et stable, avec version ou contenu exact lorsque la distinction en dépend. Une tâche seule ne suffit pas.
+outcome_uncertain | outcome | Genre operation, attempt, execution ou result. La cible désigne l’essai ou le résultat exact dont on évalue l’issue.
+recoverability | state et procedure | Genres respectifs state et procedure. État identifié et procédure déterminée, avec ses conditions et sa révision.
+
+Une indication omise ou inapplicable interdit ses propres clés. Les clés des autres dimensions restent exigées selon la table. Le profil établit que chaque cible appartient bien au contexte corrélé. Toute ambiguïté de cible ou contradiction avec la corrélation interdit une lecture positive de l’assertion. Plusieurs sorties aux propriétés différentes nécessitent des associations distinctes dans le contrat de frontière. Elles ne justifient pas de dupliquer artificiellement l’incident.
+
+La complétude d’un résultat et l’incertitude d’une issue sont indépendantes. Les effets et la couverture de vérification relèvent de leurs propres observations. Un résultat complet peut accompagner une opération incertaine. Un résultat partiel peut provenir d’une opération terminée et connue. Aucune valeur de restauration ne recommande ou n’autorise un nouvel appel, une compensation ou une reprise.
+
+C08 · Provenance, corrélation et temps
+
+L’émetteur d’origine détecte ou produit le constat. L’émetteur du message courant peut être un relais. Le propriétaire du vocabulaire définit le sens. L’auteur d’une transformation répond de sa règle. Un profil de frontière DOIT désigner le support de ces identités si elles sont nécessaires. Le contexte de contrôle les transmet séparément du contenu métier. Une origine déclarée et une origine authentifiée ont des niveaux de preuve différents. L’absence de provenance ne peut être comblée à partir du namespace.
+
+Identité | Ce qu’elle distingue | Exigence proposée
+Sujet primaire | Ce à quoi se rapporte l’incident. | Référence du sujet le plus précis pertinent. Pour une erreur tardive, préserver la tentative ou l’exécution initiale et sa cible. Une tâche ou un dossier ne permet pas de choisir entre deux essais.
+Occurrence logique | Deux incidents de même type sur le même sujet. | Clé stable dans le contexte propriétaire dès que déduplication, rejeu, causalité, pluralité ou suivi asynchrone l’exigent. Le profil décrit autorité d’attribution, domaine d’unicité et durée de conservation.
+Message et livraison | Le message logique et ses observations successives. | La frontière conserve le lien message–occurrence et distingue chaque livraison si nécessaire. Une répétition du même message ne crée pas un nouvel incident.
+Événement du journal | Un fait enregistré dans un journal précis. | Son identité ne vaut pas par défaut identité d’erreur, de livraison ou d’opération.
+Temporalité | Instant de survenue, de réception, de conservation. | Les distinguer dans le protocole si le temps est utilisé. Ne jamais substituer l’ordre d’arrivée à l’ordre causal.
+
+Une interface asynchrone dépourvue de la clé ou du sujet requis DOIT signaler le rattachement impossible. Elle ne modifie aucun autre essai sur cette base. Une même clé d’occurrence avec deux contenus incompatibles appelle un constat de conflit, sans écrasement. Une livraison tardive peut compléter le dossier initial selon son contrat. Elle ne clôture pas l’essai courant et ne réécrit pas le constat d’origine. Un incident survenu lors d’une reprise constitue un nouveau constat s’il est exposé.
+
+C09 · Opérations et conservation
+
+Rôle ou opération | Obligation de sortie ou de conservation
+Production | Classifier à la source, appliquer le profil et fournir les valeurs connues qualifiées. Ne jamais déduire un code canonique d’un texte libre.
+Reconnaissance | Identifier la publication, la structure, les références et les limites de lecture. Reconnaître la structure n’atteste aucune compréhension de tous les codes.
+Relais inchangé | Conserver l’identité d’occurrence quand elle existe, la provenance disponible, les valeurs, omissions, références, portées et extensions, y compris inconnues. Le contexte du relais s’ajoute séparément.
+Encapsulation | Créer une occurrence locale uniquement pour une défaillance locale distincte. Préserver le lien typé vers l’occurrence source, sans renommer celle-ci.
+Projection fidèle | Conserver le sens et la qualification de la source. Une présentation localisée ne remplace jamais le code.
+Transformation | Conserver source qualifiée et récupérable, auteur, règle exacte avec sa version, résultat obtenu et toute perte de précision. Si une nouvelle erreur est produite, la distinguer de la source.
+Agrégation | Décrire entrées pertinentes, ordre s’il a un sens, règle exacte et résultat. Une priorité demande une justification explicite. L’index zéro n’implique aucune cause racine.
+
+Le contrat consommateur possède les transformations. Une trace peut rester dans son contexte ou dans une extension prévue. Une référence à un diagnostic ne prouve aucun lien causal. En l’absence de correspondance exacte, aucune traduction implicite. Une perte qui empêche une conclusion interdit de la soutenir. Une réduction de plusieurs sources vers une sortie ne doit jamais masquer une incertitude pertinente.
+
+Pluralité. Le contrat de frontière définit le nombre d’occurrences admissibles, ses limites de taille, de profondeur et de nombre de liens, ainsi que l’ordre et la politique de conservation. Les relations causales doivent être finies, bornées et sans cycle. Un cycle, une référence introuvable ou une limite atteinte impose d’arrêter le parcours, de conserver les éléments disponibles et de signaler la limite. Une erreur pendant la construction du message ne doit pas écraser la source ni provoquer un enchaînement récursif. Si la représentation commune devient impossible, le protocole signale la défaillance de transmission par son mécanisme de dernier recours, sans inventer d’objet conforme.
+
+C10 · Extensions, inconnu et invalidité
+
+Une extension utilise exclusivement extensions. Une extension n’altère aucune définition commune. La spécification de l’extension et le profil déterminent sa criticité. La valeur transmise ne peut réduire celle qu’ils exigent. Une contradiction est invalide. Un lecteur qui ne peut établir le caractère facultatif d’une extension la traite comme nécessaire pour l’usage en question.
+
+Situation | Comportement du lecteur
+Format illisible, clé ajoutée au noyau, clé dupliquée, forme invalide, référence contradictoire | Rejeter la conformité structurelle ou contextuelle au niveau en cause. Un archivage autorisé des données reçues ne vaut pas validation.
+Contrat ou schéma inconnu, incompatible ou hors profil | Ne pas appliquer un schéma voisin. Seul un transport opaque expressément admis peut conserver le document original sans interprétation.
+Publication bien formée mais introuvable, non vérifiée ou ambiguë | Signaler le défaut de résolution. Distinguer une incompatibilité établie d’une compatibilité non démontrée.
+Vocabulaire ou version non pris en charge | Préserver la référence et la valeur opaque. Aucune lecture approximative du code.
+Code inconnu du lecteur | Conserver valeur et qualification. Si le vocabulaire exact est fermé et prouve que le code est interdit, refuser la conformité sémantique du producteur.
+Phase inconnue | Conserver sa qualification. Ne conclure que sur les dimensions indépendantes pour lesquelles le profil l’autorise.
+Extension critique inconnue, inaccessible ou incomprise | Refuser l’interprétation qui en dépend. Aucun succès de profil si elle est requise.
+Extension informative inconnue | Lecture limitée aux éléments indépendants uniquement si le profil garantit leur autonomie. Préserver l’extension et sa référence pour un relais fidèle.
+Code déprécié ou retiré | Appliquer les dates et usages déclarés. Lecture historique sous la version source. Aucune nouvelle émission d’un code retiré.
+
+Si une règle de confidentialité interdit un relais fidèle, le relais refuse cette transmission ou effectue une projection autorisée, identifiée comme telle et traçable dans un contexte protégé. Une donnée supprimée ne peut être réputée conservée.
+
+C11 · Compatibilité et évolution
+
+Une affirmation de compatibilité DOIT préciser la direction, les deux rôles et versions d’implémentation, les publications source et cible, le schéma, les vocabulaires, les profils d’usage, les extensions et les limites de traitement. Les cas de lecture, d’émission, de transformation et de conservation sans perte s’évaluent séparément.
+
+Écart | Exigence pour une affirmation positive
+Même publication | Règle explicite d’usage, sous-ensemble supporté et preuves de comportement. L’égalité d’un numéro ne suffit pas.
+Ajout facultatif | Montrer que le lecteur et son profil l’autorisent. Un nouveau champ racine ne passe pas sous un ancien schéma fermé.
+Champ exigé, changement de type ou de sens | Nouveau profil ou publication et, si nécessaire, conversion explicite testée. Aucun repli implicite.
+Nouveau vocabulaire ou alias modifié | Lecture sous la version d’origine ou relation versionnée démontrée. La ressemblance des noms ne suffit pas.
+Version d’implémentation différente | Réévaluer les rôles et les couples touchés. Une évolution de composant n’entraîne aucune équivalence contractuelle automatique.
+
+La publication d’une évolution indique les différences, le sens de compatibilité, les cas négatifs, l’autorité, les règles de coexistence, le début de dépréciation, le retrait et la conservation des anciennes définitions. Une migration conserve les sources et les pertes, s’évalue dans chaque sens revendiqué et définit les conditions de retour à la lecture historique. Aucun calendrier universel ni convention de numérotation implicite.
+
+C12 · Diagnostics et limites de preuve
+
+La présence de diagnostic_ref n’accorde aucun droit de lecture. Le propriétaire du diagnostic définit accès, intégrité, rétention, expiration, masquage et recours. La référence ne doit contenir ni secret ni chemin privé. L’erreur reste interprétable sans charger le diagnostic. Une référence mal formée viole le schéma. L’expiration, la corruption ou le refus d’accès à une cible correctement référencée ne change pas la valeur de l’occurrence.
+
+Le diagnostic brut, le texte d’exception, les traces, les données personnelles et les instructions éventuelles restent hors du noyau. Aucun composant ne doit exécuter le contenu d’un diagnostic ni en déduire une règle de conversion. Les contrôles d’accès s’appliquent aussi aux traces de transformation et aux données d’extension.
+
+Le format ne garantit ni livraison, ni ordre, ni persistance, ni exécution unique. Le silence ne prouve aucune absence d’erreur. Un délai dépassé ne prouve ni arrêt ni absence d’effet. Une déclaration, même authentifiée, ne remplace pas l’observation requise pour le fait revendiqué. La répétition, la réconciliation, l’idempotence, la compensation, les preuves, la vérification et les décisions d’accès demeurent sous leurs contrats propriétaires.
+
+C13 · Lecture et conformité
+
+Le consommateur suit les étapes ci-dessous. Il peut vérifier séparément les propriétés indépendantes et doit identifier précisément la limite atteinte.
+
+1. Déterminer le rôle, la frontière et le profil. Associer l’objet à sa publication exacte sans le décoder selon une version supposée.
+2. Contrôler représentation, doublons, types, propriétés et conditions de présence. Distinguer validation de la définition et validation d’une instance.
+3. Vérifier la résolution et la compatibilité des qualifications, cibles et extensions nécessaires. Enregistrer toute dimension inaccessible, inconnue ou non prise en charge.
+4. Appliquer les règles du rôle. Vérifier la conservation ou la trace de transformation, la portée des assertions et les limites de confidentialité.
+5. Énoncer uniquement ce qui est établi pour ce rôle. Un lecteur qui conserve sans comprendre ne peut revendiquer une interprétation complète. Un contrôle obligatoire impossible à effectuer reste non établi.
+
+Pour une non-conformité, consigner au minimum clause, chemin ou objet fautif, nature du problème et limite de l’affirmation, sans exposer de diagnostic sensible. Le mécanisme de réponse appartient à la frontière. Le présent texte ne crée aucun catalogue global d’erreurs de validation ni aucun protocole de refus.
