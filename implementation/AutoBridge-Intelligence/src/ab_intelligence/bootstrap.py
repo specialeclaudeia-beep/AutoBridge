@@ -24,7 +24,6 @@ def create_coordinator(*, working_directory: str | Path | None = None) -> Coordi
     registry = AgentRegistry()
     registry.register(SystemAgent())
     registry.register(FilesAgent())
-    registry.register(AAVPAgent(index))
     if working_directory is None:
         event_directory = default_data_directory() / "events"
     else:
@@ -36,6 +35,7 @@ def create_coordinator(*, working_directory: str | Path | None = None) -> Coordi
         event_system=event_system,
     )
     working_manager.recover_pending_events()
+    registry.register(AAVPAgent(index, working_manager=working_manager))
     registry.register(CatalogAgent(index))
     registry.register(IPOSAgent(index, working_manager))
     registry.register(WorkingAgent(working_manager))

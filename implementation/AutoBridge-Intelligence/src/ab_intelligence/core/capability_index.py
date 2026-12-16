@@ -10,19 +10,20 @@ import json
 import os
 import tempfile
 import threading
+from copy import deepcopy
 from datetime import datetime, timezone
 from importlib.resources import files as package_files
 from pathlib import Path
 from typing import Any, Iterable
 
-from ab_intelligence.core.component_manifest import (
-    ManifestValidationError,
-    validate_component_manifest,
-)
+from ab_intelligence.core.component_manifest import validate_component_manifest
 
 INDEX_VERSION = 1
 MAX_MANIFEST_BYTES = 1_000_000
 RUNTIME_STATES = {"READY", "BUSY", "OFFLINE", "DISABLED", "BLOCKED"}
+TARGET_FORMAT = "AB_WORKING_TARGET_1.1"
+FINGERPRINT_METHOD = "SHA-256/JSON-UTF8-SORTED-COMPACT-1"
+_AUTHORIZATION_REQUIRED = True
 
 
 class CapabilityIndexError(ValueError):
@@ -46,12 +47,21 @@ def default_data_directory() -> Path:
     return Path.home() / ".local" / "share" / "autobridge-intelligence"
 
 
-def _canonical_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+def canonical_sha256(value: Any) -> str:
+    """Encodage de TARGET_FORMAT et des manifestes JSON de l'index."""
+    encoded = json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    )
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
-def _fingerprint(manifest: dict[str, Any]) -> str:
-    return hashlib.sha256(_canonical_json(manifest).encode("utf-8")).hexdigest()
+def _comparison_fingerprint(manifest: dict[str, Any]) -> str:
+    """Neutralise uniquement l'ordre des permissions, sans modifier la fiche."""
+    capabilities = [
+        {**cap, "required_permissions": sorted(cap["required_permissions"])}
+        for cap in manifest["capabilities"]
+    ]
+    return canonical_sha256({**manifest, "capabilities": capabilities})
 
 
 def _validate_runtime_binding(
@@ -136,7 +146,7 @@ class CapabilityIndex:
             manifest = validate_component_manifest(record["manifest"])
             if manifest["component_id"] != component_id:
                 raise CapabilityIndexError(f"Identifiant incohérent dans l'enregistrement {component_id!r}.")
-            if record.get("fingerprint") != _fingerprint(manifest):
+            if record.get("fingerprint") != canonical_sha256(manifest):
                 raise CapabilityIndexError(f"Empreinte invalide dans l'enregistrement {component_id!r}.")
             if record.get("source") not in {"builtin", "inbox", "external"}:
                 raise CapabilityIndexError(f"Source invalide dans l'enregistrement {component_id!r}.")
@@ -218,14 +228,14 @@ class CapabilityIndex:
     ) -> dict[str, Any]:
         """Enregistre une fiche validée. N'autorise jamais le code déclaré à s'exécuter."""
         try:
-            validated = validate_component_manifest(manifest)
-        except ManifestValidationError as exc:
+            validated = validate_component_manifest(deepcopy(manifest))
+            fingerprint = canonical_sha256(validated)
+        except (ValueError, TypeError) as exc:
             raise CapabilityIndexError(str(exc)) from exc
         if source not in {"builtin", "inbox", "external"}:
             raise CapabilityIndexError("Source d'inscription inconnue.")
         binding = _validate_runtime_binding(validated, runtime_binding)
         component_id = validated["component_id"]
-        fingerprint = _fingerprint(validated)
 
         with self._lock:
             existing = self._data["components"].get(component_id)
@@ -300,7 +310,10 @@ class CapabilityIndex:
             },
             "aavp.contract": {
                 "adapter": "coordinator", "agent": "aavp",
-                "actions": {"aavp.contract.validate": "validate_contract"},
+                "actions": {
+                    "aavp.contract.validate": "validate_contract",
+                    "aavp.contract.validate_plan_result": "validate_historical_contract",
+                },
             },
         }
         results = []
@@ -386,14 +399,14 @@ class CapabilityIndex:
             "description": manifest["description"],
             "status": self._effective_status(record),
             "runtime_ready": self._effective_status(record) == "READY",
-            "authorization_required": True,
+            "authorization_required": _AUTHORIZATION_REQUIRED,
             "capabilities": [
                 {
                     "capability_id": cap["capability_id"],
                     "activation_names": list(cap["activation_names"]),
                     "description": cap["description"],
-                    "inputs": cap["inputs"],
-                    "outputs": cap["outputs"],
+                    "inputs": deepcopy(cap["inputs"]),
+                    "outputs": deepcopy(cap["outputs"]),
                     "required_permissions": list(cap["required_permissions"]),
                 }
                 for cap in manifest["capabilities"]
@@ -448,6 +461,42 @@ class CapabilityIndex:
                             "outputs": json.loads(json.dumps(capability["outputs"])),
                         }
         raise CapabilityIndexError(f"Contrat de sortie inconnu pour la capacité : {capability_id}.")
+
+    def resolve_working_targets(
+        self, activations: Iterable[str],
+    ) -> tuple[int, dict[str, tuple[str, dict[str, Any]]]]:
+        """Lit sous un seul verrou la révision, les états et les cibles du plan."""
+        requested = set(activations)
+        targets = {}
+        with self._lock:
+            for component_id, record in self._data["components"].items():
+                manifest = record["manifest"]
+                comparison = None
+                for capability in manifest["capabilities"]:
+                    for name in requested.intersection(capability["activation_names"]):
+                        if comparison is None:
+                            comparison = _comparison_fingerprint(manifest)
+                        outputs = deepcopy(capability["outputs"])
+                        targets[name] = (self._effective_status(record), {
+                            "format_version": TARGET_FORMAT,
+                            "fingerprint_method": FINGERPRINT_METHOD,
+                            "source": record["source"],
+                            "component_id": component_id,
+                            "category": manifest["category"],
+                            "version": manifest["version"],
+                            "capability_id": capability["capability_id"],
+                            "activation_name": name,
+                            "manifest_fingerprint": record["fingerprint"],
+                            "comparison_fingerprint": comparison,
+                            # Association locale uniquement, aucune empreinte de code.
+                            "binding_sha256": canonical_sha256(record["runtime_binding"]),
+                            "required_permissions": list(capability["required_permissions"]),
+                            "authorization_required": _AUTHORIZATION_REQUIRED,
+                            "inputs_sha256": canonical_sha256(capability["inputs"]),
+                            "outputs": outputs,
+                            "outputs_sha256": canonical_sha256(outputs),
+                        })
+            return self._data["revision"], targets
 
     def resolve_activation(self, activation_name: str) -> dict[str, Any]:
         if not isinstance(activation_name, str) or not activation_name.strip():

@@ -3,8 +3,8 @@
   "component_id": "aavp.contract",
   "name": "Result Contract Verifier",
   "category": "AAVP",
-  "version": "1.0.0",
-  "description": "Vérifie la structure et les types d'un résultat selon le contrat de sortie enregistré dans le Capability Index.",
+  "version": "1.1.0",
+  "description": "Vérifie la structure et les types selon le contrat courant ou celui conservé par Working.",
   "capabilities": [
     {
       "capability_id": "aavp.contract.validate",
@@ -36,12 +36,64 @@
         "additionalProperties": false
       },
       "required_permissions": ["capability.read"]
+    },
+    {
+      "capability_id": "aavp.contract.validate_plan_result",
+      "activation_names": ["aavp.contract.validate_plan_result"],
+      "description": "Vérifie la structure d'un résultat déclaré pour une tâche et une révision du plan.",
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "working_id": {"type": "string"},
+          "plan_id": {"type": "string"},
+          "plan_revision": {"type": "integer", "minimum": 1},
+          "task_id": {"type": "string"},
+          "capability_id": {"type": "string"},
+          "result": {"type": "object"}
+        },
+        "required": ["working_id", "plan_id", "plan_revision", "task_id", "capability_id", "result"],
+        "additionalProperties": false
+      },
+      "outputs": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string"},
+          "result_code": {"type": "string"},
+          "working_id": {"type": "string"},
+          "plan_id": {"type": "string"},
+          "plan_revision": {"type": "integer", "minimum": 1},
+          "task_id": {"type": "string"},
+          "capability_id": {"type": "string"},
+          "component_id": {"type": "string"},
+          "scope": {"type": "string", "description": "STRUCTURE_ONLY"},
+          "provenance_verified": {"type": "boolean", "description": "Toujours faux."},
+          "result_sha256": {"type": "string"},
+          "outputs_sha256": {"type": "string"},
+          "contract_found": {"type": "boolean"},
+          "valid": {"type": "boolean"},
+          "checked_fields": {"type": "integer", "minimum": 0},
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {"path": {"type": "string"}, "code": {"type": "string"}, "message": {"type": "string"}},
+              "required": ["path", "code", "message"],
+              "additionalProperties": false
+            }
+          },
+          "message": {"type": "string"}
+        },
+        "required": ["status", "result_code", "capability_id", "component_id", "scope", "provenance_verified", "contract_found", "valid", "checked_fields", "errors", "message"],
+        "additionalProperties": false
+      },
+      "required_permissions": ["working.read"]
     }
   ],
   "dependencies": [],
   "limitations": [
     "Vérifie uniquement la structure, les champs et les types déclarés ; ne prouve pas la vérité sémantique du résultat.",
-    "Le schéma est lu depuis le Capability Index ; l'appelant ne peut pas fournir son propre schéma.",
+    "Le schéma provient du Capability Index ou du Working. L'appelant ne peut pas fournir son propre schéma.",
+    "Le lien entre une tâche et le résultat fourni est déclaré. Sa provenance n'est pas prouvée.",
     "Ne modifie jamais le résultat contrôlé.",
     "Une capacité inconnue ou un schéma non pris en charge produit INCONCLUSIVE.",
     "La validation est limitée à une profondeur de 32 niveaux et à 100 erreurs rapportées."
