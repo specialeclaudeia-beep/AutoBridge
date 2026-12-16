@@ -10,7 +10,8 @@ from typing import Any
 from ab_intelligence import __version__
 from ab_intelligence.core.component_manifest import validate_component_manifest
 from ab_intelligence.core.capability_index import CapabilityIndex, CapabilityIndexError
-from ab_intelligence.core.contracts import AgentRequest
+from ab_intelligence.core.contracts import AgentRequest, AgentResponse
+from ab_intelligence.core.invocation import refusal
 from ab_intelligence.bootstrap import create_coordinator, create_capability_index
 from ab_intelligence.agents.catalog_agent import CatalogAgent
 from ab_intelligence.transport.catalog_stdio import serve_catalog_stdio
@@ -87,6 +88,27 @@ def _admin_command(args: list[str]) -> bool:
     return True
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError("Clé JSON dupliquée.")
+    return value
+
+
+def _invalid_constant(value: str) -> None:
+    raise ValueError("Constante JSON invalide.")
+
+
+def _stdin_request() -> AgentRequest:
+    payload = json.loads(sys.stdin.read(), object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
+    if not isinstance(payload, dict) or set(payload) - {"agent", "action", "input"}:
+        raise ValueError("Enveloppe invalide.")
+    data = payload.get("input", {})
+    if not isinstance(data, dict):
+        raise ValueError("Objet JSON attendu.")
+    return AgentRequest(payload.get("agent"), payload.get("action"), data)
+
+
 def main() -> None:
     if len(sys.argv) > 1:
         try:
@@ -99,7 +121,6 @@ def main() -> None:
         _json_print({"ok": False, "error": f"Option inconnue : {sys.argv[1]}"})
         raise SystemExit(2)
 
-    coordinator = create_coordinator()
     if sys.stdin.isatty():
         index = create_capability_index()
         _json_print({
@@ -115,18 +136,18 @@ def main() -> None:
         return
 
     try:
-        raw = sys.stdin.read()
-        payload = json.loads(raw)
-        if not isinstance(payload, dict):
-            raise ValueError("La requête doit être un objet JSON.")
-        agent = payload.get("agent")
-        action = payload.get("action")
-        data = payload.get("input", {})
-        if not isinstance(agent, str) or not isinstance(action, str):
-            raise ValueError("'agent' et 'action' doivent être des chaînes.")
-        if not isinstance(data, dict):
-            raise ValueError("'input' doit être un objet JSON.")
-        response = coordinator.dispatch(AgentRequest(agent, action, data))
+        request = _stdin_request()
+    except (ValueError, RecursionError, OSError):
+        _json_print(AgentResponse(False, "", "", error="INVALID_REQUEST").to_dict())
+        raise SystemExit(2) from None
+
+    denied = refusal(request.agent, request.action, request.input)
+    if denied is not None:
+        _json_print(denied.to_dict())
+        raise SystemExit(2 if denied.error == "INVALID_REQUEST" else 1)
+
+    try:
+        response = create_coordinator().dispatch(request)
         _json_print(response.to_dict())
         if not response.ok:
             raise SystemExit(1)

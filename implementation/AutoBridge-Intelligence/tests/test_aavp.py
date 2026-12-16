@@ -112,7 +112,7 @@ class AAVPFileIntegrityTests(unittest.TestCase):
         resolved = index.resolve_activation("aavp.file_integrity")
         self.assertEqual(resolved["component_id"], "aavp.file_integrity")
 
-    def test_coordinator_can_call_aavp_without_modifying_file(self):
+    def test_coordinator_denies_verification_without_modifying_file(self):
         coordinator = create_coordinator()
         expected = hashlib.sha256(self.content).hexdigest()
         response = coordinator.dispatch(AgentRequest("aavp", "verify_file", {
@@ -120,8 +120,14 @@ class AAVPFileIntegrityTests(unittest.TestCase):
             "file_path": str(self.file),
             "expected_sha256": expected,
         }))
-        self.assertTrue(response.ok, response.error)
-        self.assertEqual(response.result["status"], "PASSED")
+        self.assertFalse(response.ok)
+        self.assertEqual(response.error, "DENY_AUTHORIZATION_REQUIRED")
+        self.assertIsNone(response.result)
+        self.assertEqual(self.file.read_bytes(), self.content)
+        direct = self.agent.handle("verify_file", {
+            "root": str(self.root), "file_path": str(self.file), "expected_sha256": expected,
+        })
+        self.assertEqual(direct["status"], "PASSED")
         self.assertEqual(self.file.read_bytes(), self.content)
 
     def test_unknown_aavp_action_is_rejected(self):

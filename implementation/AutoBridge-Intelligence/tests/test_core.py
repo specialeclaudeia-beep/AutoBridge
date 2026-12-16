@@ -22,15 +22,18 @@ class CoreTests(unittest.TestCase):
     def test_unknown_agent(self):
         response = self.coordinator.dispatch(AgentRequest("unknown", "run", {}))
         self.assertFalse(response.ok)
-        self.assertIn("Agent inconnu", response.error)
+        self.assertEqual(response.error, "DENY_UNKNOWN_ROUTE")
 
     def test_unknown_system_action_rejected(self):
         response = self.coordinator.dispatch(AgentRequest("system", "powershell", {"command": "anything"}))
         self.assertFalse(response.ok)
 
-    def test_files_requires_explicit_root(self):
+    def test_files_denied_before_root_validation(self):
         response = self.coordinator.dispatch(AgentRequest("files", "search", {"query": "abc"}))
         self.assertFalse(response.ok)
+        self.assertEqual(response.error, "DENY_AUTHORIZATION_REQUIRED")
+        with self.assertRaisesRegex(ValueError, "root"):
+            FilesAgent().handle("search", {"query": "abc"})
 
 
 if __name__ == "__main__":
