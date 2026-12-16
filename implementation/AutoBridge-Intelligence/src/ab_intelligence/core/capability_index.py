@@ -31,6 +31,10 @@ class CapabilityIndexError(ValueError):
     """Erreur de cohérence ou d'utilisation du Capability Index."""
 
 
+class _PublishError(CapabilityIndexError):
+    """La table candidate n'a pas pu être écrite : la table publiée reste inchangée (CAT-O1/O2)."""
+
+
 class _ManifestConflict(CapabilityIndexError):
     """Diagnostic borné aux catégories de collision, sans valeur du manifeste."""
 
@@ -186,10 +190,13 @@ class CapabilityIndex:
         """Publie le candidat en mémoire seulement après remplacement du fichier."""
         candidate = {**self._data, "components": components,
                      "revision": self._data["revision"] + 1, "updated_at": _utc_now()}
-        self.storage_path.parent.mkdir(parents=True, exist_ok=True)
-        fd, temporary_name = tempfile.mkstemp(
-            prefix="capability-index-", suffix=".tmp", dir=str(self.storage_path.parent)
-        )
+        try:
+            self.storage_path.parent.mkdir(parents=True, exist_ok=True)
+            fd, temporary_name = tempfile.mkstemp(
+                prefix="capability-index-", suffix=".tmp", dir=str(self.storage_path.parent)
+            )
+        except OSError as exc:
+            raise _PublishError("PUBLISH_IO_ERROR") from exc
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
                 json.dump(candidate, handle, ensure_ascii=False, indent=2)
@@ -199,11 +206,13 @@ class CapabilityIndex:
             os.replace(temporary_name, self.storage_path)
             self._data = candidate
             self._usable = None
-        except Exception:
+        except Exception as exc:
             try:
                 os.unlink(temporary_name)
             except OSError:
                 pass
+            if isinstance(exc, OSError):
+                raise _PublishError("PUBLISH_IO_ERROR") from exc
             raise
 
     @staticmethod
@@ -373,7 +382,8 @@ class CapabilityIndex:
                 result = self.register_manifest_file(path)
                 results.append({"file": path.name, **result})
             except (ValueError, RecursionError, OSError) as exc:
-                reason = str(exc) if isinstance(exc, _ManifestConflict) else "INVALID_INBOX_ENTRY"
+                reason = (str(exc) if isinstance(exc, (_ManifestConflict, _PublishError))
+                          else "INVALID_INBOX_ENTRY")
                 results.append({"file": path.name, "result": "error", "reason": reason, "error": reason})
         return {
             "inbox_directory": str(self.inbox_directory),

@@ -12,7 +12,7 @@ from ab_intelligence.core.component_manifest import validate_component_manifest
 from ab_intelligence.core.capability_index import CapabilityIndex, CapabilityIndexError
 from ab_intelligence.core.contracts import AgentRequest, AgentResponse
 from ab_intelligence.core.invocation import refusal
-from ab_intelligence.bootstrap import create_coordinator, create_capability_index
+from ab_intelligence.bootstrap import catalog_failure_code, create_coordinator, create_capability_index
 from ab_intelligence.agents.catalog_agent import CatalogAgent
 from ab_intelligence.transport.catalog_stdio import serve_catalog_stdio
 
@@ -99,8 +99,17 @@ def _invalid_constant(value: str) -> None:
     raise ValueError("Constante JSON invalide.")
 
 
+def _finite_float(text: str) -> float:
+    # json accepte 1e999 et le convertit en infini : le refuser comme NaN et Infinity.
+    number = float(text)
+    if number != number or number in (float("inf"), float("-inf")):
+        raise ValueError("Nombre JSON non fini.")
+    return number
+
+
 def _stdin_request() -> AgentRequest:
-    payload = json.loads(sys.stdin.read(), object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
+    payload = json.loads(sys.stdin.read(), object_pairs_hook=_unique_object,
+                         parse_constant=_invalid_constant, parse_float=_finite_float)
     if not isinstance(payload, dict) or set(payload) - {"agent", "action", "input"}:
         raise ValueError("Enveloppe invalide.")
     data = payload.get("input", {})
@@ -147,7 +156,22 @@ def main() -> None:
         raise SystemExit(2 if denied.error == "INVALID_REQUEST" else 1)
 
     try:
-        response = create_coordinator().dispatch(request)
+        coordinator = create_coordinator()
+    except CapabilityIndexError as exc:
+        # Panne fatale du catalogue au démarrage : sortie 3, distincte du refus (1) et du format (2).
+        _json_print(AgentResponse(
+            False, request.agent, request.action, error=f"CATALOG_UNAVAILABLE: {catalog_failure_code(exc)}",
+        ).to_dict())
+        raise SystemExit(3) from None
+    except Exception as exc:
+        _json_print({
+            "ok": False, "agent": None, "action": None,
+            "result": None, "error": f"{type(exc).__name__}: {exc}"
+        })
+        raise SystemExit(2)
+
+    try:
+        response = coordinator.dispatch(request)
         _json_print(response.to_dict())
         if not response.ok:
             raise SystemExit(1)
