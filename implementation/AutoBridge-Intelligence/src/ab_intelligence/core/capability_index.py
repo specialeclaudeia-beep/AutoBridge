@@ -10,6 +10,7 @@ import json
 import os
 import tempfile
 import threading
+from collections import defaultdict, deque
 from copy import deepcopy
 from datetime import datetime, timezone
 from importlib.resources import files as package_files
@@ -28,6 +29,17 @@ _AUTHORIZATION_REQUIRED = True
 
 class CapabilityIndexError(ValueError):
     """Erreur de cohérence ou d'utilisation du Capability Index."""
+
+
+class _ManifestConflict(CapabilityIndexError):
+    """Diagnostic borné aux catégories de collision, sans valeur du manifeste."""
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise CapabilityIndexError("INVALID_BUILTIN_MANIFEST: duplicate_key")
+    return value
 
 
 def _utc_now() -> str:
@@ -114,6 +126,8 @@ class CapabilityIndex:
         self.inbox_directory = Path(inbox_directory) if inbox_directory else data_dir / "components" / "inbox"
         self._lock = threading.RLock()
         self._data = self._load_or_create()
+        self._inventory_failed = False
+        self._usable: set[str] | None = None
 
     def _empty_index(self) -> dict[str, Any]:
         return {
@@ -168,20 +182,23 @@ class CapabilityIndex:
                     seen_activations[name] = component_id
         return data
 
-    def _save(self) -> None:
+    def _save(self, components: dict[str, Any]) -> None:
+        """Publie le candidat en mémoire seulement après remplacement du fichier."""
+        candidate = {**self._data, "components": components,
+                     "revision": self._data["revision"] + 1, "updated_at": _utc_now()}
         self.storage_path.parent.mkdir(parents=True, exist_ok=True)
-        self._data["revision"] = int(self._data.get("revision", 0)) + 1
-        self._data["updated_at"] = _utc_now()
         fd, temporary_name = tempfile.mkstemp(
             prefix="capability-index-", suffix=".tmp", dir=str(self.storage_path.parent)
         )
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
-                json.dump(self._data, handle, ensure_ascii=False, indent=2)
+                json.dump(candidate, handle, ensure_ascii=False, indent=2)
                 handle.write("\n")
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary_name, self.storage_path)
+            self._data = candidate
+            self._usable = None
         except Exception:
             try:
                 os.unlink(temporary_name)
@@ -189,34 +206,62 @@ class CapabilityIndex:
                 pass
             raise
 
-    def _check_global_uniqueness(self, manifest: dict[str, Any], replacing_id: str | None = None) -> None:
-        new_capabilities: set[str] = set()
-        new_activation_names: set[str] = set()
-        for capability in manifest["capabilities"]:
-            cap_id = capability["capability_id"]
-            if cap_id in new_capabilities:
-                raise CapabilityIndexError(f"Identifiant de capacité dupliqué : {cap_id}.")
-            new_capabilities.add(cap_id)
-            for name in capability["activation_names"]:
-                if name in new_activation_names:
-                    raise CapabilityIndexError(f"Nom d'activation dupliqué : {name}.")
-                new_activation_names.add(name)
+    @staticmethod
+    def _stage_manifest(
+        components: dict[str, Any], manifest: dict[str, Any], source: str,
+        runtime_binding: dict[str, Any] | None, replace: bool,
+    ) -> dict[str, Any]:
+        """Travaille sur une table privée. Les fiches existantes restent immuables."""
+        if source not in {"builtin", "inbox", "external"}:
+            raise CapabilityIndexError("Source d'inscription inconnue.")
+        try:
+            validated = validate_component_manifest(deepcopy(manifest))
+            fingerprint = canonical_sha256(validated)
+            binding = _validate_runtime_binding(validated, runtime_binding)
+        except (ValueError, TypeError, RecursionError) as exc:
+            raise CapabilityIndexError("INVALID_MANIFEST_OR_BINDING") from exc
 
-        for component_id, record in self._data["components"].items():
-            if component_id == replacing_id:
+        cid = validated["component_id"]
+        caps = {cap["capability_id"] for cap in validated["capabilities"]}
+        names = {name for cap in validated["capabilities"] for name in cap["activation_names"]}
+        displaced = []
+        for other_id, other in components.items():
+            same_id = other_id == cid
+            if same_id and (source == "builtin") == (other["source"] == "builtin"):
                 continue
-            existing = record["manifest"]
-            for capability in existing["capabilities"]:
-                cap_id = capability["capability_id"]
-                if cap_id in new_capabilities:
-                    raise CapabilityIndexError(
-                        f"La capacité '{cap_id}' est déjà déclarée par '{component_id}'."
-                    )
-                for name in capability["activation_names"]:
-                    if name in new_activation_names:
-                        raise CapabilityIndexError(
-                            f"Le nom d'activation '{name}' est déjà utilisé par '{component_id}'."
-                        )
+            conflicts = ["component_id"] if same_id else []
+            for cap in other["manifest"]["capabilities"]:
+                if cap["capability_id"] in caps:
+                    conflicts.append("capability_id")
+                if names.intersection(cap["activation_names"]):
+                    conflicts.append("activation_name")
+            if not conflicts:
+                continue
+            if source != "builtin" or other["source"] == "builtin":
+                code = "BUILTIN_CONFLICT" if other["source"] == "builtin" else "EXTERNAL_CONFLICT"
+                raise _ManifestConflict(f"{code}: {', '.join(sorted(set(conflicts)))}")
+            displaced.append({"component_id": other_id, "by": cid, "conflicts": sorted(set(conflicts))})
+
+        for item in displaced:
+            del components[item["component_id"]]
+        existing = components.get(cid)
+        same = existing is not None and existing["fingerprint"] == fingerprint
+        if same and not existing.get("withdrawn") and (
+            existing["runtime_binding"] == binding or (source != "builtin" and binding is None)
+        ):
+            return {"result": "unchanged", "component_id": cid}
+        if existing and not same and not replace:
+            raise CapabilityIndexError("COMPONENT_ID_CONFLICT: mise à jour explicite requise.")
+
+        now = _utc_now()
+        components[cid] = {
+            "manifest": validated, "fingerprint": fingerprint, "source": source,
+            "registered_at": existing["registered_at"] if existing else now,
+            "updated_at": now, "runtime_state": "READY" if binding else "NOT_BOUND",
+            "runtime_binding": binding,
+        }
+        result = "updated_binding" if same else "updated" if existing else "registered"
+        return {"result": result, "component_id": cid, "displaced": displaced}
 
     def register_manifest(
         self,
@@ -226,51 +271,13 @@ class CapabilityIndex:
         runtime_binding: dict[str, Any] | None = None,
         replace: bool = False,
     ) -> dict[str, Any]:
-        """Enregistre une fiche validée. N'autorise jamais le code déclaré à s'exécuter."""
-        try:
-            validated = validate_component_manifest(deepcopy(manifest))
-            fingerprint = canonical_sha256(validated)
-        except (ValueError, TypeError) as exc:
-            raise CapabilityIndexError(str(exc)) from exc
-        if source not in {"builtin", "inbox", "external"}:
-            raise CapabilityIndexError("Source d'inscription inconnue.")
-        binding = _validate_runtime_binding(validated, runtime_binding)
-        component_id = validated["component_id"]
-
+        """Les arguments source et runtime_binding sont réservés au code local de confiance."""
         with self._lock:
-            existing = self._data["components"].get(component_id)
-            if existing and existing.get("fingerprint") == fingerprint:
-                # Une association ne peut être ajoutée que par un appel local de confiance.
-                if binding and existing.get("runtime_binding") != binding:
-                    existing["runtime_binding"] = binding
-                    existing["source"] = source
-                    existing["runtime_state"] = "READY"
-                    existing["updated_at"] = _utc_now()
-                    self._save()
-                    return {"result": "updated_binding", "component_id": component_id}
-                return {"result": "unchanged", "component_id": component_id}
-
-            if existing and not replace:
-                raise CapabilityIndexError(
-                    f"Le composant '{component_id}' existe déjà avec une fiche différente. "
-                    "Une mise à jour explicite sera nécessaire."
-                )
-            if existing and existing.get("source") == "builtin" and source != "builtin":
-                raise CapabilityIndexError("Une fiche externe ne peut pas remplacer un composant intégré.")
-
-            self._check_global_uniqueness(validated, replacing_id=component_id if existing else None)
-            now = _utc_now()
-            self._data["components"][component_id] = {
-                "manifest": validated,
-                "fingerprint": fingerprint,
-                "source": source,
-                "registered_at": existing.get("registered_at", now) if existing else now,
-                "updated_at": now,
-                "runtime_state": "READY" if binding else "NOT_BOUND",
-                "runtime_binding": binding,
-            }
-            self._save()
-            return {"result": "registered" if not existing else "updated", "component_id": component_id}
+            components = self._data["components"].copy()
+            result = self._stage_manifest(components, manifest, source, runtime_binding, replace)
+            if result["result"] != "unchanged":
+                self._save(components)
+            return result
 
     def register_manifest_file(
         self, path: str | Path, *, replace: bool = False
@@ -293,8 +300,7 @@ class CapabilityIndex:
         return self.register_manifest(manifest, source="external", replace=replace)
 
     def sync_builtin_manifests(self) -> dict[str, Any]:
-        """Enregistre les fiches intégrées et associe les deux implémentations sûres existantes."""
-        directory = package_files("ab_intelligence").joinpath("manifests")
+        """Valide l'inventaire intégré complet avant publication."""
         bindings = {
             "aaap.files": {
                 "adapter": "coordinator", "agent": "files",
@@ -316,23 +322,47 @@ class CapabilityIndex:
                 },
             },
         }
-        results = []
-        for resource in sorted(directory.iterdir(), key=lambda item: item.name):
-            if not resource.name.endswith(".json"):
-                continue
+        with self._lock:
+            components = self._data["components"].copy()
+            shipped: set[str] = set()
+            results = []
+            displaced = []
+            withdrawn = []
+            # Seul un parcours complet et publié lève le doute sur les intégrés.
+            self._inventory_failed = True
+            self._usable = None
             try:
-                manifest = json.loads(resource.read_text(encoding="utf-8"))
-                component_id = manifest.get("component_id") if isinstance(manifest, dict) else None
-                results.append(self.register_manifest(
-                    manifest,
-                    source="builtin",
-                    runtime_binding=bindings.get(component_id),
-                    replace=True,
-                ))
-            except Exception as exc:
-                results.append({"result": "error", "file": resource.name,
-                                "error": f"{type(exc).__name__}: {exc}"})
-        return {"results": results, "count": sum(item.get("result") != "error" for item in results)}
+                directory = package_files("ab_intelligence").joinpath("manifests")
+                for resource in sorted(directory.iterdir(), key=lambda item: item.name):
+                    if not resource.name.endswith(".json"):
+                        continue
+                    manifest = json.loads(resource.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
+                    cid = manifest.get("component_id") if isinstance(manifest, dict) else None
+                    if not isinstance(cid, str):
+                        raise CapabilityIndexError("INVALID_BUILTIN_MANIFEST")
+                    if cid in shipped:
+                        raise _ManifestConflict("BUILTIN_CONFLICT: component_id")
+                    result = self._stage_manifest(components, manifest, "builtin", bindings.get(cid), True)
+                    shipped.add(cid)
+                    displaced.extend(result.get("displaced", []))
+                    results.append(result)
+
+                for cid, record in components.items():
+                    if record["source"] == "builtin" and cid not in shipped and not record.get("withdrawn"):
+                        components[cid] = dict(record, runtime_binding=None, runtime_state="NOT_BOUND",
+                                               withdrawn=True, updated_at=_utc_now())
+                        withdrawn.append(cid)
+                if withdrawn or any(item["result"] != "unchanged" for item in results):
+                    self._save(components)
+            except (OSError, ValueError, RecursionError) as exc:
+                # Ne jamais déduire une absence d'un inventaire incomplet.
+                if isinstance(exc, CapabilityIndexError):
+                    raise
+                code = "INVENTORY_IO_ERROR" if isinstance(exc, OSError) else "INVALID_BUILTIN_MANIFEST"
+                raise CapabilityIndexError(code) from exc
+            self._inventory_failed = False
+            self._usable = None
+            return {"results": results, "count": len(results), "withdrawn": withdrawn, "displaced": displaced}
 
     def scan_inbox(self) -> dict[str, Any]:
         """Découvre les manifestes déposés dans le dossier d'arrivée utilisateur."""
@@ -342,9 +372,9 @@ class CapabilityIndex:
             try:
                 result = self.register_manifest_file(path)
                 results.append({"file": path.name, **result})
-            except Exception as exc:
-                results.append({"file": path.name, "result": "error",
-                                "error": f"{type(exc).__name__}: {exc}"})
+            except (ValueError, RecursionError, OSError) as exc:
+                reason = str(exc) if isinstance(exc, _ManifestConflict) else "INVALID_INBOX_ENTRY"
+                results.append({"file": path.name, "result": "error", "reason": reason, "error": reason})
         return {
             "inbox_directory": str(self.inbox_directory),
             "scanned": len(results),
@@ -355,14 +385,45 @@ class CapabilityIndex:
         components = self._data["components"]
         return [dep for dep in record["manifest"]["dependencies"] if dep not in components]
 
+    def _usable_components(self) -> set[str]:
+        """Propagation topologique linéaire. Les cycles et leurs dépendants restent exclus."""
+        if self._usable is not None:
+            return self._usable
+        waiting = {}
+        dependents: dict[str, list[str]] = defaultdict(list)
+        ready: deque[str] = deque()
+        for cid, record in self._data["components"].items():
+            if record["runtime_state"] in {"DISABLED", "OFFLINE", "BLOCKED"} or record.get("withdrawn"):
+                continue
+            if self._inventory_failed and record["source"] == "builtin":
+                continue
+            # BUSY et une fiche descriptive NOT_BOUND peuvent satisfaire une dépendance.
+            deps = record["manifest"]["dependencies"]
+            waiting[cid] = len(deps)
+            if not deps:
+                ready.append(cid)
+            for dep in deps:
+                dependents[dep].append(cid)
+        usable = set()
+        while ready:
+            cid = ready.popleft()
+            usable.add(cid)
+            for child in dependents[cid]:
+                waiting[child] -= 1
+                if waiting[child] == 0:
+                    ready.append(child)
+        self._usable = usable
+        return usable
+
     def _effective_status(self, record: dict[str, Any]) -> str:
-        if record.get("runtime_state") in {"DISABLED", "OFFLINE", "BUSY", "BLOCKED"}:
-            return record["runtime_state"]
-        if self._missing_dependencies(record):
+        own = record["runtime_state"]
+        if own in {"DISABLED", "OFFLINE", "BLOCKED"}:
+            return own
+        if record["manifest"]["component_id"] not in self._usable_components():
             return "BLOCKED"
-        if record.get("runtime_state") == "READY" and record.get("runtime_binding"):
-            return "READY"
-        return "VALIDATED"
+        if own == "BUSY":
+            return own
+        return "READY" if own == "READY" and record["runtime_binding"] else "VALIDATED"
 
     def set_runtime_state(self, component_id: str, state: str) -> None:
         """Actualise l'état d'un composant déjà lié à une implémentation de confiance."""
@@ -374,9 +435,9 @@ class CapabilityIndex:
                 raise CapabilityIndexError(f"Composant inconnu : {component_id}.")
             if not record.get("runtime_binding"):
                 raise CapabilityIndexError("Impossible de changer l'état opérationnel sans liaison d'exécution validée.")
-            record["runtime_state"] = state
-            record["updated_at"] = _utc_now()
-            self._save()
+            components = self._data["components"].copy()
+            components[component_id] = dict(record, runtime_state=state, updated_at=_utc_now())
+            self._save(components)
 
     def get_internal_component(self, component_id: str) -> dict[str, Any]:
         """Vue interne réservée à l'infrastructure ; contient la liaison locale."""
@@ -391,14 +452,15 @@ class CapabilityIndex:
 
     def _public_component(self, component_id: str, record: dict[str, Any]) -> dict[str, Any]:
         manifest = record["manifest"]
+        status = self._effective_status(record)
         return {
             "component_id": component_id,
             "name": manifest["name"],
             "category": manifest["category"],
             "version": manifest["version"],
             "description": manifest["description"],
-            "status": self._effective_status(record),
-            "runtime_ready": self._effective_status(record) == "READY",
+            "status": status,
+            "runtime_ready": status == "READY",
             "authorization_required": _AUTHORIZATION_REQUIRED,
             "capabilities": [
                 {
