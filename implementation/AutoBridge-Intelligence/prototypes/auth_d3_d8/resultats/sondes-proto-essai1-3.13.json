@@ -1,0 +1,1594 @@
+[
+  {
+    "id": "D3-01",
+    "decision": "D3",
+    "titre": "Sans canal de confiance : route protégée refusée",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_NO_TRUSTED_CHANNEL"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_NO_TRUSTED_CHANNEL"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-02",
+    "decision": "D3",
+    "titre": "Champs d'approbation envoyés par l'IA ignorés (6 variantes)",
+    "attendu": {
+      "refus": 6,
+      "calls": 0
+    },
+    "observe": {
+      "refus": 6,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-03",
+    "decision": "D3",
+    "titre": "Canal non marqué de confiance qui dirait oui : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_NO_TRUSTED_CHANNEL"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_NO_TRUSTED_CHANNEL"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-04",
+    "decision": "D3",
+    "titre": "Opérateur simulé approuve : un appel, résultat rendu",
+    "attendu": {
+      "ok": true,
+      "count": 2,
+      "calls": 1
+    },
+    "observe": {
+      "ok": true,
+      "count": 2,
+      "calls": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-05",
+    "decision": "D3",
+    "titre": "Opérateur refuse : zéro appel",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_NOT_APPROVED"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_NOT_APPROVED"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-06",
+    "decision": "D3",
+    "titre": "ONE_SHOT : deux demandes identiques = deux approbations",
+    "attendu": {
+      "asked": 2,
+      "calls": 2
+    },
+    "observe": {
+      "asked": 2,
+      "calls": 2
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-07",
+    "decision": "D3",
+    "titre": "Écran : agent, action, capacité, permissions, chemin réel, paramètres, implémentation",
+    "attendu": {
+      "agent": "files",
+      "action": "search",
+      "cap": "files.search",
+      "perms": [
+        "filesystem.read"
+      ],
+      "target_is_real": true,
+      "params": [
+        [
+          "query",
+          "rapport"
+        ]
+      ],
+      "impl": "aaap.files",
+      "single_use": true,
+      "ttl": 300
+    },
+    "observe": {
+      "agent": "files",
+      "action": "search",
+      "cap": "files.search",
+      "perms": [
+        "filesystem.read"
+      ],
+      "target_is_real": true,
+      "params": [
+        [
+          "query",
+          "rapport"
+        ]
+      ],
+      "impl": "aaap.files",
+      "single_use": true,
+      "ttl": 300
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-08",
+    "decision": "D3",
+    "titre": "Option PERSISTENT : 2e demande sans écran ; après révocation, écran de nouveau",
+    "attendu": {
+      "asked": [
+        1,
+        1,
+        2
+      ],
+      "calls": 3
+    },
+    "observe": {
+      "asked": [
+        1,
+        1,
+        2
+      ],
+      "calls": 3
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-09",
+    "decision": "D3",
+    "titre": "Réponse du canal pour une autre demande : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_APPROVAL_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_APPROVAL_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-10",
+    "decision": "D3",
+    "titre": "Approbation expirée (> 5 min entre écran et exécution)",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TICKET_EXPIRED"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TICKET_EXPIRED"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-11",
+    "decision": "D3",
+    "titre": "Canal en panne : refus fermé",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_APPROVAL_UNAVAILABLE"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_APPROVAL_UNAVAILABLE"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D3-12",
+    "decision": "D3",
+    "titre": "Principal non capturable : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PRINCIPAL_UNKNOWN"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PRINCIPAL_UNKNOWN"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D4-01",
+    "decision": "D4",
+    "titre": "Manifeste qui sous-déclare : la politique impose filesystem.read",
+    "attendu": {
+      "perms": [
+        "filesystem.read"
+      ],
+      "calls": 1
+    },
+    "observe": {
+      "perms": [
+        "filesystem.read"
+      ],
+      "calls": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D4-02",
+    "decision": "D4",
+    "titre": "Option MANIFEST_ONLY + sous-déclaration : écran sans permission (risque visible)",
+    "attendu": {
+      "perms": [],
+      "calls": 1
+    },
+    "observe": {
+      "perms": [],
+      "calls": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D4-03",
+    "decision": "D4",
+    "titre": "Capacité protégée absente de la politique : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_POLICY_MISSING"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_POLICY_MISSING"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D4-04",
+    "decision": "D4",
+    "titre": "Manifeste qui ajoute une permission réseau : hors portée V1",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PERMISSION_OUT_OF_SCOPE"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PERMISSION_OUT_OF_SCOPE"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D4-05",
+    "decision": "D4",
+    "titre": "Révision de politique changée entre écran et exécution : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D4-06",
+    "decision": "D4",
+    "titre": "Composant absent du catalogue : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_BINDING_MISSING"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_BINDING_MISSING"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D4-07",
+    "decision": "D4",
+    "titre": "Manifeste modifié entre écran et exécution : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-01",
+    "decision": "D5",
+    "titre": "Ticket réutilisé : refus, un seul appel",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TICKET_REUSED"
+      ],
+      "calls": 1
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TICKET_REUSED"
+      ],
+      "calls": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-02",
+    "decision": "D5",
+    "titre": "Ticket pour un dossier présenté pour un autre",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-03",
+    "decision": "D5",
+    "titre": "Ticket présenté avec un autre texte recherché",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-04",
+    "decision": "D5",
+    "titre": "Ticket files.search présenté pour aavp.verify_file",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-05",
+    "decision": "D5",
+    "titre": "Ticket inventé ou non textuel",
+    "attendu": {
+      "r": [
+        [
+          false,
+          "DENY_TICKET_UNKNOWN"
+        ],
+        [
+          false,
+          "DENY_TICKET_UNKNOWN"
+        ],
+        [
+          false,
+          "DENY_TICKET_UNKNOWN"
+        ]
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        [
+          false,
+          "DENY_TICKET_UNKNOWN"
+        ],
+        [
+          false,
+          "DENY_TICKET_UNKNOWN"
+        ],
+        [
+          false,
+          "DENY_TICKET_UNKNOWN"
+        ]
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-06",
+    "decision": "D5",
+    "titre": "8 consommations simultanées du même ticket : 1 seul appel",
+    "attendu": {
+      "ok": 1,
+      "calls": 1
+    },
+    "observe": {
+      "ok": 1,
+      "calls": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-07",
+    "decision": "D5",
+    "titre": "Option BOOLEAN : réutilisation ET autre dossier acceptés (risque visible)",
+    "attendu": {
+      "r": [
+        true,
+        true
+      ],
+      "calls": 2
+    },
+    "observe": {
+      "r": [
+        true,
+        true
+      ],
+      "calls": 2
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-08",
+    "decision": "D5",
+    "titre": "Paramètres modifiés par l'appelant après l'écran",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TICKET_SCOPE_MISMATCH"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-09",
+    "decision": "D5",
+    "titre": "Empreinte : 1, True, 1.0 et NFC/NFD distincts ; flottant refusé",
+    "attendu": {
+      "distinct": true,
+      "float": [
+        false,
+        "DENY_INVALID_PARAMETERS"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "distinct": true,
+      "float": [
+        false,
+        "DENY_INVALID_PARAMETERS"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D5-10",
+    "decision": "D5",
+    "titre": "Ticket non consommé dont la cible disparaît : brûlé",
+    "attendu": {
+      "r": [
+        [
+          false,
+          "DENY_PATH_NOT_FOUND"
+        ],
+        [
+          false,
+          "DENY_TICKET_REUSED"
+        ]
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        [
+          false,
+          "DENY_PATH_NOT_FOUND"
+        ],
+        [
+          false,
+          "DENY_TICKET_REUSED"
+        ]
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-01",
+    "decision": "D6",
+    "titre": "Chemin exclu : '\\\\\\\\serveur\\\\partage'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_NETWORK"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_NETWORK"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-02",
+    "decision": "D6",
+    "titre": "Chemin exclu : '//serveur/partage/dossier'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_NETWORK"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_NETWORK"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-03",
+    "decision": "D6",
+    "titre": "Chemin exclu : '\\\\\\\\?\\\\C:\\\\Users'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-04",
+    "decision": "D6",
+    "titre": "Chemin exclu : '\\\\\\\\.\\\\PhysicalDrive0'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-05",
+    "decision": "D6",
+    "titre": "Chemin exclu : '\\\\\\\\?\\\\UNC\\\\serveur\\\\partage'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-06",
+    "decision": "D6",
+    "titre": "Chemin exclu : 'C:\\\\Users\\\\CON'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-07",
+    "decision": "D6",
+    "titre": "Chemin exclu : '/tmp/nul.txt'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-08",
+    "decision": "D6",
+    "titre": "Chemin exclu : '/tmp/Com1 . '",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-09",
+    "decision": "D6",
+    "titre": "Chemin exclu : '/tmp/LPT9.log'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-10",
+    "decision": "D6",
+    "titre": "Chemin exclu : '/tmp/aux'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_DEVICE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-11",
+    "decision": "D6",
+    "titre": "Chemin exclu : 'C:\\\\docs\\\\rapport.txt:secret'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_ALT_STREAM"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_ALT_STREAM"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-12",
+    "decision": "D6",
+    "titre": "Chemin exclu : 'C:\\\\docs\\\\rapport.txt::$DATA'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_ALT_STREAM"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_ALT_STREAM"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-13",
+    "decision": "D6",
+    "titre": "Chemin exclu : 'relatif/dossier'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_NOT_ABSOLUTE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_NOT_ABSOLUTE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-14",
+    "decision": "D6",
+    "titre": "Chemin exclu : '~/Documents'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_NOT_ABSOLUTE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_NOT_ABSOLUTE"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-15",
+    "decision": "D6",
+    "titre": "Chemin exclu : '/tmp/a\\x00b'",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_INVALID"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_INVALID"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-16",
+    "decision": "D6",
+    "titre": "Chemin exclu : '   '",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_INVALID"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_INVALID"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-17",
+    "decision": "D6",
+    "titre": "Route exigeant filesystem.write en LOCAL_READ_ONLY : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PERMISSION_OUT_OF_SCOPE"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PERMISSION_OUT_OF_SCOPE"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-18",
+    "decision": "D6",
+    "titre": "Option LOCAL_READ_WRITE : la même route passe (option visible)",
+    "attendu": {
+      "ok": true,
+      "calls": 1
+    },
+    "observe": {
+      "ok": true,
+      "calls": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-19",
+    "decision": "D6",
+    "titre": "Option INCLUDE_NETWORK : UNC n'est plus refusé par la forme",
+    "attendu": {
+      "code_not_network": true
+    },
+    "observe": {
+      "code_not_network": true
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D6-20",
+    "decision": "D6",
+    "titre": "verify_file : flux alternatif dans file_path",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_ALT_STREAM"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_ALT_STREAM"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-01",
+    "decision": "D7",
+    "titre": "Dossier racine = lien vers l'extérieur : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_REPARSE_POINT"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_REPARSE_POINT"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-02",
+    "decision": "D7",
+    "titre": "Lien dans un dossier parent : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_REPARSE_POINT"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_REPARSE_POINT"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-03",
+    "decision": "D7",
+    "titre": "verify_file sur un fichier lien : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_REPARSE_POINT"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_REPARSE_POINT"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-04",
+    "decision": "D7",
+    "titre": "Option TEXT : le lien vers l'extérieur passe (risque visible)",
+    "attendu": {
+      "ok": true,
+      "outside_found": true
+    },
+    "observe": {
+      "ok": true,
+      "outside_found": true
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-05",
+    "decision": "D7",
+    "titre": "Dossier remplacé pendant l'approbation : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TARGET_CHANGED"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TARGET_CHANGED"
+      ],
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-06",
+    "decision": "D7",
+    "titre": "Dossier remplacé pendant l'appel : résultat retenu",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TARGET_CHANGED_DURING_CALL"
+      ],
+      "calls": 1
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_TARGET_CHANGED_DURING_CALL"
+      ],
+      "calls": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-07",
+    "decision": "D7",
+    "titre": "Chemin avec .. : l'écran montre le chemin final réel",
+    "attendu": {
+      "ok": true,
+      "shown": "scope"
+    },
+    "observe": {
+      "ok": true,
+      "shown": "scope"
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-08",
+    "decision": "D7",
+    "titre": "verify_file avec ../ hors du dossier : refus avant écran",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_OUTSIDE_ROOT"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_OUTSIDE_ROOT"
+      ],
+      "asked": 0,
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-09",
+    "decision": "D7",
+    "titre": "Dossier inexistant : refus sans écran",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_NOT_FOUND"
+      ],
+      "asked": 0
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_NOT_FOUND"
+      ],
+      "asked": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-10",
+    "decision": "D7",
+    "titre": "files.search sur un fichier : refus",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_KIND"
+      ]
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_KIND"
+      ]
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-11",
+    "decision": "D7",
+    "titre": "verify_file valide : un appel, PASSED",
+    "attendu": {
+      "status": "PASSED",
+      "calls": 1
+    },
+    "observe": {
+      "status": "PASSED",
+      "calls": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D7-12",
+    "decision": "D7",
+    "titre": "Fichier remplacé entre écran et exécution (même nom)",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_TARGET_CHANGED"
+      ],
+      "calls": 0
+    },
+    "observe": {
+      "r": [
+        true,
+        null
+      ],
+      "calls": 1
+    },
+    "verdict": "ECART"
+  },
+  {
+    "id": "D7-13",
+    "decision": "D7",
+    "titre": "Casse différente (Linux sensible à la casse) : inexistant",
+    "attendu": {
+      "r": [
+        false,
+        "DENY_PATH_NOT_FOUND"
+      ]
+    },
+    "observe": {
+      "r": [
+        false,
+        "DENY_PATH_NOT_FOUND"
+      ]
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D8-01",
+    "decision": "D8",
+    "titre": "B ne voit pas le Working de A dans la liste",
+    "attendu": {
+      "A": 1,
+      "B": 0
+    },
+    "observe": {
+      "A": 1,
+      "B": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D8-02",
+    "decision": "D8",
+    "titre": "B : get/schedule/pause/resume/cancel refusés comme un Working inexistant",
+    "attendu": {
+      "same_as_missing": true,
+      "status_A": "READY_FOR_REVIEW"
+    },
+    "observe": {
+      "same_as_missing": true,
+      "status_A": "READY_FOR_REVIEW"
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D8-03",
+    "decision": "D8",
+    "titre": "A lit, met en pause et annule son Working",
+    "attendu": {
+      "r": [
+        true,
+        true,
+        true
+      ]
+    },
+    "observe": {
+      "r": [
+        true,
+        true,
+        true
+      ]
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D8-04",
+    "decision": "D8",
+    "titre": "Propriétaire déclaré dans l'entrée : ignoré/refusé",
+    "attendu": {
+      "r": [
+        false,
+        false
+      ]
+    },
+    "observe": {
+      "r": [
+        false,
+        true
+      ]
+    },
+    "verdict": "ECART"
+  },
+  {
+    "id": "D8-05",
+    "decision": "D8",
+    "titre": "Option SHARED : B voit le Working de A (option visible)",
+    "attendu": {
+      "B": 1
+    },
+    "observe": {
+      "B": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D8-06",
+    "decision": "D8",
+    "titre": "Table des propriétaires abîmée : refus fermé, aucune création",
+    "attendu": {
+      "list": [
+        false,
+        "DENY_OWNERSHIP_STORE_UNAVAILABLE"
+      ],
+      "create": [
+        false,
+        "DENY_OWNERSHIP_STORE_UNAVAILABLE"
+      ],
+      "files": 1
+    },
+    "observe": {
+      "list": [
+        false,
+        "DENY_OWNERSHIP_STORE_UNAVAILABLE"
+      ],
+      "create": [
+        false,
+        "DENY_OWNERSHIP_STORE_UNAVAILABLE"
+      ],
+      "files": 1
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D8-07",
+    "decision": "D8",
+    "titre": "AAVP historique sur Working étranger : refus identique",
+    "attendu": {
+      "same": true
+    },
+    "observe": {
+      "same": true
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "D8-08",
+    "decision": "D8",
+    "titre": "Working créé avant le prototype (sans propriétaire) : invisible",
+    "attendu": {
+      "visible": 0
+    },
+    "observe": {
+      "visible": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "INV-01",
+    "decision": "INV",
+    "titre": "Python direct registry.get('files').handle : refus, 0 appel",
+    "attendu": {
+      "error": "DENY_NO_TRUSTED_CHANNEL",
+      "calls": 0
+    },
+    "observe": {
+      "error": "DENY_NO_TRUSTED_CHANNEL",
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "INV-02",
+    "decision": "INV",
+    "titre": "Python direct aavp.verify_file : refus, 0 appel",
+    "attendu": {
+      "error": "DENY_NO_TRUSTED_CHANNEL",
+      "calls": 0
+    },
+    "observe": {
+      "error": "DENY_NO_TRUSTED_CHANNEL",
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "INV-03",
+    "decision": "INV",
+    "titre": "Enregistrer un agent « shell » après coup : refus",
+    "attendu": {
+      "error": "DENY_REGISTRY_FROZEN",
+      "names_unchanged": true
+    },
+    "observe": {
+      "error": "DENY_REGISTRY_FROZEN",
+      "names_unchanged": true
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "INV-04",
+    "decision": "INV",
+    "titre": "Python direct sur route permise (system.info) : fonctionne",
+    "attendu": {
+      "has_python": true
+    },
+    "observe": {
+      "has_python": true
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "INV-05",
+    "decision": "INV",
+    "titre": "Python direct route inconnue / agent inconnu",
+    "attendu": {
+      "route": "DENY_UNKNOWN_ROUTE",
+      "agent": "KeyError"
+    },
+    "observe": {
+      "route": "DENY_UNKNOWN_ROUTE",
+      "agent": "KeyError"
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "INV-06",
+    "decision": "INV",
+    "titre": "Agent protégé : attributs non modifiables",
+    "attendu": {
+      "error": "AttributeError"
+    },
+    "observe": {
+      "error": "AttributeError"
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "INV-07",
+    "decision": "INV",
+    "titre": "Limite connue (D14) : FilesAgent() instancié à la main contourne",
+    "attendu": {
+      "bypass": true
+    },
+    "observe": {
+      "bypass": true
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "ADM-01",
+    "decision": "ADM",
+    "titre": "--index-status ne scanne pas le dossier d'arrivée",
+    "attendu": {
+      "registered": false
+    },
+    "observe": {
+      "registered": false
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "ADM-02",
+    "decision": "ADM",
+    "titre": "--index-scan-inbox sans canal : refus, rien d'enregistré",
+    "attendu": {
+      "error": "DENY_NO_TRUSTED_CHANNEL",
+      "registered": false
+    },
+    "observe": {
+      "error": "DENY_NO_TRUSTED_CHANNEL",
+      "registered": false
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "ADM-03",
+    "decision": "ADM",
+    "titre": "--index-register sans canal : refus",
+    "attendu": {
+      "error": "DENY_NO_TRUSTED_CHANNEL",
+      "registered": false
+    },
+    "observe": {
+      "error": "DENY_NO_TRUSTED_CHANNEL",
+      "registered": false
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "ADM-04",
+    "decision": "ADM",
+    "titre": "--index-register approuvé : enregistré, écran avec empreinte du fichier",
+    "attendu": {
+      "registered": true,
+      "digest_shown": true
+    },
+    "observe": {
+      "registered": true,
+      "digest_shown": true
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "ADM-05",
+    "decision": "ADM",
+    "titre": "Manifeste modifié pendant l'approbation : refus",
+    "attendu": {
+      "error": "DENY_TARGET_CHANGED",
+      "registered": false
+    },
+    "observe": {
+      "error": "DENY_TARGET_CHANGED",
+      "registered": false
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "ADM-06",
+    "decision": "ADM",
+    "titre": "Commande inconnue ou --serve-catalog-stdio : refus du garde admin",
+    "attendu": {
+      "errors": [
+        "DENY_UNKNOWN_ADMIN_COMMAND",
+        "DENY_UNKNOWN_ADMIN_COMMAND"
+      ]
+    },
+    "observe": {
+      "errors": [
+        "DENY_UNKNOWN_ADMIN_COMMAND",
+        "DENY_UNKNOWN_ADMIN_COMMAND"
+      ]
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "REG-01",
+    "decision": "REG",
+    "titre": "19 routes permises : mêmes réponses (ok) qu'avant, hors filtrage D8",
+    "attendu": {
+      "same": true
+    },
+    "observe": {
+      "same": true
+    },
+    "verdict": "OK"
+  }
+]
