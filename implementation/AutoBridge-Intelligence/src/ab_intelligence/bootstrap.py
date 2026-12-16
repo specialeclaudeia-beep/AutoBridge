@@ -14,8 +14,23 @@ from ab_intelligence.core.working_manager import WorkingManager
 from pathlib import Path
 
 
+CATALOG_FAILURE_CODES = frozenset({
+    "INVENTORY_IO_ERROR", "INVALID_BUILTIN_MANIFEST", "PUBLISH_IO_ERROR", "BUILTIN_CONFLICT", "INDEX_UNREADABLE",
+})
+
+
+def catalog_failure_code(exc: BaseException) -> str:
+    """Code borné, sans chemin ni message système, pour une panne fatale du catalogue."""
+    code = str(exc).split(":", 1)[0].strip()
+    return code if code in CATALOG_FAILURE_CODES else "INDEX_UNREADABLE"
+
+
 def create_capability_index() -> CapabilityIndex:
-    index = CapabilityIndex()
+    try:
+        index = CapabilityIndex()
+    except CapabilityIndexError as exc:
+        print(f"[catalogue] index refusé : {catalog_failure_code(exc)}", file=sys.stderr)
+        raise
     try:
         synced = index.sync_builtin_manifests()
     except CapabilityIndexError as exc:

@@ -73,11 +73,19 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _is_finite(number: float) -> bool:
+    return number == number and number not in (float("inf"), float("-inf"))
+
+
 def _json_copy(value: Any) -> Any:
     try:
-        return json.loads(json.dumps(value, ensure_ascii=False))
-    except (TypeError, ValueError) as exc:
+        encoded = json.dumps(value, ensure_ascii=False, allow_nan=False)
+    except ValueError as exc:
+        # O2-N1 : refuser avant toute écriture ou publication DES.
+        raise WorkingError("NON_FINITE_NUMBER: les données du Working doivent contenir des nombres finis.") from exc
+    except TypeError as exc:
         raise WorkingError("Les données du Working doivent être sérialisables en JSON.") from exc
+    return json.loads(encoded)
 
 
 def _target_difference(pinned: dict[str, Any], candidate: dict[str, Any]) -> str | None:
@@ -199,7 +207,7 @@ class WorkingManager:
         )
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
-                json.dump(record, handle, ensure_ascii=False, indent=2)
+                json.dump(record, handle, ensure_ascii=False, indent=2, allow_nan=False)
                 handle.write("\n")
                 handle.flush()
                 os.fsync(handle.fileno())
@@ -385,6 +393,20 @@ class WorkingManager:
         path = self._path_for(working_id)
         ambiguous = False
         duplicate_outbox = False
+        non_finite = False
+
+        def note_constant(value: str) -> float:
+            nonlocal non_finite
+            non_finite = True
+            return float(value)
+
+        def note_float(text: str) -> float:
+            # 1e999 est lu comme un infini par json : le signaler comme NaN et Infinity.
+            nonlocal non_finite
+            number = float(text)
+            if not _is_finite(number):
+                non_finite = True
+            return number
 
         def check_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             nonlocal ambiguous, duplicate_outbox
@@ -397,7 +419,10 @@ class WorkingManager:
 
         try:
             with path.open("r", encoding="utf-8") as handle:
-                record = json.load(handle, object_pairs_hook=check_keys)
+                record = json.load(
+                    handle, object_pairs_hook=check_keys,
+                    parse_constant=note_constant, parse_float=note_float,
+                )
         except FileNotFoundError as exc:
             raise WorkingError(f"Working inconnu : {working_id}.") from exc
         except OSError as exc:
@@ -428,8 +453,11 @@ class WorkingManager:
                 record["ambiguous_json"] = True
                 if record.get("event_outbox"):
                     raise WorkingStructureError("Clé JSON dupliquée, reprise de l'outbox ambiguë.")
-            self._validate_working_structure(record)
             self._validate_outbox(record)
+            if non_finite:
+                # O2-N1 : ancien fichier écrit avant le refus à la création. Isoler sans réécrire.
+                raise WorkingStructureError("Nombre non fini dans le fichier.", reason="NON_FINITE_NUMBER")
+            self._validate_working_structure(record)
         except WorkingStructureError as exc:
             raise WorkingStructureError(f"{working_id} : {exc}", reason=exc.reason) from exc
         return record
