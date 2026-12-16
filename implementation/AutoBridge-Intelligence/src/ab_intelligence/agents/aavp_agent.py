@@ -9,7 +9,8 @@ import stat
 from pathlib import Path
 from typing import Any
 
-from ab_intelligence.core.capability_index import CapabilityIndex, CapabilityIndexError
+from ab_intelligence.core.capability_index import CapabilityIndex, CapabilityIndexError, canonical_sha256
+from ab_intelligence.core.working_manager import WorkingError, WorkingManager
 
 
 DEFAULT_MAX_FILE_SIZE = 512 * 1024 * 1024  # 512 Mio
@@ -311,18 +312,74 @@ class AAVPAgent:
 
     name = "aavp"
 
-    def __init__(self, index: CapabilityIndex | None = None) -> None:
+    def __init__(
+        self, index: CapabilityIndex | None = None, *, working_manager: WorkingManager | None = None,
+    ) -> None:
         self.index = index
+        self.working_manager = working_manager
 
     def handle(self, action: str, data: dict[str, Any]) -> dict[str, Any]:
         if action == "verify_file":
             return self.verify_file(data)
         if action == "validate_contract":
             return self.validate_contract(data)
-        raise ValueError("Actions disponibles : 'verify_file' et 'validate_contract'.")
+        if action == "validate_historical_contract":
+            return self.validate_historical_contract(data)
+        raise ValueError("Actions disponibles : verify_file, validate_contract, validate_historical_contract.")
+
+    def validate_historical_contract(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Vérifie une structure pour une référence Working, sans attester sa provenance."""
+        if not isinstance(data, dict):
+            raise ValueError("La demande de vérification historique doit être un objet.")
+        identifiers = ("working_id", "plan_id", "task_id", "capability_id")
+        required = {*identifiers, "plan_revision", "result"}
+        missing = required - data.keys()
+        if missing:
+            raise ValueError(f"Paramètres obligatoires absents : {sorted(missing)}.")
+        if data.keys() - required:
+            raise ValueError("Paramètre inattendu dans la demande de vérification historique.")
+        for key in identifiers:
+            if not isinstance(data[key], str) or not data[key].strip():
+                raise ValueError(f"'{key}' doit être une chaîne non vide.")
+        if type(data["plan_revision"]) is not int or data["plan_revision"] < 1:
+            raise ValueError("'plan_revision' doit être un entier strictement positif.")
+        if not isinstance(data["result"], dict):
+            raise ValueError("'result' doit être un objet JSON.")
+
+        reference = {key: data[key] for key in (*identifiers, "plan_revision")}
+        report = {"scope": "STRUCTURE_ONLY", "provenance_verified": False, **reference}
+        try:
+            report["result_sha256"] = canonical_sha256(data["result"])
+        except (TypeError, ValueError, RecursionError) as exc:
+            raise ValueError("'result' doit être représentable en JSON canonique.") from exc
+
+        if self.working_manager is not None:
+            try:
+                contract = self.working_manager.get_historical_contract(**reference)
+            except WorkingError:
+                pass
+            else:
+                return {
+                    **report, "outputs_sha256": contract["outputs_sha256"],
+                    **self._check_contract(data["result"], contract),
+                }
+
+        code = "HISTORICAL_CONTRACT_UNPROVEN"
+        message = "Référence ou preuve historique absente, illisible ou incohérente."
+        return {
+            **report,
+            "status": "INCONCLUSIVE",
+            "result_code": code,
+            "component_id": "",
+            "contract_found": False,
+            "valid": False,
+            "checked_fields": 0,
+            "errors": [{"path": "$", "code": code, "message": message}],
+            "message": message,
+        }
 
     def validate_contract(self, data: dict[str, Any]) -> dict[str, Any]:
-        """Valide la forme d'un résultat contre le contrat de sortie du registre.
+        """Valide explicitement la forme d'un résultat contre le contrat courant du registre.
 
         Le demandeur ne fournit jamais le schéma : il est récupéré depuis le
         Capability Index déjà validé. Cette vérification porte sur la structure
@@ -363,6 +420,11 @@ class AAVPAgent:
                 "message": "Impossible de valider le résultat sans contrat de sortie connu.",
             }
 
+        return self._check_contract(result, contract)
+
+    @staticmethod
+    def _check_contract(result: dict[str, Any], contract: dict[str, Any]) -> dict[str, Any]:
+        capability_id = contract["capability_id"]
         output_schema = contract["outputs"]
         state = {
             "checked_fields": 0,
