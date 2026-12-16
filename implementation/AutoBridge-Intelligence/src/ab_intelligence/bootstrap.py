@@ -1,6 +1,8 @@
+import sys
+
 from ab_intelligence.core.registry import AgentRegistry
 from ab_intelligence.core.coordinator import Coordinator
-from ab_intelligence.core.capability_index import CapabilityIndex, default_data_directory
+from ab_intelligence.core.capability_index import CapabilityIndex, CapabilityIndexError, default_data_directory
 from ab_intelligence.core.event_system import DAREventSystem
 from ab_intelligence.agents.system_agent import SystemAgent
 from ab_intelligence.agents.files_agent import FilesAgent
@@ -14,8 +16,21 @@ from pathlib import Path
 
 def create_capability_index() -> CapabilityIndex:
     index = CapabilityIndex()
-    index.sync_builtin_manifests()
-    index.scan_inbox()
+    try:
+        synced = index.sync_builtin_manifests()
+    except CapabilityIndexError as exc:
+        print(f"[catalogue] inventaire refusé : {exc}", file=sys.stderr)
+        raise
+    for item in synced["displaced"]:
+        print(f"[catalogue] conflit externe écarté pour {item['by']} : "
+              f"{', '.join(item['conflicts'])}", file=sys.stderr)
+    for cid in synced["withdrawn"]:
+        print(f"[catalogue] intégré retiré : {cid}", file=sys.stderr)
+    for item in index.scan_inbox()["results"]:
+        if item["result"] == "error":
+            # Ne jamais reproduire les chemins, le JSON ou les messages système.
+            reason = item.get("reason", "INVALID_INBOX_ENTRY")
+            print(f"[catalogue] entrée refusée : {reason}", file=sys.stderr)
     return index
 
 
