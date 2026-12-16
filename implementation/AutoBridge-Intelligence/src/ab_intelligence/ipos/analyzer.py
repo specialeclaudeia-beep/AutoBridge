@@ -5,7 +5,7 @@ import re
 import unicodedata
 from typing import Any
 
-from ab_intelligence.ipos.polarity import negation_cue
+from ab_intelligence.ipos.polarity import negation_cue, source_conflict, source_exclusion
 
 ANALYZER_VERSION = "0.2.0"
 
@@ -237,6 +237,16 @@ class RequestAnalyzer:
                 if intent == "software.install"
                 else self._parse_file_search(text, masked, match.end(), parameters)
             )
+            excluded = source_exclusion(masked, match.end()) if intent == "software.install" else None
+            if excluded is not None:
+                if source_conflict(excluded, parsed["parameters"]):
+                    return _ambiguous_analysis(
+                        text, request_id, parameters, "source_hint",
+                        "Une source est explicitement exclue et pourrait être celle du plan.",
+                        "Quelle source autorisée faut-il utiliser comme simple indication à vérifier ?",
+                        [intent],
+                    )
+                parsed["warnings"] = [*parsed["warnings"], "Une source a été explicitement exclue par la demande ; elle ne doit pas être utilisée."]
         else:
             parsed = {
                 "intent": None,
