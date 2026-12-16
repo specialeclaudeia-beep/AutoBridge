@@ -149,6 +149,88 @@ def _source_value_may_continue_windows_path(value: str) -> bool:
     )
 
 
+# DEST-01 — trailing clauses after an unquoted path or source value.
+# Only the last segment (after the last "\" or "/") of the masked value is
+# inspected, so earlier segments such as "\Program Files\" or "\in progress\"
+# and quoted values are never cut.  Politeness and final punctuation are
+# dropped; any other trailing text is reported as a clause IPOS cannot
+# represent yet, so the caller can ask for clarification instead of planning
+# with a swallowed constraint.
+_TRAILING_NOISE = (
+    r"please|pls|thanks|thank\s+you|thanks\s+in\s+advance|now|right\s+now|asap|no\s+rush"
+    r"|nothing\s+else|that'?s\s+all|good\s+luck"
+    r"|s'il\s+(?:te|vous)\s+pla[iî]t|stp|svp|merci(?:\s+beaucoup|\s+d'avance)?|maintenant"
+    r"|tout\s+de\s+suite|rien\s+d'autre|c'est\s+tout|bon\s+courage"
+)
+_TRAILING_NOISE_RE = re.compile(
+    rf"^(?:{_TRAILING_NOISE})(?:[\s,.;!?]+(?:{_TRAILING_NOISE}))*$", re.IGNORECASE
+)
+_CLAUSE_WORDS = (
+    # English
+    r"if|unless|without|except|but|then|and|or|before|after|once|when|whenever|while|until"
+    r"|only|so|because|since|provided|instead|also|plus|not|never|don't|do|with|using|for"
+    r"|as|keeping|keep|skip|avoid|rather|in|into|to|at|on"
+    # French
+    r"|si|s'il|s'ils|sauf|sans|mais|puis|ensuite|et|ou|avant|apr[eè]s|une\s+fois|quand|lorsque|lorsqu'"
+    r"|d[eè]s|pendant|jusqu'|seulement|uniquement|car|parce|pour|afin|au\s+cas|[aà]\s+condition"
+    r"|au\s+lieu|aussi|ne|n'|pas|jamais|ni|avec|en|sur|[aà]|au|aux|plut[oô]t|sinon"
+)
+_CLAUSE_BREAK_RE = re.compile(
+    rf"[,;:!?]|\.(?=\s)|\s[-–—](?=\s)"
+    rf"|(?<=\s)(?:{_CLAUSE_WORDS})(?![\w'])"
+    rf"|(?<=\s)(?:{_TRAILING_NOISE})(?![\w'])",
+    re.IGNORECASE,
+)
+_CLAUSE_EDGE = " \t\r\n,;:.!?-–—"
+
+
+def _split_trailing_clause(raw: str, masked: str) -> tuple[str, str | None]:
+    """Return ``(value_text, clause)`` for a raw marker value.
+
+    ``raw`` and ``masked`` must be aligned (same offsets).  ``clause`` is None
+    when nothing meaningful follows the value (only politeness/punctuation).
+    """
+    separators = [masked.rfind("\\"), masked.rfind("/")]
+    segment_start = max(separators) + 1
+    match = _CLAUSE_BREAK_RE.search(masked, segment_start)
+    if match is None:
+        return raw, None
+    value_text = raw[:match.start()]
+    remainder = raw[match.start():].strip(_CLAUSE_EDGE)
+    if not remainder or _TRAILING_NOISE_RE.match(remainder):
+        return value_text, None
+    return value_text, remainder
+
+
+def _clause_clarification(key: str, value: str, full: str, clause: str) -> dict[str, Any]:
+    return {
+        "key": "request_constraint",
+        "category": "AMBIGUOUS",
+        "reason": (
+            f"La fin de la demande après {key} ressemble à une condition ou une consigne "
+            "qu'IPOS ne sait pas encore représenter ; elle n'a été ni appliquée ni intégrée à la valeur."
+        ),
+        "question": (
+            f"« {clause} » fait-il partie de {key}, ou est-ce une consigne à préciser autrement ? "
+            "Si c'est un nom de dossier, mets la valeur entre guillemets."
+        ),
+        "parameter": key,
+        "candidates": [value, full],
+    }
+
+
+
+def _clause_analysis(
+    text: str, supplied: dict[str, Any], items: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Zero-task clarification: a trailing clause must not be planned or swallowed."""
+    analysis = _ambiguous_analysis(
+        text, None, supplied, items[0]["key"], items[0]["reason"], items[0]["question"]
+    )
+    analysis["missing_information"] = items
+    return analysis
+
+
 def _find_action_matches(masked: str) -> list[tuple[str, re.Match[str]]]:
     matches: list[tuple[str, re.Match[str]]] = []
     for intent, pattern in (("software.install", _INSTALL_RE), ("files.search", _FILE_SEARCH_RE)):
@@ -329,15 +411,24 @@ class RequestAnalyzer:
 
         source_hint = None
         destination = None
+        clause_items: list[dict[str, Any]] = []
         for index, (start, end, kind) in enumerate(markers):
             boundary = markers[index + 1][0] if index + 1 < len(markers) else len(tail)
-            value = _clean_value(tail[end:boundary]) or None
+            value_text, clause = _split_trailing_clause(tail[end:boundary], masked_tail[end:boundary])
+            value = _clean_value(value_text) or None
+            key = "source_hint" if kind == "source" else "destination"
+            if clause is not None and value is not None:
+                clause_items.append(_clause_clarification(
+                    key, value, _clean_value(tail[end:boundary]), clause
+                ))
             if kind == "source" and source_hint is None:
                 source_hint = value
             elif kind == "destination" and destination is None:
                 destination = value
 
         grouped = _validate_parameters(supplied, _INSTALL_ALIASES, _INSTALL_KEYS)
+        if clause_items:
+            return _clause_analysis(text, supplied, clause_items)
         extracted: dict[str, Any] = {
             "software_name": software,
             "software_version": version,
@@ -394,8 +485,17 @@ class RequestAnalyzer:
         tail = text[tail_start:]
         masked_tail = masked[tail_start:]
         destination_match = _DESTINATION_RE.search(masked_tail)
-        root = _clean_value(tail[destination_match.end():]) if destination_match else None
-        root = root or None
+        clause_items: list[dict[str, Any]] = []
+        root = None
+        if destination_match:
+            root_text, clause = _split_trailing_clause(
+                tail[destination_match.end():], masked_tail[destination_match.end():]
+            )
+            root = _clean_value(root_text) or None
+            if clause is not None and root is not None:
+                clause_items.append(_clause_clarification(
+                    "root", root, _clean_value(tail[destination_match.end():]), clause
+                ))
         query_slice = tail[:destination_match.start()] if destination_match else tail
         masked_query_slice = masked_tail[:destination_match.start()] if destination_match else masked_tail
         leading = len(masked_query_slice) - len(masked_query_slice.lstrip())
@@ -408,6 +508,8 @@ class RequestAnalyzer:
         query = query or None
 
         grouped = _validate_parameters(supplied, _FILE_ALIASES, _FILE_KEYS)
+        if clause_items:
+            return _clause_analysis(text, supplied, clause_items)
         extracted: dict[str, Any] = {"query": query, "root": root}
         conflicts: list[dict[str, Any]] = []
         _parameter_conflicts(extracted, grouped, conflicts)
