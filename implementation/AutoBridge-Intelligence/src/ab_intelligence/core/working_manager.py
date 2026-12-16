@@ -132,6 +132,41 @@ def _has_proof(record: dict[str, Any], task: dict[str, Any]) -> bool:
         return False
 
 
+def _same_inputs(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    """Compare les valeurs JSON sans confondre booléens, entiers et flottants."""
+    # Parcours itératif pour ne pas ajouter de limite de récursion à la lecture JSON.
+    pending: list[tuple[Any, Any]] = [(left, right)]
+    while pending:
+        a, b = pending.pop()
+        if type(a) is not type(b):
+            return False
+        if isinstance(a, dict):
+            if a.keys() != b.keys():
+                return False
+            pending.extend((a[key], b[key]) for key in a)
+        elif isinstance(a, list):
+            if len(a) != len(b):
+                return False
+            pending.extend(zip(a, b))
+        elif a != b:
+            return False
+    return True
+
+
+def _changed_task_field(task: dict[str, Any], original: dict[str, Any]) -> str | None:
+    """Les deux tâches sont déjà validées. Ignorer les enrichissements Working."""
+    absent = object()
+    for field in ("type", "target_task", "gate", "priority", "required_activation"):
+        if task.get(field, absent) != original.get(field, absent):
+            return field
+    # Seuls ces deux champs ont un défaut vide. Les doublons sont déjà refusés.
+    if set(task.get("depends_on", [])) != set(original.get("depends_on", [])):
+        return "depends_on"
+    if not _same_inputs(task.get("inputs", {}), original.get("inputs", {})):
+        return "inputs"
+    return None
+
+
 class WorkingManager:
     """Gère plusieurs espaces de travail isolés, enregistrés séparément sur disque."""
 
@@ -415,23 +450,23 @@ class WorkingManager:
             if task_id in by_id:
                 raise WorkingStructureError(f"Identifiant de tâche dupliqué : {task_id}.")
             if task.get("type") not in ("EXECUTION", "VERIFICATION"):
-                raise WorkingStructureError(f"Type de tâche invalide pour {task_id}.")
+                raise WorkingStructureError(f"Champ 'type' invalide pour {task_id}.")
             activation = task.get("required_activation")
             if not isinstance(activation, str) or not activation.strip():
                 raise WorkingStructureError(f"La tâche {task_id} doit déclarer 'required_activation'.")
             dependencies = task.get("depends_on", [])
             if not isinstance(dependencies, list) or any(not isinstance(item, str) for item in dependencies):
-                raise WorkingStructureError(f"Dépendances invalides pour {task_id}.")
+                raise WorkingStructureError(f"Dépendances 'depends_on' invalides pour {task_id}.")
             if len(set(dependencies)) != len(dependencies) or task_id in dependencies:
-                raise WorkingStructureError(f"Dépendances dupliquées ou auto-référentes pour {task_id}.")
+                raise WorkingStructureError(f"Dépendances 'depends_on' dupliquées ou auto-référentes pour {task_id}.")
             priority = task.get("priority")
             if isinstance(priority, bool) or not isinstance(priority, int) or priority < 1:
-                raise WorkingStructureError(f"Priorité invalide pour {task_id}.")
+                raise WorkingStructureError(f"Priorité 'priority' invalide pour {task_id}.")
             if not isinstance(task.get("inputs", {}), dict):
-                raise WorkingStructureError(f"Les entrées de {task_id} doivent être un objet.")
+                raise WorkingStructureError(f"Les entrées 'inputs' de {task_id} doivent être un objet.")
             gate = task.get("gate")
             if gate is not None and gate not in ("BLOCKING", "NON_BLOCKING"):
-                raise WorkingStructureError(f"Type de barrière AAVP invalide pour {task_id}.")
+                raise WorkingStructureError(f"Barrière AAVP 'gate' invalide pour {task_id}.")
             if task.get("type") == "VERIFICATION":
                 target = task.get("target_task")
                 if not isinstance(target, str) or not target:
@@ -440,14 +475,13 @@ class WorkingManager:
 
         for task in by_id.values():
             task_id = task["task_id"]
-            missing = sorted(set(task.get("depends_on", [])) - by_id.keys())
-            if missing:
-                raise WorkingStructureError(f"La tâche {task_id} dépend de tâches inconnues : {missing}.")
+            if set(task.get("depends_on", [])) - by_id.keys():
+                raise WorkingStructureError(f"La tâche {task_id} a des dépendances 'depends_on' inconnues.")
             target = task.get("target_task")
             if target is not None and (not isinstance(target, str) or target not in by_id):
-                raise WorkingStructureError(f"La vérification {task_id} cible une tâche inconnue.")
+                raise WorkingStructureError(f"La vérification {task_id} a une cible 'target_task' inconnue.")
             if task.get("type") == "VERIFICATION" and task.get("target_task") not in task.get("depends_on", []):
-                raise WorkingStructureError(f"La vérification {task_id} doit dépendre de sa tâche cible.")
+                raise WorkingStructureError(f"La vérification {task_id} doit inclure 'target_task' dans 'depends_on'.")
 
         return by_id
 
@@ -713,6 +747,15 @@ class WorkingManager:
         original = WorkingManager._tasks_by_id(snapshot.get("tasks"))
         if tasks.keys() != original.keys():
             raise WorkingStructureError("Les tâches diffèrent de celles de l'instantané du plan.")
+
+        for task_id, task in tasks.items():
+            field = _changed_task_field(task, original[task_id])
+            if field is not None:
+                detail = f"Tâche {task_id}, champ {field} différent de l'instantané du plan."
+                if (field == "required_activation" and task.get("pin_status") == "PINNED_NOT_APPROVED"
+                        and not _has_proof(record, task)):
+                    detail += " TARGET_UNPROVEN."
+                raise WorkingStructureError(detail, reason="TASK_CONTENT_MISMATCH")
 
         waves = record.get("dependency_waves")
         if not isinstance(waves, list):
