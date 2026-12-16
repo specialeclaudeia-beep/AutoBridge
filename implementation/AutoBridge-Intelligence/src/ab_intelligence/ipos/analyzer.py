@@ -5,6 +5,8 @@ import re
 import unicodedata
 from typing import Any
 
+from ab_intelligence.ipos.polarity import negation_cue
+
 ANALYZER_VERSION = "0.2.0"
 
 _INSTALL_RE = re.compile(r"\b(?:install|installer|installe|installez)\b\s+?", re.IGNORECASE)
@@ -219,6 +221,17 @@ class RequestAnalyzer:
 
         if len(matches) == 1:
             intent, match = matches[0]
+            if negation_cue(masked, match.start(), match.end()) is not None:
+                if intent == "software.install":
+                    _validate_parameters(parameters, _INSTALL_ALIASES, _INSTALL_KEYS)
+                else:
+                    _validate_parameters(parameters, _FILE_ALIASES, _FILE_KEYS)
+                return _ambiguous_analysis(
+                    text, request_id, parameters, "request_polarity",
+                    "Une négation ou une interdiction peut concerner cette action.",
+                    "Si tu souhaites planifier cette action, peux-tu la reformuler de façon affirmative ?",
+                    [intent],
+                )
             parsed = (
                 self._parse_install(text, masked, match.end(), parameters)
                 if intent == "software.install"
