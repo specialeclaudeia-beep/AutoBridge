@@ -176,6 +176,37 @@ class DAREventSystem:
             raise JournalStorageError(f"Impossible de lire le journal : {exc}") from exc
         return events
 
+    def journal_health(self, working_id: str) -> dict[str, Any]:
+        """Relit tout le journal d'un Working, sans rien réparer ni publier (JNL-01).
+
+        La livraison n'isole un journal abîmé qu'au moment où elle publie (F04 N-a).
+        Ce contrôle répond avant un futur DEM : healthy n'est vrai que si chaque ligne
+        est terminée et valide. Aucun chemin local n'apparaît dans le résultat.
+        """
+        path = self._path_for(working_id)
+        result: dict[str, Any] = {"working_id": working_id, "healthy": False, "reason": None, "event_count": 0}
+        with self._lock:
+            try:
+                if not path.exists():
+                    result["reason"] = "NO_JOURNAL"
+                    return result
+                events = self._load_locked(working_id)
+            except JournalStorageError:
+                result["reason"] = "STORAGE_ERROR"
+                return result
+            except JournalDataError as exc:
+                result["reason"] = exc.reason
+                return result
+            except EventSystemError:
+                # Seule une ligne finale sans séparateur lève l'erreur de base ici.
+                result["reason"] = "INCOMPLETE_TAIL"
+                return result
+            except OSError:
+                result["reason"] = "STORAGE_ERROR"
+                return result
+        result.update(healthy=True, event_count=len(events))
+        return result
+
     def check_pending(self, working_id: str, pending: list[dict[str, Any]]) -> None:
         """Vérifie tout le lot sans publier ni acquitter son préfixe."""
         with self._lock:
