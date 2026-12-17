@@ -10,6 +10,7 @@ import secrets
 import threading
 import time
 from dataclasses import dataclass
+from typing import Optional
 from typing import Callable
 
 from auth_proto.errors import Deny
@@ -27,15 +28,39 @@ class _Record:
     state: str = "ISSUED"
 
 
+class ClockGuard:
+    """D13 (décidé) : DARA garde l'heure la plus récente observée ; si l'heure du PC
+    recule en dessous, toute décision datée est refusée, sans réparation automatique.
+
+    Les durées (expiration, minuteurs, délais) se mesurent avec l'horloge monotone,
+    qui ne recule jamais ; l'heure murale ne sert qu'à détecter un recul.
+    """
+
+    def __init__(self, wall: Callable[[], float] = time.time) -> None:
+        self._wall = wall
+        self._latest: Optional[float] = None
+        self._lock = threading.Lock()
+
+    def check(self) -> None:
+        now = self._wall()
+        with self._lock:
+            if self._latest is not None and now < self._latest:
+                raise Deny("DENY_CLOCK_ROLLBACK")
+            self._latest = now
+
+
 class SingleUseTicketStore:
     form = "SINGLE_USE_TICKET"
 
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, clock: Callable[[], float] = time.monotonic,
+                 clock_guard: Optional[ClockGuard] = None) -> None:
         self._clock = clock
+        self._guard = clock_guard or ClockGuard()
         self._lock = threading.Lock()
         self._records: dict[str, _Record] = {}
 
     def issue(self, binding_digest: str, ttl_s: int) -> str:
+        self._guard.check()
         ticket_id = "TKT-" + secrets.token_urlsafe(32)
         with self._lock:
             self._records[_key(ticket_id)] = _Record(binding_digest, self._clock() + ttl_s)
@@ -51,6 +76,7 @@ class SingleUseTicketStore:
             if record.state != "ISSUED":
                 raise Deny("DENY_TICKET_REUSED")
             record.state = "BURNED"  # brûlé dans tous les cas, même en cas de refus
+            self._guard.check()
             if self._clock() > record.expires_at:
                 raise Deny("DENY_TICKET_EXPIRED")
             if not secrets.compare_digest(record.binding_digest, binding_digest):
@@ -65,10 +91,10 @@ class SingleUseTicketStore:
 
 
 class BooleanAuthorizationStore:
-    """Option B de D5 : un simple « autorisé ». Rejouable et transférable — gardé pour la comparaison."""
+    """Option B de D5, REJETÉE le 17/12 : un simple « autorisé ». Rejouable — gardé pour la comparaison."""
     form = "BOOLEAN"
 
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, clock: Callable[[], float] = time.monotonic, clock_guard=None) -> None:
         self._granted: set[str] = set()
 
     def issue(self, binding_digest: str, ttl_s: int) -> str:
@@ -84,7 +110,7 @@ class BooleanAuthorizationStore:
 
 
 class PersistentGrantStore:
-    """Option B de D3 : « toujours autoriser » par principal, capacité et cible exacte."""
+    """Option B de D3, REJETÉE le 17/12 (D9 reporté car aucun droit permanent) : « toujours autoriser » par principal, capacité et cible exacte."""
 
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock

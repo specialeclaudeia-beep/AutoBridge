@@ -82,7 +82,7 @@ def calls():
 
 
 # ====================================================================== PROTO
-def proto(base, *, options=None, channel="op", who=None, policy=None, clock=None, lookup=None):
+def proto(base, *, options=None, channel="op", who=None, policy=None, clock=None, lookup=None, wall=None):
     from auth_proto.approval import SimulatedOperator
     from auth_proto.boundary import create_guarded_coordinator
     from auth_proto.options import RECOMMENDED
@@ -95,6 +95,8 @@ def proto(base, *, options=None, channel="op", who=None, policy=None, clock=None
                   principal_provider=lambda: who["p"], policy=policy or DEFAULT_POLICY)
     if clock is not None:
         kwargs["clock"] = clock
+    if wall is not None:
+        kwargs["wall_clock"] = wall
     c = create_guarded_coordinator(**kwargs)
     if lookup is not None:
         c._boundary._manifest_lookup = lookup
@@ -238,6 +240,63 @@ def _(b):
     c, _, who = proto(b)
     who["p"] = None
     return {"r": list(d(c, "files", "search", fs(b))), "calls": calls()}
+
+
+# ------------------------------------------------- D9 à D14 (décidés le 17/12)
+@probe("D13-01", "D13", "Heure du PC reculée entre écran et exécution : refus, aucun appel",
+       {"r": [False, "DENY_CLOCK_ROLLBACK"], "calls": 0})
+def _(b):
+    wall = Clock()
+    c, _, _ = proto(b, wall=wall)
+    bd = c._boundary
+    prep = bd.prepare("files", "search", fs(b))
+    wall.t -= 3600  # quelqu'un recule l'heure d'une heure
+    r = bd.commit(prep.ticket_id, "files", "search", fs(b))
+    return {"r": [r.ok, r.error], "calls": calls()}
+
+
+@probe("D13-02", "D13", "Heure reculée sans retour au-dessus : toujours refusé (pas de réparation automatique)",
+       {"r": [False, "DENY_CLOCK_ROLLBACK"], "calls": 0})
+def _(b):
+    wall = Clock()
+    c, _, _ = proto(b, wall=wall)
+    d(c, "files", "search", fs(b))
+    CALLS.update(files=0, verify=0)
+    wall.t -= 10
+    return {"r": list(d(c, "files", "search", fs(b))), "calls": calls()}
+
+
+@probe("D13-03", "D13", "Heure du PC avancée (changement d'heure) : expiration mesurée par l'horloge monotone",
+       {"r": [True, None], "calls": 1})
+def _(b):
+    wall, mono = Clock(), Clock()
+    c, _, _ = proto(b, wall=wall, clock=mono)
+    bd = c._boundary
+    prep = bd.prepare("files", "search", fs(b))
+    wall.t += 7200  # +2 h sur l'heure murale, 0 s écoulée réellement
+    r = bd.commit(prep.ticket_id, "files", "search", fs(b))
+    return {"r": [r.ok, r.error], "calls": calls()}
+
+
+@probe("D10-01", "D10", "Panne de l'agent après consommation : aucun rejeu du même ticket",
+       {"first": "RuntimeError", "replay": [False, "DENY_TICKET_REUSED"], "calls": 1})
+def _(b):
+    c, _, _ = proto(b)
+    bd = c._boundary
+    prep = bd.prepare("files", "search", fs(b))
+    def crash(self, action, data):
+        CALLS["files"] += 1
+        raise RuntimeError("panne simulée")
+    with patch.object(FilesAgent, "handle", crash):
+        first = bd.commit(prep.ticket_id, "files", "search", fs(b))
+    replay = bd.commit(prep.ticket_id, "files", "search", fs(b))
+    return {"first": (first.error or "").split(":")[0], "replay": [replay.ok, replay.error], "calls": calls()}
+
+
+@probe("D9-01", "D9", "Configuration décidée : aucun droit permanent possible", {"adopted": True, "persistent": False})
+def _(b):
+    from auth_proto.options import RECOMMENDED, is_adopted_v1
+    return {"adopted": is_adopted_v1(RECOMMENDED), "persistent": RECOMMENDED.d3_approval == "PERSISTENT"}
 
 
 # ---------------------------------------------------------------- D4

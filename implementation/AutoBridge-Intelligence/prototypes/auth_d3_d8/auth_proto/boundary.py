@@ -23,7 +23,7 @@ from auth_proto.owners import OwnershipStore
 from auth_proto.paths import Target, resolve_target
 from auth_proto.policy import DEFAULT_POLICY, TrustedPolicy, required_permissions
 from auth_proto.principal import PrincipalContext, capture_os_principal
-from auth_proto.tickets import BooleanAuthorizationStore, PersistentGrantStore, SingleUseTicketStore
+from auth_proto.tickets import BooleanAuthorizationStore, ClockGuard, PersistentGrantStore, SingleUseTicketStore
 
 _WORKING_BY_ID = {
     ("working", "get_working"), ("working", "get_schedule"), ("working", "pause_working"),
@@ -80,6 +80,7 @@ class AuthorizationBoundary:
         manifest_lookup: Callable[[str, str], tuple[str, frozenset[str]] | None] | None = None,
         ownership: OwnershipStore | None = None,
         clock: Callable[[], float] = time.monotonic,
+        wall_clock: Callable[[], float] = time.time,
     ) -> None:
         self._agents = dict(agents)
         self.options = options
@@ -91,7 +92,7 @@ class AuthorizationBoundary:
         if options.d8_working == "OWNER_PRIVATE" and ownership is None:
             raise ValueError("D8 OWNER_PRIVATE exige un magasin de propriété.")
         store = SingleUseTicketStore if options.d5_authorization == "SINGLE_USE_TICKET" else BooleanAuthorizationStore
-        self._tickets = store(clock)
+        self._tickets = store(clock, ClockGuard(wall_clock))
         self._grants = PersistentGrantStore(clock)
         self._prepared_targets: dict[str, tuple] = {}
         self.audit: list[dict[str, Any]] = []
@@ -345,7 +346,7 @@ class GuardedCoordinator(Coordinator):
 def create_guarded_coordinator(*, options: AuthOptions = RECOMMENDED, channel: Any = None,
                                working_directory=None, ownership_path=None,
                                principal_provider=capture_os_principal, policy: TrustedPolicy = DEFAULT_POLICY,
-                               clock=time.monotonic) -> GuardedCoordinator:
+                               clock=time.monotonic, wall_clock=time.time) -> GuardedCoordinator:
     """Construit le coordinateur officiel puis le referme derrière la frontière."""
     from pathlib import Path
 
@@ -361,5 +362,6 @@ def create_guarded_coordinator(*, options: AuthOptions = RECOMMENDED, channel: A
     boundary = AuthorizationBoundary(
         agents, options=options, policy=policy, channel=channel, principal_provider=principal_provider,
         manifest_lookup=index_manifest_lookup(index), ownership=OwnershipStore(ownership_path), clock=clock,
+        wall_clock=wall_clock,
     )
     return GuardedCoordinator(boundary)

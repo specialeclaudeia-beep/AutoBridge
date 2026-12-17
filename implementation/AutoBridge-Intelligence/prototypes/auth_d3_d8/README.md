@@ -1,12 +1,14 @@
-# Prototype AUTH D3 à D8 — PROPOSAL — NOT APPROVED
+# Prototype AUTH D3 à D8 — options décidées par Gwenaël le 17/12/2026
 
-Prototype isolé écrit par Claude le 16 décembre 2026. **Aucune décision D3 à D8 n'est prise** : elles restent à Gwenaël.
+Prototype isolé écrit par Claude le 16 décembre 2026. **Le 17 décembre, Gwenaël a répondu oui aux 15 questions D3 à D14** :
+les valeurs par défaut sont les options adoptées (`ADOPTED_V1`). Les autres valeurs ne servent qu'aux sondes de comparaison.
+Ce prototype reste un prototype : il n'est pas fusionné et ne remplace pas le mandat 0.9B.
 Aucun fichier de `src/ab_intelligence` n'est modifié ; le prototype enveloppe les objets officiels (base `f7a1890`).
 Par défaut, **aucune action protégée n'est possible** : il n'existe pas encore de canal d'approbation de confiance.
 
 ## Une décision = un réglage (`auth_proto/options.py`)
 
-| Décision | Réglage | Recommandé (défaut) | Autre option testée |
+| Décision | Réglage | Adopté le 17/12 (défaut) | Option rejetée, gardée pour comparaison |
 | --- | --- | --- | --- |
 | D3 approbation | `d3_approval`, `d3_approval_ttl_s` | `ONE_SHOT`, 300 s | `PERSISTENT` (droit « toujours », révocable ; D9/D13 non conçus) |
 | D4 permissions | `d4_permissions` | `POLICY_PLUS_MANIFEST` | `MANIFEST_ONLY` |
@@ -14,6 +16,9 @@ Par défaut, **aucune action protégée n'est possible** : il n'existe pas encor
 | D6 portée | `d6_file_scope` | `LOCAL_READ_ONLY` | `LOCAL_READ_WRITE`, `INCLUDE_NETWORK` |
 | D7 chemin | `d7_path_check`, `d7_allow_reparse_points` | `OPENED_HANDLE`, `False` | `TEXT` |
 | D8 Working | `d8_working` | `OWNER_PRIVATE` | `SHARED` |
+
+| D13 horloge | `ClockGuard` (tickets.py) | Refus si l'heure du PC recule ; durées en horloge monotone | — |
+| D10 reprise | ticket brûlé avant l'appel | Aucun rejeu après panne | — |
 
 ## Ce que fait la frontière (`auth_proto/boundary.py`)
 

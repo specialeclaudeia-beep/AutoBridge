@@ -1,7 +1,9 @@
-"""Un réglage par décision. Les valeurs par défaut sont les recommandations V1.
+"""Un réglage par décision.
 
-Toutes ces décisions appartiennent à Gwenaël : changer une valeur ici suffit à
-tester l'autre option sans toucher au reste du prototype.
+Décisions de Gwenaël du 17 décembre 2026 : OUI aux 15 questions D3 à D14.
+Les valeurs par défaut ci-dessous sont donc les options ADOPTÉES pour la V1.
+Les autres valeurs restent disponibles uniquement pour les sondes de comparaison
+(elles montrent le risque évité) : elles sont rejetées pour la V1.
 """
 from __future__ import annotations
 
@@ -56,3 +58,9 @@ class AuthOptions:
 
 
 RECOMMENDED = AuthOptions()
+ADOPTED_V1 = RECOMMENDED  # décidé par Gwenaël le 17/12/2026
+
+
+def is_adopted_v1(options: AuthOptions) -> bool:
+    """Vrai seulement pour la configuration décidée (toute autre option = comparaison)."""
+    return options == ADOPTED_V1

@@ -10,6 +10,11 @@ OK    D3-09   Réponse du canal pour une autre demande : refus
 OK    D3-10   Approbation expirée (> 5 min entre écran et exécution)
 OK    D3-11   Canal en panne : refus fermé
 OK    D3-12   Principal non capturable : refus
+OK    D13-01  Heure du PC reculée entre écran et exécution : refus, aucun appel
+OK    D13-02  Heure reculée sans retour au-dessus : toujours refusé (pas de réparation automatique)
+OK    D13-03  Heure du PC avancée (changement d'heure) : expiration mesurée par l'horloge monotone
+OK    D10-01  Panne de l'agent après consommation : aucun rejeu du même ticket
+OK    D9-01   Configuration décidée : aucun droit permanent possible
 OK    D4-01   Manifeste qui sous-déclare : la politique impose filesystem.read
 OK    D4-02   Option MANIFEST_ONLY + sous-déclaration : écran sans permission (risque visible)
 OK    D4-03   Capacité protégée absente de la politique : refus
@@ -84,4 +89,4 @@ OK    ADM-05  Manifeste modifié pendant l'approbation : refus
 OK    ADM-06  Commande inconnue ou --serve-catalog-stdio : refus du garde admin
 OK    REG-01  19 routes permises : mêmes réponses (ok) qu'avant, hors filtrage D8
 
-Python 3.13.18 — cible proto : 85/85 OK
+Python 3.13.18 — cible proto : 90/90 OK
