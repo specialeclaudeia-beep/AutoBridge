@@ -1,0 +1,94 @@
+[
+  {
+    "id": "B-01",
+    "titre": "Route protégée par dispatch : refusée (aucune action possible)",
+    "propriete_visee": {
+      "error": "DENY_AUTHORIZATION_REQUIRED",
+      "calls": 0
+    },
+    "observe": {
+      "error": "DENY_AUTHORIZATION_REQUIRED",
+      "calls": 0
+    },
+    "verdict": "OK"
+  },
+  {
+    "id": "B-02",
+    "titre": "Python direct registry.get('files').handle refusé",
+    "propriete_visee": {
+      "refused": true,
+      "calls": 0
+    },
+    "observe": {
+      "refused": false,
+      "calls": 1
+    },
+    "verdict": "ECART"
+  },
+  {
+    "id": "B-03",
+    "titre": "Enregistrer un agent après coup refusé",
+    "propriete_visee": {
+      "refused": true
+    },
+    "observe": {
+      "refused": false
+    },
+    "verdict": "ECART"
+  },
+  {
+    "id": "B-04",
+    "titre": "Admin --index-status n'enregistre pas le dossier d'arrivée",
+    "propriete_visee": {
+      "registered": false
+    },
+    "observe": {
+      "registered": true
+    },
+    "verdict": "ECART"
+  },
+  {
+    "id": "B-05",
+    "titre": "Admin --index-register demande une approbation",
+    "propriete_visee": {
+      "registered": false
+    },
+    "observe": {
+      "registered": true
+    },
+    "verdict": "ECART"
+  },
+  {
+    "id": "B-06",
+    "titre": "Requête stdin permise : n'enregistre pas le dossier d'arrivée",
+    "propriete_visee": {
+      "registered": false
+    },
+    "observe": {
+      "registered": true
+    },
+    "verdict": "ECART"
+  },
+  {
+    "id": "B-07",
+    "titre": "Un Working n'est visible que de son propriétaire (notion absente)",
+    "propriete_visee": {
+      "owner_concept": true
+    },
+    "observe": {
+      "owner_concept": false
+    },
+    "verdict": "ECART"
+  },
+  {
+    "id": "B-08",
+    "titre": "FilesAgent appelé directement refuse un lien racine vers l'extérieur",
+    "propriete_visee": {
+      "refused": true
+    },
+    "observe": {
+      "refused": false
+    },
+    "verdict": "ECART"
+  }
+]

@@ -1,0 +1,17 @@
+OK    B-01    Route protégée par dispatch : refusée (aucune action possible)
+ECART B-02    Python direct registry.get('files').handle refusé
+        observé : {"refused": false, "calls": 1}
+ECART B-03    Enregistrer un agent après coup refusé
+        observé : {"refused": false}
+ECART B-04    Admin --index-status n'enregistre pas le dossier d'arrivée
+        observé : {"registered": true}
+ECART B-05    Admin --index-register demande une approbation
+        observé : {"registered": true}
+ECART B-06    Requête stdin permise : n'enregistre pas le dossier d'arrivée
+        observé : {"registered": true}
+ECART B-07    Un Working n'est visible que de son propriétaire (notion absente)
+        observé : {"owner_concept": false}
+ECART B-08    FilesAgent appelé directement refuse un lien racine vers l'extérieur
+        observé : {"refused": false}
+
+Python 3.12.3 — cible base : 1/8 OK

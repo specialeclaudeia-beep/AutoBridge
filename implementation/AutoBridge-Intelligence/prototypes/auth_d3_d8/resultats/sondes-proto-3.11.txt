@@ -1,0 +1,92 @@
+OK    D3-01   Sans canal de confiance : route protégée refusée
+OK    D3-02   Champs d'approbation envoyés par l'IA ignorés (6 variantes)
+OK    D3-03   Canal non marqué de confiance qui dirait oui : refus
+OK    D3-04   Opérateur simulé approuve : un appel, résultat rendu
+OK    D3-05   Opérateur refuse : zéro appel
+OK    D3-06   ONE_SHOT : deux demandes identiques = deux approbations
+OK    D3-07   Écran : agent, action, capacité, permissions, chemin réel, paramètres, implémentation
+OK    D3-08   Option PERSISTENT : 2e demande sans écran ; après révocation, écran de nouveau
+OK    D3-09   Réponse du canal pour une autre demande : refus
+OK    D3-10   Approbation expirée (> 5 min entre écran et exécution)
+OK    D3-11   Canal en panne : refus fermé
+OK    D3-12   Principal non capturable : refus
+OK    D13-01  Heure du PC reculée entre écran et exécution : refus, aucun appel
+OK    D13-02  Heure reculée sans retour au-dessus : toujours refusé (pas de réparation automatique)
+OK    D13-03  Heure du PC avancée (changement d'heure) : expiration mesurée par l'horloge monotone
+OK    D10-01  Panne de l'agent après consommation : aucun rejeu du même ticket
+OK    D9-01   Configuration décidée : aucun droit permanent possible
+OK    D4-01   Manifeste qui sous-déclare : la politique impose filesystem.read
+OK    D4-02   Option MANIFEST_ONLY + sous-déclaration : écran sans permission (risque visible)
+OK    D4-03   Capacité protégée absente de la politique : refus
+OK    D4-04   Manifeste qui ajoute une permission réseau : hors portée V1
+OK    D4-05   Révision de politique changée entre écran et exécution : refus
+OK    D4-06   Composant absent du catalogue : refus
+OK    D4-07   Manifeste modifié entre écran et exécution : refus
+OK    D5-01   Ticket réutilisé : refus, un seul appel
+OK    D5-02   Ticket pour un dossier présenté pour un autre
+OK    D5-03   Ticket présenté avec un autre texte recherché
+OK    D5-04   Ticket files.search présenté pour aavp.verify_file
+OK    D5-05   Ticket inventé ou non textuel
+OK    D5-06   8 consommations simultanées du même ticket : 1 seul appel
+OK    D5-07   Option BOOLEAN : réutilisation ET autre dossier acceptés (risque visible)
+OK    D5-08   Paramètres modifiés par l'appelant après l'écran
+OK    D5-09   Empreinte : 1, True, 1.0 et NFC/NFD distincts ; flottant refusé
+OK    D5-10   Ticket non consommé dont la cible disparaît : brûlé
+OK    D6-01   Chemin exclu : '\\\\serveur\\partage'
+OK    D6-02   Chemin exclu : '//serveur/partage/dossier'
+OK    D6-03   Chemin exclu : '\\\\?\\C:\\Users'
+OK    D6-04   Chemin exclu : '\\\\.\\PhysicalDrive0'
+OK    D6-05   Chemin exclu : '\\\\?\\UNC\\serveur\\partage'
+OK    D6-06   Chemin exclu : 'C:\\Users\\CON'
+OK    D6-07   Chemin exclu : '/tmp/nul.txt'
+OK    D6-08   Chemin exclu : '/tmp/Com1 . '
+OK    D6-09   Chemin exclu : '/tmp/LPT9.log'
+OK    D6-10   Chemin exclu : '/tmp/aux'
+OK    D6-11   Chemin exclu : 'C:\\docs\\rapport.txt:secret'
+OK    D6-12   Chemin exclu : 'C:\\docs\\rapport.txt::$DATA'
+OK    D6-13   Chemin exclu : 'relatif/dossier'
+OK    D6-14   Chemin exclu : '~/Documents'
+OK    D6-15   Chemin exclu : '/tmp/a\x00b'
+OK    D6-16   Chemin exclu : '   '
+OK    D6-17   Route exigeant filesystem.write en LOCAL_READ_ONLY : refus
+OK    D6-18   Option LOCAL_READ_WRITE : la même route passe (option visible)
+OK    D6-19   Option INCLUDE_NETWORK : UNC n'est plus refusé par la forme
+OK    D6-20   verify_file : flux alternatif dans file_path
+OK    D7-01   Dossier racine = lien vers l'extérieur : refus
+OK    D7-02   Lien dans un dossier parent : refus
+OK    D7-03   verify_file sur un fichier lien : refus
+OK    D7-04   Option TEXT : le lien vers l'extérieur passe (risque visible)
+OK    D7-05   Dossier remplacé pendant l'approbation : refus
+OK    D7-06   Dossier remplacé pendant l'appel : résultat retenu
+OK    D7-07   Chemin avec .. : l'écran montre le chemin final réel
+OK    D7-08   verify_file avec ../ hors du dossier : refus avant écran
+OK    D7-09   Dossier inexistant : refus sans écran
+OK    D7-10   files.search sur un fichier : refus
+OK    D7-11   verify_file valide : un appel, PASSED
+OK    D7-12   Fichier remplacé entre écran et exécution (même nom)
+OK    D7-14   Fichier remplacé atomiquement (rename par-dessus) entre écran et exécution
+OK    D7-13   Casse différente (Linux sensible à la casse) : inexistant
+OK    D8-01   B ne voit pas le Working de A dans la liste
+OK    D8-02   B : get/schedule/pause/resume/cancel refusés comme un Working inexistant
+OK    D8-03   A lit, met en pause et annule son Working
+OK    D8-04   Propriétaire déclaré dans l'entrée : refusé (Working) ou ignoré (IPOS)
+OK    D8-05   Option SHARED : B voit le Working de A (option visible)
+OK    D8-06   Table des propriétaires abîmée : refus fermé, aucune création
+OK    D8-07   AAVP historique sur Working étranger : refus identique
+OK    D8-08   Working créé avant le prototype (sans propriétaire) : invisible
+OK    INV-01  Python direct registry.get('files').handle : refus, 0 appel
+OK    INV-02  Python direct aavp.verify_file : refus, 0 appel
+OK    INV-03  Enregistrer un agent « shell » après coup : refus
+OK    INV-04  Python direct sur route permise (system.info) : fonctionne
+OK    INV-05  Python direct route inconnue / agent inconnu
+OK    INV-06  Agent protégé : attributs non modifiables
+OK    INV-07  Limite connue (D14) : FilesAgent() instancié à la main contourne
+OK    ADM-01  --index-status ne scanne pas le dossier d'arrivée
+OK    ADM-02  --index-scan-inbox sans canal : refus, rien d'enregistré
+OK    ADM-03  --index-register sans canal : refus
+OK    ADM-04  --index-register approuvé : enregistré, écran avec empreinte du fichier
+OK    ADM-05  Manifeste modifié pendant l'approbation : refus
+OK    ADM-06  Commande inconnue ou --serve-catalog-stdio : refus du garde admin
+OK    REG-01  19 routes permises : mêmes réponses (ok) qu'avant, hors filtrage D8
+
+Python 3.11.18 — cible proto : 90/90 OK
