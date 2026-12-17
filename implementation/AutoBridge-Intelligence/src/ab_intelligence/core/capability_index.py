@@ -439,6 +439,80 @@ class CapabilityIndex:
             components[component_id] = dict(record, runtime_state=state, updated_at=_utc_now())
             self._save(components)
 
+    def _node_blocker(self, component_id: str) -> str | None:
+        """Raison stricte pour laquelle un composant seul ne pourrait pas être exécuté."""
+        record = self._data["components"].get(component_id)
+        if record is None:
+            return "MISSING"
+        if record.get("withdrawn"):
+            return "WITHDRAWN"
+        if self._inventory_failed and record["source"] == "builtin":
+            return "INVENTORY_FAILED"
+        state = record["runtime_state"]
+        if state != "READY":
+            return state if state in RUNTIME_STATES | {"NOT_BOUND"} else "UNKNOWN_STATE"
+        if not record.get("runtime_binding"):
+            return "NOT_BOUND"
+        return None
+
+    def execution_readiness(self, component_id: str) -> dict[str, Any]:
+        """Vérification stricte, en lecture seule, avant un futur DEM (DEP-01).
+
+        La planification laisse une fiche BUSY ou NOT_BOUND satisfaire une dépendance
+        (CAT-O4). Pour exécuter, au contraire, le composant et toute sa fermeture de
+        dépendances doivent être liés et READY. Le résultat est une condition
+        nécessaire, jamais une autorisation : aucune liaison interne n'est exposée.
+        """
+        if not isinstance(component_id, str) or not component_id.strip():
+            raise CapabilityIndexError("L'identifiant de composant doit être une chaîne non vide.")
+        with self._lock:
+            components = self._data["components"]
+            blockers: dict[tuple[str, str], list[str]] = {}
+            checked: set[str] = set()
+            done: set[str] = set()
+
+            def note(cid: str, reason: str, path: list[str]) -> None:
+                blockers.setdefault((cid, reason), list(path))
+
+            # Parcours en profondeur itératif : aucune récursion Python sur un graphe externe.
+            stack: list[tuple[str, list[str], bool]] = [(component_id, [component_id], False)]
+            on_path: set[str] = set()
+            while stack:
+                cid, path, leaving = stack.pop()
+                if leaving:
+                    on_path.discard(cid)
+                    done.add(cid)
+                    continue
+                if cid in done or cid in on_path:
+                    continue
+                checked.add(cid)
+                reason = self._node_blocker(cid)
+                if reason is not None:
+                    note(cid, reason, path)
+                record = components.get(cid)
+                if record is None:
+                    done.add(cid)
+                    continue
+                on_path.add(cid)
+                stack.append((cid, path, True))
+                for dep in sorted(set(record["manifest"]["dependencies"]), reverse=True):
+                    if dep in on_path:
+                        note(dep, "CYCLE", path + [dep])
+                    elif dep not in done:
+                        stack.append((dep, path + [dep], False))
+            ordered = sorted(blockers.items(), key=lambda item: (item[0][0], item[0][1]))
+            return {
+                "component_id": component_id,
+                "executable": not ordered,
+                "blockers": [
+                    {"component_id": cid, "reason": reason, "path": path}
+                    for (cid, reason), path in ordered
+                ],
+                "checked_components": sorted(checked),
+                "execution_enabled": False,
+                "authorization_required": _AUTHORIZATION_REQUIRED,
+            }
+
     def get_internal_component(self, component_id: str) -> dict[str, Any]:
         """Vue interne réservée à l'infrastructure ; contient la liaison locale."""
         with self._lock:
